@@ -3,12 +3,11 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { Suspense, useCallback, useEffect, useState, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Clock, ChevronLeft, ChevronRight, Check, Lock, TrendingUp } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Check, Flag, Lock, TrendingUp, WifiOff } from 'lucide-react'
 import 'katex/dist/katex.min.css'
 import { useAuth } from '@/components/AuthProvider'
 import FeedbackPanel from '@/components/FeedbackPanel'
 import ExamFigure from '@/components/ExamFigure'
-import { quizUsesWideLayout, type SideContentFields } from '@/lib/quiz-layout'
 import {
   InteractiveQuestionPlayer,
   InteractiveResultCard,
@@ -23,13 +22,25 @@ import { createAiJob, triggerAiJobExecution, waitForAiJob } from '@/lib/client-a
 import { LatexText as L } from '@/lib/latex-text'
 import ScenarioText from '@/components/ScenarioText'
 import type { FigureGroupMeta } from '@/lib/assessment-figure-groups'
-import PassageReader from '@/components/exam/PassageReader'
+import QuizPassage from '@/components/quiz/QuizPassage'
+import { RuledAnswer } from '@/components/quiz/RuledAnswer'
+import { FloatingNav, KanaTip, NumberRow, PauseCard, PauseGlyph, QuizDialog, QuizHint, TimerPill } from '@/components/quiz/QuizChrome'
+import {
+  blankSentence,
+  marksLabel,
+  numberState,
+  questionMarks,
+  sharedFigureLine,
+  sitKicker,
+  wordCount,
+} from '@/components/quiz/quiz-sit'
+import { joinCalcAnswer, splitCalcAnswer } from '@/components/quiz/calc-answer'
+import sit from '@/components/quiz/QuizSit.module.css'
+import { SquareMark } from '@/components/Brand'
 import { pace, marksAttempted } from '@/lib/exam-pacing'
 import NextStepsPanel from '@/components/assessment/NextStepsPanel'
-import LongformHintPanel from '@/components/assessment/LongformHintPanel'
 import { attachLongformHints, studentHintsOf } from '@/lib/longform-hints'
 import { repairBookReferences } from '@/lib/book-reference'
-import { Modal } from '@/components/ui/Modal'
 import {
   summarizeWeakAreas,
   pickProblemAreas,
@@ -51,9 +62,7 @@ import { improvementBetween, describeImprovement } from '@/lib/study-loop'
 import { registerViolation, BLUR_GRACE_MS } from '@/lib/assessment-proctor'
 import { navLabels, paperGroups, paperProgress } from '@/lib/exam-parts'
 import {
-  questionState,
   unansweredQuestions,
-  unansweredSummary,
   answeredCount,
   type ProgressInput,
 } from '@/lib/assessment-progress'
@@ -61,8 +70,6 @@ import {
   timerPolicy,
   shouldWarn,
   extendRemaining,
-  formatRemaining,
-  describeRemaining,
   WARN_AT_SECONDS,
 } from '@/lib/assessment-timer'
 import {
@@ -82,6 +89,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const PAUSED_ASSESSMENT_KEY = 'pausedAssessmentState'
 const RESUME_ASSESSMENT_KEY = 'resumeAssessment'
 const USE_ASYNC_AI_JOBS = process.env.NEXT_PUBLIC_USE_ASYNC_AI_JOBS === 'true'
+const OPTION_LETTERS = 'ABCDEFGH'
+const noop = () => {}
 
 function isUuid(value: string | null | undefined) {
   return UUID_RE.test(String(value ?? ''))
@@ -695,19 +704,6 @@ function AssessmentPageClient() {
   const [flagged, setFlagged] = useState<Record<number, boolean>>({})
   /** The paper's topic list, shown on request rather than truncated. */
   const [topicsOpen, setTopicsOpen] = useState(false)
-  /**
-   * The question strip, on a phone only.
-   *
-   * Forty buttons in a wrapping row is one line on a laptop and five on a
-   * phone — about 190px of jump targets stacked above a sign-in banner and a
-   * timer that wraps to two rows of its own. Walked at 400px, the first screen
-   * of a forty-question paper was entirely chrome: no question text, not even
-   * the question number, without scrolling.
-   *
-   * So on a small screen it starts closed behind a one-line summary, and on
-   * `sm` and up it is always open and this state is not consulted at all.
-   */
-  const [navOpen, setNavOpen] = useState(false)
   /** The not-signed-in note, hidden for this sitting once acknowledged. */
   const [unsavedHidden, setUnsavedHidden] = useState(false)
   const [timeRemaining, setTimeRemaining] = useState(0)
@@ -717,14 +713,6 @@ function AssessmentPageClient() {
   // Claimed once, when the paper loads — the comparison belongs to this
   // attempt and must not survive into the next one.
   const [retakeOrigin, setRetakeOrigin] = useState<RetakeOrigin | null>(null)
-  // Previous/Next is a bar fixed over the bottom of the screen: a control the browser scrolls into
-  // view on Tab or an arrow key must stop above it, not under it (WCAG 2.2, 2.4.11 Focus Not Obscured).
-  useEffect(() => {
-    const root = document.documentElement
-    const before = root.style.scrollPaddingBottom
-    root.style.scrollPaddingBottom = '7rem'
-    return () => { root.style.scrollPaddingBottom = before }
-  }, [])
   useEffect(() => {
     setRetakeOrigin(takeRetakeOrigin())
   }, [])
@@ -750,6 +738,16 @@ function AssessmentPageClient() {
   // told apart from "not reached yet".
   const [visited, setVisited] = useState<Set<number>>(() => new Set([0]))
   const [showUnansweredCheck, setShowUnansweredCheck] = useState(false)
+  /** The timer is still running, just not shown. Some learners sit better without the countdown. */
+  const [timerHidden, setTimerHidden] = useState(false)
+  const [quitOpen, setQuitOpen] = useState(false)
+  /** The question area scrolls on its own, under a fixed header and number row. */
+  const scrollRef = useRef<HTMLElement>(null)
+  const cardRef = useRef<HTMLElement>(null)
+  const lastQuestion = useRef(0)
+  const closeSubmitCheck = useCallback(() => setShowUnansweredCheck(false), [])
+  const closeQuit = useCallback(() => setQuitOpen(false), [])
+  const resumeHere = useCallback(() => setIsPaused(false), [])
 
   const prepareAssessment = (assessmentData: Assessment) => {
     if (Array.isArray(assessmentData.questions)) {
@@ -928,7 +926,8 @@ function AssessmentPageClient() {
   )
   const allAnswered = (assessment?.questions.length ?? 0) > 0 && answeredSet.size === assessment!.questions.length
 
-  const handlePause = () => {
+  /** Keep the attempt on this device, so Home can offer to carry it on (or discard it). */
+  const savePausedSnapshot = () => {
     if (isClassroomAssignment || !assessment) return
     const payload: PausedAssessmentState = {
       assessment,
@@ -939,16 +938,26 @@ function AssessmentPageClient() {
       interactiveAnswers,
       pausedAt: new Date().toISOString(),
     }
-    localStorage.setItem(PAUSED_ASSESSMENT_KEY, JSON.stringify(payload))
-    sessionStorage.removeItem('currentAssessment')
-    setIsPaused(true)
-    router.push('/')
+    try {
+      localStorage.setItem(PAUSED_ASSESSMENT_KEY, JSON.stringify(payload))
+    } catch {
+      // Storage full or blocked: the pause still stops the clock.
+    }
   }
 
-  const handleQuit = () => {
-    if (isClassroomAssignment) return
+  /** Pause here: the clock stops and the question is covered until "Carry on". */
+  const pauseHere = () => {
+    if (isClassroomAssignment || !assessment) return
+    savePausedSnapshot()
+    setIsPaused(true)
+  }
+
+  /** Save and leave. Home shows the attempt with Resume and Discard. */
+  const handlePause = () => {
+    if (isClassroomAssignment || !assessment) return
+    savePausedSnapshot()
     sessionStorage.removeItem('currentAssessment')
-    clearPausedState()
+    setIsPaused(true)
     router.push('/')
   }
 
@@ -1544,23 +1553,68 @@ function AssessmentPageClient() {
     setViolationNotice(null)
   }, [assessment])
 
-  // The quiz is paged (one question per screen) but the page itself scrolls
-  // on `window` (no inner scroll container — the passage box's own
-  // overflow-y-auto is unrelated). Without this, moving from a scrolled-down
-  // question to the next can leave that question's figure above the fold.
+  // Which questions have been landed on, for the number row.
   useEffect(() => {
     if (showResults) return
     setVisited((prev) => (prev.has(currentQuestion) ? prev : new Set(prev).add(currentQuestion)))
   }, [currentQuestion, showResults])
 
+  // A new question starts at its top, and its card slides in a little from
+  // the side it came from: the page's one small motion, off for reduced motion.
   useEffect(() => {
     if (showResults) return
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+    const dir = Math.sign(currentQuestion - lastQuestion.current)
+    lastQuestion.current = currentQuestion
+    scrollRef.current?.scrollTo({ top: 0 })
+    if (!dir) return
+    const reduced =
+      (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      document.documentElement.dataset.a11yMotion === 'reduced'
+    if (reduced) return
+    cardRef.current?.animate?.(
+      [
+        { opacity: 0, transform: `translateX(${dir * 14}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    )
   }, [currentQuestion, showResults])
+
+  // Keys: left and right arrows move between questions, and A to D (or 1 to
+  // 4) pick an answer on a multiple-choice question. Never while typing, in a
+  // dialog or menu, or inside an interactive question with its own keys.
+  useEffect(() => {
+    if (!assessment || showResults) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+      if (isPaused || isSubmitted || showUnansweredCheck || quitOpen) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [data-quiz-interactive]')) return
+      const groups = paperGroups(assessment.questions)
+      const at = groups.findIndex((g) => currentQuestion >= g.start && currentQuestion < g.end)
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        if (t?.closest?.('[role="radiogroup"]')) return
+        const target = groups[at + (e.key === 'ArrowRight' ? 1 : -1)]
+        if (target) {
+          e.preventDefault()
+          setCurrentQuestion(target.start)
+        }
+        return
+      }
+      const group = groups[at]
+      const current = assessment.questions[currentQuestion]
+      if (!group || group.end - group.start !== 1 || !current || isLongForm(current) || isInteractive(current)) return
+      if (e.key.length !== 1) return
+      const key = e.key.toLowerCase()
+      const k = 'abcdefgh'.includes(key) ? 'abcdefgh'.indexOf(key) : '12345678'.indexOf(key)
+      if (k >= 0 && k < (current as MCQQuestion).options.length) {
+        e.preventDefault()
+        setSelectedAnswers((prev) => ({ ...prev, [currentQuestion]: k }))
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [assessment, showResults, currentQuestion, isPaused, isSubmitted, showUnansweredCheck, quitOpen])
 
   useEffect(() => {
     if (timeRemaining > 0 && !isSubmitted && !isPaused) {
@@ -1998,21 +2052,23 @@ function AssessmentPageClient() {
   }
 
   // ── Quiz view ───────────────────────────────────────────────────────────────
+  //
+  // Plain and simple (the approved mockup, .superpowers/quiz-plain): a grey
+  // page, one white card per question in an 880px column, the number row
+  // above it, and Back / Next floating at fixed positions that never move.
   const question = assessment.questions[currentQuestion]
-  const labels = navLabels(assessment.questions)
   const groups = paperGroups(assessment.questions)
   const paperGroup = groups.find((group) => currentQuestion >= group.start && currentQuestion < group.end) ?? groups[0]
-  const here = paperGroup ? String(paperGroup.number) : (labels[currentQuestion] ?? String(currentQuestion + 1))
-  const groupedParts = paperGroup ? assessment.questions.slice(paperGroup.start, paperGroup.end) : []
+  const groupIndex = Math.max(0, groups.indexOf(paperGroup))
+  const here = paperGroup ? String(paperGroup.number) : String(currentQuestion + 1)
+  const groupedParts = paperGroup ? assessment.questions.slice(paperGroup.start, paperGroup.end) : [question]
   const showPartsTogether = groupedParts.length > 1
+  const isLastGroup = !paperGroup || paperGroup.end >= assessment.questions.length
   // Exam-style papers carry long stems and shared scenarios, so they sit a step smaller than practice.
   const examPaper = 'exam_question_id' in question && Boolean(question.exam_question_id)
-  const stemClass = examPaper
-    ? 'text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-6 leading-relaxed whitespace-pre-line'
-    : 'text-lg sm:text-xl font-semibold text-gray-900 dark:text-white mb-6 sm:mb-8 leading-relaxed whitespace-pre-line'
-  const scenarioClass = examPaper
-    ? 'mb-5 text-[15px] sm:text-base leading-relaxed text-gray-700 dark:text-gray-200'
-    : 'mb-5 text-base sm:text-[17px] leading-relaxed text-ss-ink'
+  const stemClass = (examPaper
+    ? 'text-base sm:text-lg font-semibold whitespace-pre-line'
+    : 'text-lg sm:text-xl font-semibold whitespace-pre-line') + ` ${sit.stem}`
   const isCurrentLongForm = isLongForm(question)
   const isCurrentInteractive = isInteractive(question)
   // Every question on a reading paper carries the same text, so this is
@@ -2023,940 +2079,588 @@ function AssessmentPageClient() {
     'passage_source' in question && typeof question.passage_source === 'string'
       ? question.passage_source
       : undefined
-  // A figure gets the same treatment as a passage: its own pinned column on a
-  // wide screen. Stacked above the stem it pushes the question down, so a
-  // learner reads "Look at the diagram", scrolls up to look, and scrolls back
-  // to find out what was being asked -- reported as "I don't like that I have
-  // to scroll down or up to view the image".
-  const currentFigure = groupedParts.find((q) => q.image_url || q.diagram_svg) ?? null
-  // The layout is decided once for the quiz, not per question: switching between a narrow column and
-  // the wide grid as a learner moved from an image question to a text one made the Next button jump
-  // sideways and up and down (lib/quiz-layout.ts).
-  const wideLayout = quizUsesWideLayout(assessment.questions as unknown as SideContentFields[])
-  const sideContent = Boolean(currentPassage) || Boolean(currentFigure)
+  // A figure sits beside the question on a wide screen and above it on a
+  // phone, so a learner never scrolls between "look at the diagram" and the
+  // question about it.
+  const currentFigure = groupedParts.find((part) => part.image_url || part.diagram_svg) ?? null
+  const sharedFigure = sharedFigureLine(currentFigure?.figureGroup, groups)
   const numberedProgress = paperProgress(assessment.questions, answeredSet, visited)
   const progressInput: ProgressInput = {
     total: groups.length,
-    current: groups.indexOf(paperGroup),
+    current: groupIndex,
     answered: numberedProgress.answered,
     visited: numberedProgress.visited,
   }
+  // Answered, not merely visited: skipping ahead must not fill the bar.
   const answered = answeredCount(progressInput)
-  // Was (currentQuestion + 1) / total — that measured how far the student had
-  // paged, not how much they had actually done, so skipping ahead showed a
-  // bar that had not been earned.
-  const progress = (answered / groups.length) * 100
   const blanks = unansweredQuestions(progressInput)
+  const flagKey = paperGroup?.start ?? currentQuestion
+  const isFlagged = Boolean(flagged[flagKey])
+  const flaggedCount = groups.filter((group) => flagged[group.start]).length
+  const totalMarks = assessment.questions.reduce((t: number, item) => t + questionMarks(item as { marks?: unknown }), 0)
+  const groupMarks = groupedParts.reduce((t: number, item) => t + questionMarks(item as { marks?: unknown }), 0)
+  const singleTopic = assessment.topics.length === 1 ? String(assessment.topics[0] ?? '').trim() : ''
+  const kicker = sitKicker({
+    assignment: isClassroomAssignment,
+    retake: Boolean(retakeParam || retakeOrigin),
+    examStyle: assessment.questions.some((item) => 'exam_question_id' in item && Boolean(item.exam_question_id)),
+    checkpoint: assessment.checkpoint,
+  })
+  const timeLow = !limitDisabled && timeRemaining <= WARN_AT_SECONDS
 
   // Pace, in minutes rather than percent.
   //
   // A Checkpoint paper runs about a mark a minute, and running out of time is
   // one of the two ways a learner who knows the material still loses marks.
-  // The countdown says how long is left and nothing about whether it is
-  // enough; the progress bar counts QUESTIONS, which on a paper where they
-  // are worth 1 to 25 marks is not the quantity that matters.
+  // Silent for the first two minutes, with the timer hidden or off, and
+  // whenever it has nothing honest to say.
   const paperSeconds = Number.isFinite(assessment?.estimated_time)
     ? Number(assessment.estimated_time) * 60
     : 0
   const currentPace = pace({
-    totalMarks: assessment.questions.reduce((t, q: any) => t + (Number(q?.marks) || 0), 0),
+    totalMarks: assessment.questions.reduce((t, item: any) => t + (Number(item?.marks) || 0), 0),
     marksAttempted: marksAttempted(assessment.questions as any[], (i) => answeredSet.has(i)),
     totalSeconds: paperSeconds,
     secondsRemaining: timeRemaining,
   })
+  const paceNote =
+    currentPace.state !== 'unknown' && !isSubmitted && !timerHidden && !limitDisabled
+      ? {
+          message: currentPace.message,
+          color: `var(${PACE_TOKEN[currentPace.state]})`,
+          mark: currentPace.state === 'ahead' ? '▲' : currentPace.state === 'on-track' ? '●' : '▼',
+        }
+      : null
 
-  return (
-    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] flex flex-col font-sans">
-      {/* Strict Mode Warning Banner */}
-      {strictMode && (
-        <div className="bg-[#1c1f26] border-b border-black/20 px-4 sm:px-6 py-2">
-          <div className="max-w-4xl mx-auto flex items-center gap-2">
-            <Lock className="w-3 h-3 text-amber-400 flex-shrink-0" />
-            <p className="text-[12px] text-white/80 tracking-wide">
-              <span className="font-semibold text-amber-400">Strict</span>
-              {' '}— Switching tabs or windows will immediately auto-submit your assessment.
-            </p>
-          </div>
-        </div>
+  const goToGroup = (index: number) => {
+    const target = groups[index]
+    if (target) setCurrentQuestion(target.start)
+  }
+  const goNext = () => {
+    if (isLastGroup) setShowUnansweredCheck(true)
+    else goToGroup(groupIndex + 1)
+  }
+  const toggleFlag = () => setFlagged((f) => ({ ...f, [flagKey]: !f[flagKey] }))
+
+  /** Radio-group arrow keys: move the choice and the focus together. */
+  const radioKeys = (e: React.KeyboardEvent<HTMLElement>, count: number, current: number | undefined, choose: (i: number) => void) => {
+    const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight'
+    const back = e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+    if (!forward && !back) return
+    e.preventDefault()
+    const from = typeof current === 'number' ? current : forward ? -1 : 0
+    const next = (from + (forward ? 1 : -1) + count) % count
+    choose(next)
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus()
+  }
+
+  const optionButtons = (
+    options: string[],
+    chosen: number | undefined,
+    choose: (i: number) => void,
+  ) =>
+    options.map((option, index) => {
+      const checked = chosen === index
+      const focusable = checked || (chosen === undefined && index === 0)
+      return (
+        <button
+          key={index}
+          type="button"
+          role="radio"
+          aria-checked={checked}
+          tabIndex={focusable ? 0 : -1}
+          onClick={() => choose(index)}
+          className={sit.opt}
+        >
+          <span className={sit.lt} aria-hidden>
+            {OPTION_LETTERS[index] ?? index + 1}
+          </span>
+          <span className={sit.optx}>
+            <L>{option}</L>
+          </span>
+        </button>
+      )
+    })
+
+  const figure = currentFigure ? (
+    <figure
+      className={`${sit.fig} ${!currentFigure.image_url ? sit.svgfig : ''}`}
+      aria-label={currentFigure.image_alt ? undefined : 'Figure for this question'}
+    >
+      {currentFigure.image_url && (
+        <ExamFigure
+          key={currentFigure.image_url}
+          src={currentFigure.image_url}
+          alt={currentFigure.image_alt}
+          credit={currentFigure.image_credit}
+          className="!border-0 !bg-transparent !p-0"
+        />
       )}
-      {/* Header */}
-      <div className="bg-white/80 dark:bg-[#1c1c1e]/80 backdrop-blur-xl sticky top-0 z-30 header-fade">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
-          {/* Stacked on a phone, side by side from `sm`.
-              Side by side at 400px left the title column about 140px wide, so
-              "40 questions · 42 marks · 16 topics" broke over three lines and
-              the paper's own name wrapped to two. The controls beside it are
-              five pills that wrap to two rows regardless; giving each its own
-              full-width row costs nothing and buys the meta line back. */}
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4">
-            <div className="min-w-0 sm:flex-1">
-              <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white tracking-tight truncate">
-                {assessment.subject}
-              </h1>
-              {/* What this PAPER is, not a truncated list of its topics.
-                  The subtitle used to read "the human digestive system,
-                  atomic structure, conservation of ..." — twenty foci cut off
-                  after three, which is neither readable nor ignorable.
-                  Reported as "I'm confused by the stuff at the top, if it's
-                  important it's really hard to notice." A real paper's cover
-                  says its marks and its length; the topics go behind a
-                  control for anyone who wants them. */}
-              {/* The separator is drawn BEFORE each item after the first,
-                  not as a sibling of its own. As siblings in a wrapping flex
-                  row they are wrap opportunities, and at phone width the row
-                  broke as "40 questions / · / 42 marks / · / 16 topics" —
-                  five lines, two of them a lone middle dot. Attached with
-                  ::before it can only ever wrap together with the item it
-                  belongs to. */}
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-ss-slate [&>*+*]:before:content-['·'] [&>*+*]:before:mr-2.5">
-                <span className="font-semibold">
-                  {groups.length} {groups.length === 1 ? 'question' : 'questions'}
-                </span>
-                <span className="font-semibold">
-                  {assessment.questions.reduce((t: number, q: any) => t + (Number(q?.marks) || 0), 0)} marks
-                </span>
-                {assessment.topics.length > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setTopicsOpen((v) => !v)}
-                      aria-expanded={topicsOpen}
-                      className="font-semibold underline decoration-dotted underline-offset-2 hover:text-ss-accent"
-                    >
-                      {assessment.topics.length} topics
-                    </button>
-                  </>
-                )}
-              </div>
-              {topicsOpen && assessment.topics.length > 0 && (
-                <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-ss-slate">
-                  {assessment.topics.join(' · ')}
-                </p>
-              )}
-            </div>
+      {currentFigure.diagram_svg && (
+        <div className={sit.svgfig} dangerouslySetInnerHTML={{ __html: sanitizeSvg(currentFigure.diagram_svg) }} />
+      )}
+    </figure>
+  ) : null
+  const side = currentPassage ? (
+    <QuizPassage passage={currentPassage} source={currentPassageSource} />
+  ) : (
+    figure
+  )
 
-            <div className="flex items-center gap-2 flex-wrap justify-end">
-              {!isClassroomAssignment && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePause}
-                    className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800/50"
-                  >
-                    Pause
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleQuit}
-                    className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100 dark:bg-gray-800/50 dark:text-gray-300 dark:border-gray-700"
-                  >
-                    Quit
-                  </button>
-                </>
-              )}
-              <div className="flex items-center gap-2">
-                <div
-                  className={`flex items-center gap-2 rounded-full border border-gray-300/70 bg-gray-50 px-4 py-2 dark:border-gray-700/50 dark:bg-gray-800/50 ${
-                    // ss-accent, not apple-blue. #007AFF on the near-white
-                    // header is 3.8:1, under the 4.5:1 AA floor for 16px
-                    // text, and the clock is the one thing on this screen a
-                    // learner glances at rather than reads. #0C6FAE is the
-                    // app's own accent token and measures 5.1:1.
-                    limitDisabled ? 'text-gray-600 dark:text-gray-300' : timeRemaining < WARN_AT_SECONDS ? 'text-orange-600' : 'text-ss-accent'
-                  }`}
-                >
-                  <Clock className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden />
-                  {/* The digits are decorative for assistive tech; the spoken
-                      form is announced on the warning instead of ticking every
-                      second, which would make the page unusable to listen to. */}
-                  <span className="font-mono font-bold text-sm sm:text-base tracking-tight" aria-hidden>
-                    {limitDisabled ? 'No limit' : formatRemaining(timeRemaining)}
-                  </span>
-                  <span className="sr-only">
-                    {limitDisabled ? 'No time limit' : describeRemaining(timeRemaining)}
-                  </span>
-                </div>
-
-                {/* WCAG 2.2.1: a practice quiz's limit must be adjustable. A
-                    teacher-set assignment keeps its timing, so these are hidden
-                    there rather than shown and refused. */}
-                {timerControls.canExtend && !limitDisabled && (
-                  <button
-                    type="button"
-                    onClick={() => setTimeRemaining((t) => extendRemaining(t))}
-                    className="rounded-full border border-gray-300 px-3 py-2 text-[12px] font-bold text-gray-700 transition-colors hover:border-ss-accent hover:text-ss-accent dark:border-gray-600 dark:text-gray-300"
-                  >
-                    +5 min
-                  </button>
-                )}
-                {timerControls.canDisable && !limitDisabled && (
-                  <button
-                    type="button"
-                    onClick={() => setLimitDisabled(true)}
-                    className="rounded-full border border-gray-300 px-3 py-2 text-[12px] font-bold text-gray-700 transition-colors hover:border-ss-accent hover:text-ss-accent dark:border-gray-600 dark:text-gray-300"
-                  >
-                    Turn off timer
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Pace. Says it in minutes, because "four minutes behind" is
-              advice and "62%" is not. Silent for the first two minutes of a
-              paper and whenever it has nothing honest to say. */}
-          {currentPace.state !== 'unknown' && !isSubmitted && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="mt-3 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-semibold"
-              // ss-* are CSS variables, so the alpha modifiers do nothing on
-              // them and every tint is mixed here.
-              style={{
-                borderColor: `color-mix(in srgb, var(${PACE_TOKEN[currentPace.state]}) 45%, var(--ss-line))`,
-                background: `color-mix(in srgb, var(${PACE_TOKEN[currentPace.state]}) 10%, transparent)`,
-                color: `var(${PACE_TOKEN[currentPace.state]})`,
-              }}
-            >
-              <span aria-hidden>
-                {currentPace.state === 'ahead' ? '▲' : currentPace.state === 'on-track' ? '●' : '▼'}
-              </span>
-              {currentPace.message}
-              <span className="font-normal opacity-80">
-                {currentPace.state === 'well-behind'
-                  ? '— leave a hard one and come back'
-                  : currentPace.state === 'behind'
-                    ? '— keep moving'
-                    : ''}
-              </span>
-            </div>
-          )}
-
-          {/* Question strip. U1: a student could walk past a question and only
-              discover it at the end. Grey means not reached, amber means seen
-              and left blank, and every one of them jumps. */}
-          <button
-            type="button"
-            onClick={() => setNavOpen((v) => !v)}
-            aria-expanded={navOpen}
-            aria-controls="question-strip"
-            className="mt-4 flex w-full items-center justify-between gap-2 rounded-xl border border-ss-line bg-ss-panel px-3 py-2 text-[13px] font-semibold text-ss-ink sm:hidden"
-          >
-            <span>
-              Question {here} of {groups.length}
-            </span>
-            <span className="font-medium text-ss-slate">
-              {navOpen ? 'Hide list' : 'All questions'}
-            </span>
-          </button>
-
-          <div
-            id="question-strip"
-            className={`mt-4 ${navOpen ? 'flex' : 'hidden'} flex-wrap gap-1.5 sm:flex`}
-            role="group"
-            aria-label="Jump to a question"
-          >
-            {groups.map((group, groupIndex) => {
-              const i = group.start
-              const inGroup = currentQuestion >= group.start && currentQuestion < group.end
-              const state = questionState(groupIndex, progressInput)
-              const style =
-                state === 'answered'
-                  ? 'bg-ss-accent text-white border-ss-accent'
-                  : state === 'current'
-                    ? 'bg-ss-panel text-ss-ink border-ss-accent ring-2 ring-[color:var(--ss-accent)]/30'
-                    : state === 'skipped'
-                      ? 'bg-amber-50 text-amber-900 border-amber-500 dark:bg-amber-900/25 dark:text-amber-100'
-                      : 'bg-ss-panel text-ss-slate border-ss-line'
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setCurrentQuestion(i)}
-                  data-flagged={flagged[i] ? 'true' : undefined}
-                  aria-current={inGroup ? 'step' : undefined}
-                  aria-label={
-                    `Question ${group.number}: ` +
-                    (state === 'answered' ? 'answered' : state === 'skipped' ? 'seen but not answered' : state === 'current' ? 'current question' : 'not reached yet') +
-                    (flagged[i] ? ', flagged for review' : '')
-                  }
-                  title={(() => {
-                    const q = assessment.questions[i]
-                    const kind = isLongForm(q) ? `Long-form, ${(q as LongFormQuestion).marks} marks` : isInteractive(q) ? 'Interactive' : 'Multiple choice'
-                    return `Question ${group.number} — ${kind}`
-                  })()}
-                  className={`relative h-8 min-w-8 rounded-lg border-2 px-2 text-[12px] font-extrabold transition-colors ${style}`}
-                >
-                  {group.number}
-                  {flagged[i] && (
-                    // A corner wedge rather than a colour: flagged is
-                    // orthogonal to answered, and a learner can flag a
-                    // question they HAVE answered.
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute -right-[2px] -top-[2px] h-0 w-0 rounded-tr-[4px] border-l-[9px] border-t-[9px] border-l-transparent"
-                      style={{ borderTopColor: 'var(--ss-warn)' }}
-                    />
-                  )}
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="mt-4 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-            <motion.div
-              className="h-full bg-blue-600"
-              initial={{ width: 0 }}
-              animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
+  const writtenBox = (lf: LongFormQuestion, index: number, partRows?: number) => {
+    const value = longFormAnswers[index] || ''
+    const set = (text: string) => setLongFormAnswers((prev) => ({ ...prev, [index]: text }))
+    // Widened to Question: on a LongFormQuestion the guard would narrow the rest to never.
+    if (isShortAnswer(lf as Question)) {
+      return (
+        <div className={sit.oneline}>
+          <RuledAnswer value={value} onChange={set} rows={1} label="Your answer" placeholder="Type your answer" />
+          {lf.short_answer?.unit && <span className={sit.unit}>{lf.short_answer.unit}</span>}
+        </div>
+      )
+    }
+    // A calculation is not measured in words. Cambridge gives it a working
+    // space and an answer line, so that is what this draws; the two are
+    // stored together as one written answer (components/quiz/calc-answer).
+    if (isCalculationDemand(lf.question)) {
+      const parts = splitCalcAnswer(value)
+      return (
+        <>
+          <p className={sit.instr}>
+            Show your working, then write your final answer.
+            {lf.marks > 1 && ' Marks are given for the method as well as the answer.'}
+          </p>
+          <RuledAnswer
+            value={parts.working}
+            onChange={(w) => set(joinCalcAnswer(w, parts.answer))}
+            rows={partRows ?? 3}
+            label="Your working"
+          />
+          <div className={sit.final}>
+            <b aria-hidden>Answer</b>
+            <RuledAnswer
+              value={parts.answer}
+              onChange={(a) => set(joinCalcAnswer(parts.working, a))}
+              rows={1}
+              label="Final answer"
             />
           </div>
+          {hintsEnabled && <QuizHint key={`hint-${index}`} hints={studentHintsOf(lf)} />}
+        </>
+      )
+    }
+    const composition = isCompositionQuestion(lf)
+    const words = wordCount(value)
+    return (
+      <>
+        {/* A composition is marked in bands -- content, structure,
+            sentences, vocabulary -- not a point per mark, and telling a
+            learner to "cover each criterion" for a 25-mark story sends them
+            hunting for 25 points. */}
+        {composition && (
+          <p className={sit.instr}>
+            Plan first, then write it in full. It is marked on your ideas, how you organise them, your sentences and your vocabulary.
+          </p>
+        )}
+        <RuledAnswer value={value} onChange={set} rows={partRows ?? (composition ? 14 : 5)} label="Your answer" />
+        <div className={sit.wc}>
+          <span>
+            {words} word{words === 1 ? '' : 's'}
+          </span>
+          {/* A per-mark target is right for a 2- or 4-mark answer and
+              nonsense for a composition. Above six marks the length is
+              whatever the task asks for, so no number is invented. */}
+          {lf.marks <= 6 && (
+            <span>
+              Aim for about {lf.marks * 25} to {lf.marks * 40} words
+            </span>
+          )}
+        </div>
+        {hintsEnabled && <QuizHint key={`hint-${index}`} hints={studentHintsOf(lf)} />}
+      </>
+    )
+  }
+
+  const paused = isPaused && !isSubmitted
+
+  // Quitting a practice quiz saves it for later (Home has Resume and
+  // Discard). A class assignment is handed in with the answers it has.
+  const quitNow = () => {
+    setQuitOpen(false)
+    if (isClassroomAssignment) {
+      setSubmissionReason('manual')
+      handleSubmit()
+      return
+    }
+    handlePause()
+  }
+
+  return (
+    <div className={sit.root}>
+      <div className={sit.frame}>
+        <header className={sit.top}>
+          <span className={sit.logo} aria-hidden>
+            <SquareMark className="h-9 w-9" />
+          </span>
+          <div className={sit.ttl}>
+            <span className={sit.kick}>{kicker}</span>
+            <h1>{singleTopic ? `${assessment.subject}: ${singleTopic}` : assessment.subject}</h1>
+            <div className={sit.meta}>
+              <span>
+                {groups.length} {groups.length === 1 ? 'question' : 'questions'}
+              </span>
+              <span className={sit.dotb}>{marksLabel(totalMarks)}</span>
+              {assessment.topics.length > 1 && (
+                <button
+                  type="button"
+                  className={`${sit.topicsb} ${sit.dotb}`}
+                  onClick={() => setTopicsOpen((v) => !v)}
+                  aria-expanded={topicsOpen}
+                >
+                  {assessment.topics.length} topics
+                </button>
+              )}
+              {strictMode && (
+                <span className={`${sit.chipm} ${sit.strict}`}>
+                  <Lock className={sit.icon} aria-hidden />
+                  <span className={sit.lg}>Leaving this tab can hand your paper in</span>
+                  <span className={sit.sh}>Leaving the tab can hand it in</span>
+                </span>
+              )}
+              {offline && (
+                <span className={`${sit.chipm} ${sit.off}`} role="status">
+                  <WifiOff className={sit.icon} aria-hidden />
+                  <span className={sit.lg}>Offline: answers saved on this device</span>
+                  <span className={sit.sh}>Offline: saved here</span>
+                </span>
+              )}
+            </div>
+            {topicsOpen && assessment.topics.length > 1 && (
+              <p className={sit.topics}>{assessment.topics.join(' · ')}</p>
+            )}
+          </div>
+          <TimerPill
+            remaining={timeRemaining}
+            low={timeLow}
+            hidden={timerHidden}
+            limitDisabled={limitDisabled}
+            canExtend={timerControls.canExtend}
+            canDisable={timerControls.canDisable}
+            onAdd5={() => setTimeRemaining((t) => extendRemaining(t))}
+            onToggleHidden={() => setTimerHidden((v) => !v)}
+            onTurnOff={() => setLimitDisabled(true)}
+          />
+          {!isClassroomAssignment && (
+            <button type="button" className={`${sit.pill} ${sit.pz}`} onClick={pauseHere} aria-label="Pause">
+              <PauseGlyph className={sit.icon} />
+              <span className={sit.pl}>Pause</span>
+            </button>
+          )}
+          <button type="button" className={`${sit.pill} ${sit.qt}`} onClick={() => setQuitOpen(true)}>
+            Quit
+          </button>
+        </header>
+
+        <div className={sit.stage}>
+          <NumberRow
+            numbers={groups.map((group, gi) => ({
+              number: group.number,
+              state: numberState(gi, {
+                currentGroup: groupIndex,
+                answered: numberedProgress.answered,
+                visited: numberedProgress.visited,
+                flagged: Boolean(flagged[group.start]),
+              }),
+            }))}
+            currentGroup={groupIndex}
+            answered={answered}
+            total={groups.length}
+            flagged={flaggedCount}
+            pace={paceNote}
+            onGo={goToGroup}
+          />
+
+          <main className={sit.scroll} ref={scrollRef} aria-hidden={paused || undefined}>
+            <div className={sit.col}>
+              {/* Time-limit warning. WCAG 2.2.1 wants a warning before a
+                  limit expires and a simple way to extend, so the extension
+                  is offered here as well as in the timer's menu. Shown even
+                  with the timer hidden. */}
+              {shouldWarn(timeRemaining, limitDisabled) && !isSubmitted && (
+                <div role="alert" className={`${sit.note} ${sit.warn} ${sit.withKana}`}>
+                  <KanaTip />
+                  <p>
+                    <b>Under 2 minutes left.</b>{' '}
+                    {blanks.length ? blankSentence(blanks) : 'Every question has an answer.'}
+                  </p>
+                  {timerControls.canExtend && (
+                    <button type="button" className={sit.notebtn} onClick={() => setTimeRemaining((t) => extendRemaining(t))}>
+                      Add 5 minutes
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Proctoring warning. Polite, so a screen reader finishes the
+                  current sentence first. */}
+              {violationNotice && (
+                <div role="status" aria-live="polite" className={`${sit.note} ${sit.warn}`}>
+                  <p>{violationNotice}</p>
+                  <button type="button" className={sit.notebtn} onClick={() => setViolationNotice(null)}>
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
+              {/* An earlier result still on its way to the server. Says
+                  plainly that it is safe, because the fear is losing it. */}
+              {pendingSync && !offline && (
+                <div role="status" aria-live="polite" className={`${sit.note} ${sit.hi}`}>
+                  <p>Finishing up: your results are saved on this device and are being sent now.</p>
+                </div>
+              )}
+
+              {/* A note, not a banner: worth saying once and plainly. */}
+              {unsavedReason && !unsavedHidden && (
+                <div role="status" className={`${sit.note} ${sit.quiet}`}>
+                  <p>
+                    Not signed in, so this attempt won&apos;t be saved. Sign in in another tab and it&apos;ll be
+                    picked up when you finish.
+                  </p>
+                  <button type="button" className={sit.notebtn} onClick={() => setUnsavedHidden(true)}>
+                    Hide
+                  </button>
+                </div>
+              )}
+
+              <article ref={cardRef} className={sit.qcard} aria-labelledby={`question-text-${currentQuestion}`}>
+                <div className={sit.qtop}>
+                  <span className={sit.qno}>
+                    Question {here} of {groups.length}
+                  </span>
+                  {!showPartsTogether && 'part' in question && question.part && (
+                    <span className={sit.mk}>Part ({question.part})</span>
+                  )}
+                  <span className={sit.mk}>{marksLabel(groupMarks)}</span>
+                  {/* Leave it and come back. Flagged is separate from answered:
+                      a learner can flag a question they have answered. */}
+                  <button type="button" className={sit.flagb} aria-pressed={isFlagged} onClick={toggleFlag}>
+                    <Flag className={sit.icon} fill={isFlagged ? 'currentColor' : 'none'} aria-hidden />
+                    <span>
+                      {isFlagged ? (
+                        'Flagged'
+                      ) : (
+                        <>
+                          Flag<span className={sit.fx}> for review</span>
+                        </>
+                      )}
+                    </span>
+                  </button>
+                </div>
+
+                {sharedFigure && <p className={sit.grp}>{sharedFigure}</p>}
+
+                <div className={`${sit.qbody} ${side ? sit.side : ''} ${currentPassage ? sit.ps : ''}`}>
+                  {side}
+                  <div className={sit.qmain} key={currentQuestion}>
+                    {currentPassage && figure && <div className={sit.figAbove}>{figure}</div>}
+
+                    {showPartsTogether && (
+                      <>
+                        {'scenario' in question && question.scenario && (
+                          <div id={`question-text-${currentQuestion}`} role="heading" aria-level={2} className={sit.scen}>
+                            <ScenarioText text={question.scenario} />
+                          </div>
+                        )}
+                        {[...groupedParts]
+                          .map((partQuestion, offset) => ({ partQuestion, index: (paperGroup?.start ?? 0) + offset }))
+                          .filter(({ partQuestion }) => {
+                            const letter = 'part' in partQuestion ? String(partQuestion.part ?? '').toLowerCase() : ''
+                            return !letter || letter === 'a' || letter === 'b' || letter === 'c'
+                          })
+                          .sort((left, right) => String(('part' in left.partQuestion && left.partQuestion.part) || '').localeCompare(String(('part' in right.partQuestion && right.partQuestion.part) || '')))
+                          .map(({ partQuestion, index }, n) => {
+                            const written = isLongForm(partQuestion)
+                            const interactive = isInteractive(partQuestion)
+                            const letter = ('part' in partQuestion && partQuestion.part) || 'a'
+                            return (
+                              <section key={index} className={n === 0 && !('scenario' in question && question.scenario) ? undefined : sit.part}>
+                                <p className={sit.partHead}>
+                                  ({letter}) · {marksLabel(questionMarks(partQuestion as { marks?: unknown }))}
+                                </p>
+                                <h3
+                                  id={n === 0 && !('scenario' in question && question.scenario) ? `question-text-${currentQuestion}` : `question-text-${index}`}
+                                  className={sit.partStem}
+                                >
+                                  <L>{stripPrintedMarks(partQuestion.question)}</L>
+                                </h3>
+                                {written && writtenBox(partQuestion as LongFormQuestion, index, 4)}
+                                {!written && !interactive && 'options' in partQuestion && (
+                                  <div
+                                    role="radiogroup"
+                                    aria-labelledby={n === 0 && !('scenario' in question && question.scenario) ? `question-text-${currentQuestion}` : `question-text-${index}`}
+                                    className={sit.opts}
+                                    onKeyDown={(e) =>
+                                      radioKeys(e, partQuestion.options.length, selectedAnswers[index], (i) =>
+                                        setSelectedAnswers((prev) => ({ ...prev, [index]: i })),
+                                      )
+                                    }
+                                  >
+                                    {optionButtons(partQuestion.options, selectedAnswers[index], (i) =>
+                                      setSelectedAnswers((prev) => ({ ...prev, [index]: i })),
+                                    )}
+                                  </div>
+                                )}
+                              </section>
+                            )
+                          })}
+                      </>
+                    )}
+
+                    {/* The situation this question and its siblings share,
+                        printed once above the demand. */}
+                    {!showPartsTogether && 'scenario' in question && question.scenario && (
+                      <div className={sit.scen}>
+                        <ScenarioText text={question.scenario} />
+                      </div>
+                    )}
+
+                    {/* Printed marks are stripped here too: the marks above
+                        already say "2 marks", and a paper made before
+                        generation learned to remove "[2]" still carries it. */}
+                    {!showPartsTogether && (
+                      <h2 id={`question-text-${currentQuestion}`} className={stemClass}>
+                        <L>{stripPrintedMarks(isCurrentInteractive && question.kind === 'fill_blank' ? (question as InteractiveQuestion & { kind: 'fill_blank' }).question : question.question)}</L>
+                      </h2>
+                    )}
+
+                    {!showPartsTogether && isCurrentInteractive && (
+                      <div data-quiz-interactive>
+                        <InteractiveQuestionPlayer
+                          question={question as InteractiveQuestion}
+                          value={interactiveAnswers[currentQuestion]}
+                          onChange={handleInteractiveChange}
+                        />
+                      </div>
+                    )}
+
+                    {/* A real radio group: role, checked state, arrow keys and
+                        a roving tabindex, so Tab enters the group once. */}
+                    {!showPartsTogether && !isCurrentLongForm && !isCurrentInteractive && (
+                      <div
+                        role="radiogroup"
+                        aria-labelledby={`question-text-${currentQuestion}`}
+                        className={sit.opts}
+                        onKeyDown={(e) =>
+                          radioKeys(e, (question as MCQQuestion).options.length, selectedAnswers[currentQuestion], handleAnswerSelect)
+                        }
+                      >
+                        {optionButtons((question as MCQQuestion).options, selectedAnswers[currentQuestion], handleAnswerSelect)}
+                      </div>
+                    )}
+
+                    {!showPartsTogether && isCurrentLongForm && writtenBox(question as LongFormQuestion, currentQuestion)}
+                  </div>
+                </div>
+              </article>
+            </div>
+          </main>
+
+          <PauseCard
+            open={paused}
+            onResume={resumeHere}
+            remaining={timeRemaining}
+            timerShown={!timerHidden && !limitDisabled}
+            saved={!isClassroomAssignment}
+          />
         </div>
       </div>
 
-      {/* Pre-submit check. Replaces a Submit button that simply sat disabled
-          whenever anything was blank, telling the student nothing about what
-          was missing or where to find it. */}
-      <Modal
-        open={showUnansweredCheck}
-        onClose={() => setShowUnansweredCheck(false)}
-        title="Some questions are still blank"
-        className="max-w-lg"
-      >
-        <div className="p-6">
-          <h3 className="text-lg font-extrabold text-ss-ink">Before you submit</h3>
-          <p className="mt-2 text-[14px] font-medium text-ss-slate">
-            {unansweredSummary(blanks)} You can go back to any of them, or submit as you are.
-          </p>
+      <FloatingNav
+        showBack={groupIndex > 0}
+        isLast={isLastGroup}
+        hidden={paused || isSubmitted}
+        backTo={groupIndex}
+        onBack={() => goToGroup(groupIndex - 1)}
+        onNext={goNext}
+      />
 
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {blanks.map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => {
-                  setShowUnansweredCheck(false)
-                    setCurrentQuestion(groups[n - 1].start)
-                }}
-                className="h-9 min-w-9 rounded-lg border-2 border-amber-500 bg-amber-50 px-2.5 text-[13px] font-extrabold text-amber-900 hover:bg-amber-100 dark:bg-amber-900/25 dark:text-amber-100"
-                aria-label={`Go to question ${n}`}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
+      {/* The check before submitting. Names the blank questions and offers
+          the first of them; the number row behind shows the rest. */}
+      <QuizDialog open={showUnansweredCheck} onClose={closeSubmitCheck} labelledBy="quiz-submit-title">
+        <div className={sit.dh}>
+          {blanks.length > 0 && <KanaTip />}
+          <h2 id="quiz-submit-title">Submit your paper?</h2>
+        </div>
+        <p>
+          {blanks.length > 0 ? (
+            <>
+              <b>{blankSentence(blanks)}</b> A blank question gets no marks.
+            </>
+          ) : (
+            'Every question has an answer. You can’t change them after you submit.'
+          )}
+        </p>
+        <div className={sit.drow}>
+          {blanks.length > 0 ? (
             <button
               type="button"
+              className={sit.btns}
               onClick={() => {
                 setShowUnansweredCheck(false)
-                setCurrentQuestion(groups[blanks[0] - 1].start)
+                goToGroup(blanks[0] - 1)
               }}
-              className="flex-1 rounded-xl bg-ss-accent px-5 py-3 text-[14px] font-extrabold text-white hover:opacity-90"
             >
               Go to question {blanks[0]}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowUnansweredCheck(false)
-                handleSubmit()
-              }}
-              className="flex-1 rounded-xl border border-ss-line px-5 py-3 text-[14px] font-extrabold text-ss-ink hover:border-ss-accent hover:text-ss-accent"
-            >
-              Submit anyway
+          ) : (
+            <button type="button" className={sit.btns} onClick={closeSubmitCheck}>
+              Not yet
             </button>
-          </div>
-        </div>
-      </Modal>
-
-      {/* Time-limit warning. WCAG 2.2.1 requires warning before a limit expires
-          and a simple way to extend — this is that, with the extension offered
-          in the same breath rather than buried in the header. */}
-      {shouldWarn(timeRemaining, limitDisabled) && !isSubmitted && (
-        <div className="px-4 pt-4 sm:px-6 lg:px-8">
-          <div
-            role="alert"
-            className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-2xl border-2 border-orange-400 bg-orange-50 p-3.5 dark:border-orange-600 dark:bg-orange-900/25"
-          >
-            <span className="text-base leading-none" aria-hidden>⏳</span>
-            <p className="flex-1 text-[13px] font-semibold text-orange-900 dark:text-orange-100">
-              {describeRemaining(timeRemaining)}.
-              {timerControls.canExtend
-                ? ' You can add more time if you need it.'
-                : ' Finish up — your answers will be submitted when the time is up.'}
-            </p>
-            {timerControls.canExtend && (
-              <button
-                type="button"
-                onClick={() => setTimeRemaining((t) => extendRemaining(t))}
-                className="rounded-xl bg-orange-600 px-4 py-2 text-[12.5px] font-bold text-white hover:opacity-90"
-              >
-                Add 5 minutes
-              </button>
-            )}
-            {timerControls.canDisable && (
-              <button
-                type="button"
-                onClick={() => setLimitDisabled(true)}
-                className="rounded-xl border border-orange-500 px-4 py-2 text-[12.5px] font-bold text-orange-900 hover:bg-orange-100 dark:text-orange-100 dark:hover:bg-orange-800/40"
-              >
-                Turn off the timer
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* A note, not a banner.
-          It was a thick amber box with a warning emoji, full-width above the
-          question, and on every screen it was the loudest thing there -- more
-          prominent than the question the learner was meant to be answering.
-          It is worth saying once and plainly; it is not worth shouting on
-          every question. One quiet line, dismissible for the sitting. */}
-      {unsavedReason && !showResults && !unsavedHidden && (
-        <div className="px-4 pt-3 sm:px-6 lg:px-8">
-          <div role="status" className="mx-auto flex max-w-3xl items-center gap-2.5 text-[12.5px] text-ss-slate">
-            <span
-              aria-hidden
-              className="h-1.5 w-1.5 shrink-0 rounded-full"
-              style={{ background: 'color-mix(in srgb, var(--ss-accent) 30%, #d97706)' }}
-            />
-            <p className="flex-1">
-              Not signed in — this attempt won&apos;t be saved. Sign in in another tab and it&apos;ll be
-              picked up when you finish.
-            </p>
-            <button
-              type="button"
-              onClick={() => setUnsavedHidden(true)}
-              className="shrink-0 rounded-md px-2 py-1 font-semibold text-ss-slate hover:text-ss-ink"
-            >
-              Hide
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Connection state. Says plainly that answers are safe, because the
-          honest fear here is losing the work, not the connection itself. */}
-      {(offline || pendingSync) && (
-        <div className="px-4 pt-4 sm:px-6 lg:px-8">
-          <div
-            role="status"
-            aria-live="polite"
-            className={`mx-auto flex max-w-3xl items-start gap-3 rounded-2xl border-2 p-3.5 ${
-              offline
-                ? 'border-amber-400 bg-amber-50 dark:border-amber-600 dark:bg-amber-900/25'
-                : 'border-blue-300 bg-blue-50 dark:border-blue-700 dark:bg-blue-900/25'
-            }`}
-          >
-            <span className="mt-0.5 text-base leading-none" aria-hidden>{offline ? '📴' : '↻'}</span>
-            <p className="flex-1 text-[13px] font-semibold text-gray-900 dark:text-gray-100">
-              {offline
-                ? 'You’re offline. Keep going — your answers are saved on this device and will be sent when you reconnect.'
-                : 'Finishing up — your results are saved on this device and are being sent now.'}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Proctoring warning. Announced politely rather than assertively so a
-          screen reader finishes the current sentence first — the student is
-          being warned, not interrupted mid-answer. */}
-      {violationNotice && (
-        <div className="px-4 pt-4 sm:px-6 lg:px-8">
-          <div
-            role="status"
-            aria-live="polite"
-            className="mx-auto flex max-w-3xl items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 dark:border-amber-600 dark:bg-amber-900/25"
-          >
-            <span className="mt-0.5 text-lg leading-none" aria-hidden>⚠️</span>
-            <p className="flex-1 text-[13.5px] font-semibold text-amber-900 dark:text-amber-100">
-              {violationNotice}
-            </p>
-            <button
-              type="button"
-              onClick={() => setViolationNotice(null)}
-              className="shrink-0 rounded-lg px-2 py-1 text-[12px] font-bold text-amber-900 hover:bg-amber-100 dark:text-amber-100 dark:hover:bg-amber-800/40"
-            >
-              Dismiss
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Question content.
-          A question with a reading text gets two columns on a wide screen:
-          the text pinned in its own scroller on the left, the question on the
-          right. Stacked, it was a 480px box on top of every question and a
-          footer telling the learner to scroll up to re-read it -- forty times
-          on an ESL paper. Below lg there is no room for two, so the stacked
-          box stays and is collapsible. */}
-      {/* Bottom padding clears the navigation bar pinned below. */}
-      <div className="flex-1 flex items-start justify-center px-4 pt-4 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 [@media(max-height:500px)]:pb-16">
-        <div
-          className={
-            wideLayout
-              ? 'grid w-full max-w-7xl items-start gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]'
-              : 'w-full max-w-3xl'
-          }
-        >
-          {currentPassage && (
-            <PassageReader
-              passage={currentPassage}
-              source={currentPassageSource}
-              variant="aside"
-            />
           )}
-          {!currentPassage && currentFigure && (
-            <aside
-              aria-label="Figure for this question"
-              className="hidden rounded-3xl border border-ss-line bg-ss-panel p-4 shadow-ss-panel lg:sticky lg:top-6 lg:block"
-            >
-              {currentFigure.figureGroup && <FigureGroupLabel group={currentFigure.figureGroup} />}
-              {currentFigure.image_url && <ExamFigure src={currentFigure.image_url} alt={currentFigure.image_alt} credit={currentFigure.image_credit} frame="aside" />}
-              {currentFigure.diagram_svg && (
-                <div className="h-[60vh] overflow-auto rounded-2xl border border-ss-line bg-ss-panel p-3">
-                  <DiagramSvg svg={currentFigure.diagram_svg} fit />
-                </div>
-              )}
-            </aside>
-          )}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentQuestion}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-              // In a wide quiz a question with nothing beside it spans both columns at a reading width.
-              className={`bg-white dark:bg-[#1c1c1e] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl border border-gray-200/50 dark:border-gray-800/50 ${
-                wideLayout && !sideContent ? 'lg:col-span-2 lg:mx-auto lg:w-full lg:max-w-3xl' : ''
-              }`}
-            >
-              <div className="flex flex-wrap items-center gap-3 mb-6">
-                <div className="inline-flex whitespace-nowrap items-center justify-center px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-semibold">
-                  Question {here} of {groups.length}
-                </div>
-                {!showPartsTogether && 'part' in question && question.part && (
-                  <div className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-ss-chip text-ss-ink text-xs sm:text-sm font-semibold">
-                    Part ({question.part})
-                  </div>
-                )}
-                {isCurrentLongForm && (
-                  <div className="inline-flex whitespace-nowrap items-center justify-center px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 text-xs sm:text-sm font-semibold">
-                    {groupedParts.reduce((sum, q) => sum + (isLongForm(q) ? q.marks : 0), 0)} marks
-                  </div>
-                )}
-                {isCurrentInteractive && (
-                  <div className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-900/20 text-teal-600 dark:text-teal-400 text-xs sm:text-sm font-semibold">
-                    {(question as InteractiveQuestion).marks} {(question as InteractiveQuestion).marks === 1 ? 'mark' : 'marks'}
-                  </div>
-                )}
-
-                {/* Leave it and come back. Every real exam lets you; this one
-                    did not, so the only way to find a hard question again on
-                    a forty-question paper was to remember its number. */}
-                <button
-                  type="button"
-                  onClick={() => setFlagged((f) => ({ ...f, [currentQuestion]: !f[currentQuestion] }))}
-                  aria-pressed={Boolean(flagged[currentQuestion])}
-                  className={`ml-auto inline-flex whitespace-nowrap items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                    flagged[currentQuestion] ? 'text-ss-warn' : 'border-ss-line text-ss-slate hover:text-ss-warn'
-                  }`}
-                  // ss-* are CSS variables, so Tailwind's alpha modifiers do
-                  // nothing on them; the flagged tint is set inline.
-                  style={flagged[currentQuestion] ? {
-                    borderColor: 'color-mix(in srgb, var(--ss-warn) 55%, var(--ss-line))',
-                    background: 'color-mix(in srgb, var(--ss-warn) 12%, transparent)',
-                  } : undefined}
-                >
-                  <span aria-hidden>{flagged[currentQuestion] ? '⚑' : '⚐'}</span>
-                  {flagged[currentQuestion] ? 'Flagged' : 'Flag for review'}
-                </button>
-              </div>
-
-              {/* Stacked only where there is no room for the pinned column:
-                  below lg, or beside a passage that already has it. */}
-              <div className={currentPassage ? '' : 'lg:hidden'}>
-                {question.image_url && (
-                  <>
-                    {question.figureGroup && <FigureGroupLabel group={question.figureGroup} />}
-                    <ExamFigure src={question.image_url} alt={question.image_alt} credit={question.image_credit} className="mb-6" frame="stacked" />
-                  </>
-                )}
-                {question.diagram_svg && (
-                  <div className="mb-6 h-[30vh] overflow-auto rounded-2xl border border-ss-line bg-ss-panel p-4">
-                    <DiagramSvg svg={question.diagram_svg} fit />
-                  </div>
-                )}
-              </div>
-
-              {currentPassage && (
-                <PassageReader
-                  passage={currentPassage}
-                  source={currentPassageSource}
-                  variant="stacked"
-                />
-              )}
-
-              {showPartsTogether && (
-                <div className="space-y-8">
-                  {'scenario' in question && question.scenario && (
-                    <div id={`question-text-${currentQuestion}`} role="heading" aria-level={2} className={examPaper ? scenarioClass : stemClass}>
-                      <ScenarioText text={question.scenario} />
-                    </div>
-                  )}
-                  {[...groupedParts]
-                    .map((partQuestion, offset) => ({ partQuestion, index: (paperGroup?.start ?? 0) + offset }))
-                    .filter(({ partQuestion }) => {
-                      const letter = 'part' in partQuestion ? String(partQuestion.part ?? '').toLowerCase() : ''
-                      return !letter || letter === 'a' || letter === 'b' || letter === 'c'
-                    })
-                    .sort((left, right) => String(('part' in left.partQuestion && left.partQuestion.part) || '').localeCompare(String(('part' in right.partQuestion && right.partQuestion.part) || '')))
-                    .map(({ partQuestion, index }) => {
-                    const written = isLongForm(partQuestion)
-                    const interactive = isInteractive(partQuestion)
-                    return (
-                      <section key={index} className="scroll-mt-24 border-t border-ss-line pt-6">
-                        <p className="mb-2 text-sm font-semibold text-ss-slate">({('part' in partQuestion && partQuestion.part) || 'a'}) · {isLongForm(partQuestion) ? `${partQuestion.marks} marks` : 'Multiple choice'}</p>
-                        <h3 className={examPaper ? 'mb-3 text-base font-semibold leading-relaxed text-gray-900 dark:text-white' : 'mb-4 text-lg font-bold text-gray-900 dark:text-white'}>
-                          <L>{stripPrintedMarks(partQuestion.question)}</L>
-                        </h3>
-                        {written && (
-                          <div className="space-y-3"><textarea
-                            value={longFormAnswers[index] || ''}
-                            onChange={(event) => setLongFormAnswers({ ...longFormAnswers, [index]: event.target.value })}
-                            placeholder="Write your answer here..."
-                            rows={4}
-                            className="w-full rounded-2xl border-2 border-gray-200 bg-gray-50 p-4 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800/60 dark:text-white"
-                          />
-                          {hintsEnabled && <LongformHintPanel questionKey={index} hints={studentHintsOf(partQuestion as LongFormQuestion)} />}
-                          </div>
-                        )}
-                        {!written && !interactive && 'options' in partQuestion && (
-                          <div className="space-y-3">
-                            {partQuestion.options.map((option, optionIndex) => {
-                              const checked = selectedAnswers[index] === optionIndex
-                              return (
-                                <button
-                                  key={optionIndex}
-                                  type="button"
-                                  onClick={() => setSelectedAnswers({ ...selectedAnswers, [index]: optionIndex })}
-                                  className={`mcq-option w-full text-left ${checked ? 'selected' : ''}`}
-                                >
-                                  <span className="text-sm"><L>{option}</L></span>
-                                </button>
-                              )
-                            })}
-                          </div>
-                        )}
-                      </section>
-                    )
-                  })}
-                </div>
-              )}
-
-              {/* The situation this question and its siblings share.
-                  Printed once above the demand rather than inside every one
-                  of them: five parts each restating it read as five copies
-                  of the same question. */}
-              {!showPartsTogether && 'scenario' in question && question.scenario && (
-                <div className={scenarioClass}>
-                  <ScenarioText text={question.scenario} />
-                </div>
-              )}
-
-              {!showPartsTogether && <h2
-                id={`question-text-${currentQuestion}`}
-                className={stemClass}
-              >
-                {/* Stripped again here, not only at generation.
-                    The marks chip above already says "2 marks", so a stem
-                    ending "[2]" prints the allocation twice. Generation now
-                    removes it, but a paper already sitting in a learner's
-                    sessionStorage was made before that and still carries it,
-                    and this costs nothing. */}
-                <L>{stripPrintedMarks(isCurrentInteractive && question.kind === 'fill_blank' ? (question as InteractiveQuestion & { kind: 'fill_blank' }).question : question.question)}</L>
-              </h2>}
-
-              {/* Interactive study */}
-              {!showPartsTogether && isCurrentInteractive && (
-                <InteractiveQuestionPlayer
-                  question={question as InteractiveQuestion}
-                  value={interactiveAnswers[currentQuestion]}
-                  onChange={handleInteractiveChange}
-                />
-              )}
-
-              {/* MCQ options.
-                  These were plain buttons whose selected state existed only as
-                  a filled circle and an unlabelled tick, so a screen-reader
-                  user could not tell which answer they had chosen — a WCAG
-                  4.1.2 failure on the most important screen in the product.
-                  They are now a real radio group: role, checked state, and
-                  arrow-key movement, with a roving tabindex so Tab enters the
-                  group once rather than stepping through every option. */}
-              {!showPartsTogether && !isCurrentLongForm && !isCurrentInteractive && (
-                <div
-                  role="radiogroup"
-                  aria-labelledby={`question-text-${currentQuestion}`}
-                  className="space-y-3 sm:space-y-4"
-                  onKeyDown={(e) => {
-                    const opts = (question as MCQQuestion).options
-                    const forward = e.key === 'ArrowDown' || e.key === 'ArrowRight'
-                    const back = e.key === 'ArrowUp' || e.key === 'ArrowLeft'
-                    if (!forward && !back) return
-                    e.preventDefault()
-                    const current = selectedAnswers[currentQuestion]
-                    const from = typeof current === 'number' ? current : forward ? -1 : 0
-                    const next = (from + (forward ? 1 : -1) + opts.length) % opts.length
-                    handleAnswerSelect(next)
-                    // Move real focus with the selection, which is what the
-                    // radio pattern expects.
-                    const group = e.currentTarget as HTMLElement
-                    const target = group.querySelectorAll<HTMLElement>('[role="radio"]')[next]
-                    target?.focus()
-                  }}
-                >
-                  {(question as MCQQuestion).options.map((option, index) => {
-                    const checked = selectedAnswers[currentQuestion] === index
-                    const isFocusable = checked || (selectedAnswers[currentQuestion] === undefined && index === 0)
-                    return (
-                      <motion.button
-                        key={index}
-                        type="button"
-                        role="radio"
-                        aria-checked={checked}
-                        tabIndex={isFocusable ? 0 : -1}
-                        onClick={() => handleAnswerSelect(index)}
-                        whileHover={{ scale: 1.01 }}
-                        whileTap={{ scale: 0.99 }}
-                        className={`mcq-option w-full text-left ${checked ? 'selected' : ''}`}
-                      >
-                        <div className="flex items-center gap-3 sm:gap-4">
-                          {/* Decorative: the state is carried by aria-checked. */}
-                          <div
-                            aria-hidden
-                            className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${checked
-                              ? 'border-apple-blue bg-apple-blue'
-                              : 'border-gray-300 dark:border-gray-600'
-                              }`}
-                          >
-                            {checked && <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" />}
-                          </div>
-                          <span className="flex-1 text-sm sm:text-base"><L>{option}</L></span>
-                        </div>
-                      </motion.button>
-                    )
-                  })}
-                </div>
-              )}
-
-              {/* Long-form textarea */}
-              {/* A one-mark answer is a word or a number. Giving it a
-                  nine-row essay box and telling the learner to aim for
-                  twenty-five words misdescribes the question -- the real
-                  paper prints a single ruled line, sometimes with the unit
-                  already beside it. */}
-              {!showPartsTogether && isCurrentLongForm && isShortAnswer(question) && (
-                <div>
-                  <div className="text-xs text-ss-slate mb-2">
-                    One answer — a word, a phrase or a number.
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={longFormAnswers[currentQuestion] || ''}
-                      onChange={(e) => handleLongFormChange(e.target.value)}
-                      placeholder="Your answer"
-                      autoComplete="off"
-                      className="w-full max-w-md rounded-2xl border-2 border-gray-200 bg-gray-50 p-4 text-gray-900 transition-colors focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800/60 dark:text-white dark:focus:border-blue-400 text-sm sm:text-base"
-                    />
-                    {question.short_answer?.unit && (
-                      <span className="shrink-0 text-sm font-semibold text-ss-slate">
-                        {question.short_answer.unit}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {!showPartsTogether && isCurrentLongForm && !isShortAnswer(question) && (
-                <div>
-                  {/* A calculation is not measured in words.
-                      A multi-mark Maths question is a `written` slot, which is
-                      right for marking -- part marks are for working, and
-                      working is marked against criteria rather than matched
-                      against a word list. But it was also drawing the prose
-                      box, so a live paper showed "Calculate 3 + 4 × 2 − 6 ÷ 3
-                      using the correct order of operations" above a nine-row
-                      textarea reading "Aim for ~25–40 words". The answer is 5.
-                      Nine of twenty-nine questions on that paper looked like
-                      that. Cambridge gives a calculation a working space and
-                      an answer line, so that is what this draws. */}
-                  {isCalculationDemand((question as LongFormQuestion).question) ? (
-                    <>
-                      <div className="text-xs text-ss-slate mb-2">
-                        Show your working, then write your final answer.
-                        {(question as LongFormQuestion).marks > 1 &&
-                          ' Marks are given for the method as well as the answer.'}
-                      </div>
-                      <textarea
-                        value={longFormAnswers[currentQuestion] || ''}
-                        onChange={(e) => handleLongFormChange(e.target.value)}
-                        placeholder="Working…"
-                        className="w-full min-h-[120px] p-4 rounded-2xl border-2 border-ss-line bg-ss-panel text-ss-ink resize-y focus:outline-none focus:border-ss-accent transition-colors font-mono text-sm leading-relaxed"
-                        rows={4}
-                      />
-                      <div className="mt-2 text-xs text-ss-slate">
-                        {(question as LongFormQuestion).marks}{' '}
-                        {(question as LongFormQuestion).marks === 1 ? 'mark' : 'marks'} available
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                  <div className="text-xs text-ss-slate mb-2">
-                    {/* A composition is marked in bands -- content, structure,
-                        sentences, vocabulary -- not a point per mark, and
-                        telling a learner to "cover each criterion" for a
-                        25-mark story sends them hunting for 25 points. */}
-                    {isCompositionQuestion(question)
-                      ? 'Plan first, then write it in full. It is marked on your ideas, how you organise them, your sentences and your vocabulary.'
-                      : 'Write a detailed answer. Each mark has a specific criterion — cover as much as you can.'}
-                  </div>
-                  <textarea
-                    value={longFormAnswers[currentQuestion] || ''}
-                    onChange={(e) => handleLongFormChange(e.target.value)}
-                    placeholder={`Write your answer here… (${(question as LongFormQuestion).marks} marks available)`}
-                    className={`w-full ${isCompositionQuestion(question) ? 'min-h-[420px]' : 'min-h-[220px]'} p-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 text-gray-900 dark:text-white resize-y focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 transition-colors text-sm sm:text-base leading-relaxed`}
-                    rows={isCompositionQuestion(question) ? 18 : 9}
-                  />
-                  <div className="mt-2 flex justify-between text-xs text-ss-slate">
-                    <span>
-                      {(longFormAnswers[currentQuestion] || '').split(/\s+/).filter(Boolean).length} words
-                    </span>
-                    {/* A per-mark target is right for a 2- or 4-mark answer and
-                        nonsense for a composition: a 25-mark piece of writing
-                        read "Aim for ~625–1000 words", which no Stage 9 learner
-                        writes in the time. Above six marks the length is
-                        whatever the task asks for, so no number is invented. */}
-                    {(question as LongFormQuestion).marks <= 6 && (
-                      <span>
-                        Aim for ~{(question as LongFormQuestion).marks * 25}–{(question as LongFormQuestion).marks * 40} words
-                      </span>
-                    )}
-                  </div>
-                    </>
-                  )}
-                  {hintsEnabled && (
-                    <LongformHintPanel
-                      questionKey={currentQuestion}
-                      hints={studentHintsOf(question as LongFormQuestion)}
-                    />
-                  )}
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Navigation, pinned to the bottom of the screen at the quiz's own width, so Previous and Next
-              sit in the same place on every question. In the flow below the card they moved with the
-              height of each figure and question, and sideways when the layout changed. Fixed, not sticky:
-              sticky only pins once the page is taller than the screen, and a short question is not. */}
-          <div
-            // Slimmer on a short screen (a phone held sideways), where every row of height counts.
-            className="fixed inset-x-0 bottom-0 z-20 border-t border-ss-line bg-white/90 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl dark:bg-[#1c1c1e]/90 sm:px-6 lg:px-8 [@media(max-height:500px)]:pt-1.5 [@media(max-height:500px)]:pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+          <button
+            type="button"
+            className={sit.btnp}
+            onClick={() => {
+              setShowUnansweredCheck(false)
+              setSubmissionReason('manual')
+              handleSubmit()
+            }}
           >
-          <div className={`mx-auto flex w-full items-center justify-between gap-2 ${wideLayout ? 'max-w-7xl' : 'max-w-3xl'}`}>
-            <motion.button
-              onClick={() => {
-                const at = groups.findIndex((group) => currentQuestion >= group.start && currentQuestion < group.end)
-                const previous = groups[Math.max(0, at - 1)]
-                setCurrentQuestion(previous?.start ?? 0)
-              }}
-              disabled={!paperGroup || paperGroup.start === 0}
-              whileHover={{ scale: currentQuestion === 0 ? 1 : 1.05 }}
-              whileTap={{ scale: currentQuestion === 0 ? 1 : 0.95 }}
-              className="btn-secondary flex items-center gap-1 sm:gap-2 disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base px-3 sm:px-6 py-2 sm:py-3 [@media(max-height:500px)]:py-1.5"
-            >
-              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="hidden sm:inline">Previous</span>
-              <span className="sm:hidden">Prev</span>
-            </motion.button>
-
-            {paperGroup && paperGroup.end >= assessment.questions.length ? (
-              <motion.button
-                onClick={() => (blanks.length > 0 ? setShowUnansweredCheck(true) : handleSubmit())}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="btn-primary text-sm sm:text-base px-3 sm:px-6 py-2 sm:py-3 [@media(max-height:500px)]:py-1.5"
-              >
-                <span className="hidden sm:inline">Submit Assessment</span>
-                <span className="sm:hidden">Submit</span>
-              </motion.button>
-            ) : (
-              <motion.button
-                onClick={() => {
-                  const at = groups.findIndex((group) => currentQuestion >= group.start && currentQuestion < group.end)
-                  const next = groups[at + 1]
-                  if (next) setCurrentQuestion(next.start)
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="btn-primary flex items-center gap-1 sm:gap-2 text-sm sm:text-base px-3 sm:px-6 py-2 sm:py-3 [@media(max-height:500px)]:py-1.5"
-              >
-                <span>Next</span>
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </motion.button>
-            )}
-          </div>
-          </div>
-
-          {/* Legend for mixed */}
-          {(assessment.questions.some(isLongForm) || assessment.questions.some(isInteractive)) &&
-            assessment.questions.some((q) => !isLongForm(q) && !isInteractive(q)) && (
-            <div className="flex justify-center gap-4 mt-3 text-xs text-ss-slate flex-wrap">
-              <span className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-sm bg-green-500 inline-block"></span> MCQ answered
-              </span>
-              {assessment.questions.some(isInteractive) && (
-                <span className="flex items-center gap-1">
-                  <span className="w-3 h-3 rounded-sm bg-teal-500 inline-block"></span> Interactive answered
-                </span>
-              )}
-              {assessment.questions.some(isLongForm) && (
-                <span className="flex items-center gap-1">
-                  <span className="w-3 h-3 rounded-sm bg-purple-500 inline-block"></span> Written answered
-                </span>
-              )}
-            </div>
-          )}
+            Submit
+          </button>
         </div>
-      </div>
+      </QuizDialog>
 
-      {isSubmitted && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          role="status"
-          aria-live="assertive"
-          className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center z-50"
-        >
-          <motion.div
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            className="glass dark:glass-dark p-6 sm:p-8 rounded-apple text-center max-w-sm mx-4"
-          >
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-              <Check className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold mb-2">Assessment Submitted!</h3>
-            <p className="text-sm sm:text-base text-apple-dark-gray">Calculating your results…</p>
-          </motion.div>
-        </motion.div>
-      )}
+      <QuizDialog open={quitOpen} onClose={closeQuit} labelledBy="quiz-quit-title">
+        <div className={sit.dh}>
+          <h2 id="quiz-quit-title">Quit this quiz?</h2>
+        </div>
+        <p>
+          {isClassroomAssignment
+            ? 'This is a class assignment. If you quit, it will be handed in with the answers you have.'
+            : `Your answers are saved. You can carry on from question ${here} later, from your Home page.`}
+        </p>
+        <div className={sit.drow}>
+          <button type="button" className={sit.btns} onClick={closeQuit}>
+            Keep going
+          </button>
+          <button type="button" className={`${sit.btns} ${sit.btnq}`} onClick={quitNow}>
+            Quit
+          </button>
+        </div>
+      </QuizDialog>
+
+      <QuizDialog open={isSubmitted} onClose={noop} labelledBy="quiz-done-title" className={sit.done} live>
+        <div className={sit.spin} aria-hidden />
+        <h2 id="quiz-done-title">
+          {submissionReason === 'timer' ? 'Time’s up' : submissionReason === 'violation' ? 'Handed in' : 'Paper submitted'}
+        </h2>
+        <p>
+          {submissionReason === 'timer' ? 'Your paper went in with the answers you had. ' : ''}
+          Marking your answers…
+        </p>
+      </QuizDialog>
     </div>
   )
 }

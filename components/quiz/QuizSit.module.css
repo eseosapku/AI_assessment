@@ -1,0 +1,1355 @@
+/*
+ * The quiz-taking page: plain and simple, from the approved mockup
+ * (.superpowers/quiz-plain/page.html). A grey page, one white card per
+ * question in an 880px column, and Back / Next floating at fixed positions
+ * that never move.
+ *
+ * Colours come from the app's ss-* tokens where they exist, so dark mode and
+ * the high-contrast setting follow; the few extra shades the page needs are
+ * defined here for both themes. Text sizes are in rem so the large-text
+ * setting scales them.
+ */
+
+.root {
+  --q-canvas: var(--ss-canvas);
+  --q-panel: var(--ss-panel);
+  --q-bg: #F5F8FA;
+  --q-card: var(--ss-panel);
+  --q-ink: var(--ss-ink);
+  --q-slate: var(--ss-slate);
+  --q-faint: #6F7B86;
+  --q-line: #E3EAEF;
+  --q-line2: #EEF2F5;
+  --q-chip: #F1F5F8;
+  --q-accent: var(--ss-accent);
+  --q-accent-ink: #fff;
+  --q-accent-soft: #E6F3FB;
+  --q-accent-bar: #B5DCF3;
+  --q-accent-deep: var(--ss-accent-deep);
+  --q-good: var(--ss-good);
+  --q-good-w: #E3F5EC;
+  --q-bad: var(--ss-bad);
+  --q-bad-w: #FCEBEC;
+  --q-warn: var(--ss-warn);
+  --q-warn-w: #FDF2DC;
+  --q-amber: #F0A023;
+  --q-rule: #CBD5DE;
+  --q-card-sh: 0 0 0 1px var(--q-line), 0 1px 2px rgba(22, 32, 42, .04), 0 6px 18px rgba(22, 32, 42, .04);
+  --q-float-sh: 0 10px 28px rgba(22, 32, 42, .14);
+  --q-next-sh: 0 3px 0 var(--q-accent-deep), 0 12px 28px rgba(12, 111, 174, .3);
+
+  position: fixed;
+  inset: 0;
+  background: var(--q-canvas);
+  color: var(--q-ink);
+  font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:global(.dark) .root {
+  --q-bg: #11161C;
+  --q-card: #192028;
+  --q-faint: #8A97A3;
+  --q-line: rgba(255, 255, 255, .09);
+  --q-line2: rgba(255, 255, 255, .05);
+  --q-chip: rgba(255, 255, 255, .06);
+  --q-accent-ink: #06202E;
+  --q-accent-soft: rgba(43, 180, 238, .14);
+  --q-accent-bar: rgba(43, 180, 238, .34);
+  --q-accent-deep: #8FD0F2;
+  --q-good-w: rgba(63, 208, 143, .13);
+  --q-bad-w: rgba(240, 138, 147, .13);
+  --q-warn-w: rgba(244, 188, 99, .13);
+  --q-rule: rgba(255, 255, 255, .16);
+  --q-card-sh: 0 0 0 1px var(--q-line);
+  --q-float-sh: 0 10px 28px rgba(0, 0, 0, .45);
+  --q-next-sh: 0 3px 0 #1B86B8, 0 10px 28px rgba(0, 0, 0, .45);
+}
+
+/* The high-contrast setting darkens lines and secondary text. */
+:global([data-a11y-contrast='high']) .root {
+  --q-line: var(--ss-line);
+  --q-faint: var(--ss-slate);
+  --q-rule: var(--ss-line);
+}
+
+.root *,
+.root *::before,
+.root *::after {
+  box-sizing: border-box;
+}
+
+.root :focus-visible {
+  outline: 3px solid var(--q-accent);
+  outline-offset: 2px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ---------- the frame: no menu while you sit a quiz ---------- */
+.frame {
+  position: absolute;
+  inset: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--q-panel);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6), 0 10px 40px rgba(22, 32, 42, .06);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--q-line);
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+.ttl {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-left: 4px;
+}
+
+.kick {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--q-slate);
+}
+
+.ttl h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--q-slate);
+}
+
+.dotb::before {
+  content: '·';
+  /* inline-block, so a link's underline does not run under the dot */
+  display: inline-block;
+  margin-right: 8px;
+  text-decoration: none;
+}
+
+.topicsb {
+  font-weight: 600;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.root .topicsb:hover {
+  color: var(--q-accent);
+}
+
+.topics {
+  margin: 6px 0 0;
+  max-width: 44rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--q-slate);
+}
+
+.chipm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+}
+
+.chipm .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.chipm .sh {
+  display: none;
+}
+
+.strict {
+  background: var(--q-bad-w);
+  color: var(--q-bad);
+}
+
+.off {
+  background: var(--q-good-w);
+  color: var(--q-good);
+}
+
+.pill {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.906rem;
+  font-weight: 700;
+  background: var(--q-chip);
+  white-space: nowrap;
+  flex: none;
+}
+
+.root .pill:hover {
+  background: var(--q-line);
+}
+
+.tw {
+  position: relative;
+  flex: none;
+}
+
+.root .timer {
+  background: var(--q-accent-soft);
+  color: var(--q-accent-deep);
+  font-variant-numeric: tabular-nums;
+  padding: 0 14px;
+}
+
+.timer b {
+  font-size: 1.03rem;
+  font-weight: 800;
+}
+
+.timer small {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  opacity: .8;
+}
+
+.root .timer.low {
+  background: var(--q-bad-w);
+  color: var(--q-bad);
+}
+
+.timer.low .icon {
+  animation: tickp 1s steps(2) infinite;
+}
+
+@keyframes tickp {
+  50% {
+    opacity: .35;
+  }
+}
+
+.root .timer.fixed {
+  cursor: default;
+}
+
+.root .timer.fixed:hover {
+  background: var(--q-accent-soft);
+}
+
+.root .timer.fixed.low:hover {
+  background: var(--q-bad-w);
+}
+
+.tmenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  min-width: 220px;
+  background: var(--q-card);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 0 0 1px var(--q-line), 0 16px 40px rgba(22, 32, 42, .16);
+}
+
+.root .tmenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.906rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.root .tmenu button:hover,
+.root .tmenu button:focus-visible {
+  background: var(--q-chip);
+}
+
+/* ---------- stage: the number row, then the question ---------- */
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  background: var(--q-bg);
+}
+
+.strip {
+  background: var(--q-panel);
+  border-bottom: 1px solid var(--q-line);
+  padding: 14px 24px;
+  scrollbar-gutter: stable both-edges;
+}
+
+.col {
+  width: min(880px, 100%);
+  margin: 0 auto;
+}
+
+.nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.root .tq {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--q-faint);
+  background: var(--q-card);
+  box-shadow: inset 0 0 0 1.5px var(--q-line);
+  font-variant-numeric: tabular-nums;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+
+.root .tq:hover {
+  box-shadow: inset 0 0 0 1.5px var(--q-accent-bar);
+}
+
+.root .tq.seen {
+  color: var(--q-slate);
+  box-shadow: inset 0 0 0 1.5px var(--q-faint);
+}
+
+.root .tq.done {
+  background: var(--q-accent);
+  color: var(--q-accent-ink);
+  box-shadow: none;
+}
+
+.root .tq.cur {
+  color: var(--q-ink);
+  box-shadow: inset 0 0 0 2px var(--q-accent), 0 0 0 3px var(--q-accent-soft);
+}
+
+.root .tq.cur.done {
+  color: var(--q-accent-ink);
+  box-shadow: 0 0 0 2px var(--q-panel), 0 0 0 4px var(--q-accent);
+}
+
+.tq.flag::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--q-amber);
+  box-shadow: 0 0 0 2px var(--q-panel);
+}
+
+.prog {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--q-slate);
+}
+
+.prog > span {
+  white-space: nowrap;
+}
+
+.pbar {
+  flex: 1;
+  min-width: 40px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--q-line2);
+  overflow: hidden;
+}
+
+.pbar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--q-accent);
+  transition: width .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.fl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fl::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--q-amber);
+}
+
+.pace {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.scroll {
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 28px 24px 132px;
+  scrollbar-gutter: stable both-edges;
+  min-height: 0;
+  /* A control scrolled into view by Tab stops above the floating buttons
+     (WCAG 2.2, 2.4.11 Focus Not Obscured). */
+  scroll-padding-bottom: 120px;
+}
+
+/* ---------- notes above the card ---------- */
+.note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.note.withKana {
+  padding-left: 12px;
+}
+
+.note b {
+  font-weight: 800;
+}
+
+.note p {
+  margin: 0;
+  flex: 1;
+}
+
+.warn {
+  background: var(--q-warn-w);
+  color: var(--q-warn);
+}
+
+.hi {
+  background: var(--q-accent-soft);
+  color: var(--q-accent-deep);
+}
+
+.quiet {
+  padding: 0 4px;
+  margin-bottom: 12px;
+  font-size: 0.8125rem;
+  color: var(--q-slate);
+}
+
+.root .notebtn {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 999px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.kn {
+  flex: none;
+  width: 58px;
+  display: grid;
+  place-items: center start;
+}
+
+/* ---------- the question card ---------- */
+.qcard {
+  background: var(--q-card);
+  border-radius: 20px;
+  box-shadow: var(--q-card-sh);
+  padding: 26px 32px 32px;
+}
+
+.qtop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.qno {
+  font-size: 0.844rem;
+  font-weight: 800;
+  color: var(--q-accent-deep);
+  background: var(--q-accent-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.mk {
+  font-size: 0.844rem;
+  font-weight: 700;
+  color: var(--q-slate);
+  white-space: nowrap;
+}
+
+.root .flagb {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.844rem;
+  font-weight: 700;
+  color: var(--q-slate);
+  box-shadow: inset 0 0 0 1.5px var(--q-line);
+  white-space: nowrap;
+}
+
+.root .flagb:hover {
+  color: var(--q-ink);
+}
+
+.root .flagb[aria-pressed='true'] {
+  background: var(--q-warn-w);
+  color: var(--q-warn);
+  box-shadow: none;
+}
+
+.flagb .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.grp {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--q-slate);
+  margin: -6px 0 14px;
+}
+
+.qbody.side {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.qbody.side.ps {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+.qmain {
+  min-width: 0;
+}
+
+.scen {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--q-slate);
+  margin-bottom: 12px;
+}
+
+/* Bold like the mockup; the size comes from the page's stem classes. */
+.root .stem {
+  font-weight: 700;
+  color: var(--q-ink);
+  letter-spacing: -.005em;
+  line-height: 1.45;
+  margin: 0 0 22px;
+  max-width: 44em;
+}
+
+.instr {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--q-slate);
+  margin: -10px 0 14px;
+}
+
+.opts {
+  display: grid;
+  gap: 12px;
+}
+
+.root .opt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 20px 12px 16px;
+  border-radius: 16px;
+  background: var(--q-card);
+  box-shadow: inset 0 0 0 1.5px var(--q-line);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--q-ink);
+  transition: box-shadow .14s, background .14s;
+}
+
+.root .opt:hover {
+  box-shadow: inset 0 0 0 1.5px var(--q-accent-bar);
+}
+
+.lt {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--q-slate);
+  box-shadow: inset 0 0 0 1.5px var(--q-line);
+  transition: background .14s, color .14s, box-shadow .14s;
+}
+
+.root .opt[aria-checked='true'] {
+  background: var(--q-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--q-accent);
+}
+
+.opt[aria-checked='true'] .lt {
+  background: var(--q-accent);
+  color: var(--q-accent-ink);
+  box-shadow: none;
+}
+
+.optx {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A part of a numbered question, on the same card as its siblings. */
+.part {
+  border-top: 1px solid var(--q-line);
+  padding-top: 22px;
+  margin-top: 22px;
+}
+
+.partHead {
+  margin: 0 0 8px;
+  font-size: 0.844rem;
+  font-weight: 800;
+  color: var(--q-slate);
+}
+
+.partStem {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--q-ink);
+}
+
+/* Typed answers sit on ruled lines: 40px lines, the text pushed 9px down so
+   its baseline lands just above each rule. */
+.rbox {
+  position: relative;
+  display: block;
+  border-radius: 14px;
+  background: var(--q-card);
+  box-shadow: inset 0 0 0 1.5px var(--q-line);
+  padding: 4px 18px 10px;
+  transition: box-shadow .14s;
+}
+
+.rbox:focus-within {
+  box-shadow: inset 0 0 0 2px var(--q-accent);
+}
+
+.root .ruled {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  margin: 0;
+  /* In rem, so the large-text setting keeps the text on its lines. */
+  padding: 0.5625rem 0 0;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 2.5rem;
+  color: var(--q-ink);
+  background: transparent repeating-linear-gradient(to bottom, transparent 0 calc(2.5rem - 1px), var(--q-rule) calc(2.5rem - 1px) 2.5rem);
+  box-shadow: none;
+}
+
+.root .ruled:focus,
+.root .ruled:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.ruled::placeholder {
+  color: var(--q-faint);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.oneline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.oneline .rbox {
+  flex: 1;
+  min-width: 0;
+}
+
+.final {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.final > b {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.final .rbox {
+  width: 220px;
+}
+
+.unit {
+  font-size: 1.19rem;
+  font-weight: 800;
+}
+
+.wc {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--q-slate);
+}
+
+.root .hintb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--q-accent-deep);
+  background: var(--q-accent-soft);
+}
+
+.hint {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--q-accent-soft);
+  color: var(--q-accent-deep);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.hint b {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+/* Figures stay dark ink on light paper in both themes, like a printed paper.
+   The ss-* tokens are reset to their light values inside, so the shared
+   figure component draws light here even in dark mode. */
+.fig {
+  --ss-panel: #FFFFFF;
+  --ss-line: #E3EAEF;
+  --ss-slate: #5D6872;
+  --ss-ink: #16202A;
+  margin: 0;
+  border-radius: 16px;
+  padding: 14px 14px 2px;
+  background: #F3F5F7;
+  color: #1D2126;
+  min-width: 0;
+}
+
+.fig.svgfig {
+  padding-bottom: 14px;
+}
+
+.svgfig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 45vh;
+}
+
+.figAbove {
+  margin-bottom: 20px;
+}
+
+/* ---------- the reading text ---------- */
+.ins {
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: var(--q-bg);
+  box-shadow: inset 0 0 0 1px var(--q-line);
+  min-width: 0;
+}
+
+.insSticky {
+  position: sticky;
+  top: 0;
+}
+
+.insH {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.insH h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.insMeta {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--q-slate);
+}
+
+.insTools {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.root .insSize {
+  width: 30px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--q-slate);
+  box-shadow: inset 0 0 0 1px var(--q-line);
+}
+
+.root .insSize:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.root .instog {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--q-accent);
+  white-space: nowrap;
+  padding: 4px 6px;
+}
+
+.insSrc {
+  font-size: 0.8125rem;
+  color: var(--q-slate);
+  font-weight: 600;
+  margin: 4px 0 2px;
+}
+
+.insBody {
+  overflow-y: auto;
+  max-height: max(320px, calc(100dvh - 330px));
+  margin-top: 4px;
+  padding-right: 4px;
+}
+
+.insP {
+  display: flex;
+  gap: 10px;
+  line-height: 1.6;
+  font-weight: 500;
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+
+.insP em {
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--q-faint);
+  padding-top: 3px;
+  flex: none;
+  min-width: 12px;
+}
+
+/* ---------- Back and Next: they float, no bar, and never move ---------- */
+.root .navb {
+  position: fixed;
+  bottom: 34px;
+  z-index: 20;
+  height: 56px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.root .back {
+  left: max(56px, calc(50vw - 440px));
+  min-width: 140px;
+  padding: 0 24px;
+  background: var(--q-card);
+  color: var(--q-ink);
+  box-shadow: 0 0 0 1.5px var(--q-line), var(--q-float-sh);
+}
+
+.root .back:hover {
+  box-shadow: 0 0 0 1.5px var(--q-accent-bar), var(--q-float-sh);
+}
+
+.root .next {
+  right: max(56px, calc(50vw - 440px));
+  min-width: 172px;
+  padding: 0 28px;
+  background: var(--q-accent);
+  color: var(--q-accent-ink);
+  box-shadow: var(--q-next-sh);
+}
+
+.root .next:hover {
+  filter: brightness(1.06);
+}
+
+.root .next:active,
+.root .back:active {
+  transform: translateY(1px);
+}
+
+.navb .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- pause, dialogs ---------- */
+.pausev {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(245, 248, 250, .6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:global(.dark) .pausev {
+  background: rgba(17, 22, 28, .6);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 22, 30, .38);
+}
+
+.dlg {
+  width: min(440px, 100%);
+  background: var(--q-card);
+  border-radius: 22px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 0 0 1px var(--q-line), 0 24px 60px rgba(22, 32, 42, .22);
+  outline: none;
+}
+
+.dh {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.dlg h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.dlg p {
+  margin: 0;
+  font-size: 0.97rem;
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--q-slate);
+}
+
+.dlg p b {
+  color: var(--q-ink);
+}
+
+.drow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.root .btnp,
+.root .btns {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.97rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.root .btnp {
+  background: var(--q-accent);
+  color: var(--q-accent-ink);
+  box-shadow: 0 2px 0 var(--q-accent-deep);
+}
+
+:global(.dark) .root .btnp {
+  box-shadow: 0 2px 0 #1B86B8;
+}
+
+.root .btns {
+  background: var(--q-chip);
+  color: var(--q-ink);
+  box-shadow: inset 0 0 0 1.5px var(--q-line);
+}
+
+.root .btnq {
+  background: var(--q-bad-w);
+  color: var(--q-bad);
+  box-shadow: none;
+}
+
+.dlg.done {
+  text-align: center;
+  padding: 34px 28px 28px;
+}
+
+.dlg.done p {
+  margin-top: 6px;
+}
+
+.spin {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 4px solid var(--q-accent-soft);
+  border-top-color: var(--q-accent);
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 900px) {
+  .qbody.side,
+  .qbody.side.ps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .fig {
+    max-width: 420px;
+  }
+
+  .insSticky {
+    position: static;
+  }
+
+  .insBody {
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 700px) {
+  .frame {
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .top {
+    flex-wrap: wrap;
+    padding: 10px 14px 12px;
+    gap: 8px 6px;
+  }
+
+  .tw {
+    order: 1;
+    margin-right: auto;
+  }
+
+  /* The timer sits on the left on a phone, so its menu opens rightwards. */
+  .tmenu {
+    left: 0;
+    right: auto;
+  }
+
+  .root .timer {
+    padding: 0 12px;
+    gap: 6px;
+  }
+
+  .timer small {
+    display: none;
+  }
+
+  .root .pz {
+    order: 3;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pz .pl {
+    display: none;
+  }
+
+  .root .qt {
+    order: 4;
+    padding: 0 12px;
+  }
+
+  .ttl {
+    order: 5;
+    flex: 1 1 100%;
+    padding-left: 2px;
+  }
+
+  .ttl h1 {
+    font-size: 1.125rem;
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .chipm .lg {
+    display: none;
+  }
+
+  .chipm .sh {
+    display: inline;
+  }
+
+  .strip {
+    padding: 10px 0 12px;
+  }
+
+  .strip .col {
+    padding: 0 14px;
+  }
+
+  .nums {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -14px;
+    padding: 4px 14px;
+    scroll-padding: 0 14px;
+  }
+
+  .nums::-webkit-scrollbar {
+    display: none;
+  }
+
+  .prog {
+    margin-top: 8px;
+    gap: 10px;
+  }
+
+  .scroll {
+    padding: 14px 12px 112px;
+    scroll-padding-bottom: 100px;
+  }
+
+  .qcard {
+    padding: 20px 18px 24px;
+    border-radius: 18px;
+  }
+
+  .qtop {
+    margin-bottom: 16px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .qno {
+    font-size: 0.78rem;
+    padding: 5px 10px;
+  }
+
+  .mk {
+    font-size: 0.78rem;
+  }
+
+  .root .flagb {
+    height: 32px;
+    padding: 0 11px;
+    gap: 5px;
+    font-size: 0.78rem;
+  }
+
+  .fx {
+    display: none;
+  }
+
+  .root .opt {
+    min-height: 60px;
+    font-size: 1.03rem;
+    padding: 10px 16px 10px 12px;
+    gap: 12px;
+  }
+
+  .final .rbox {
+    width: 160px;
+  }
+
+  .root .navb {
+    bottom: 16px;
+    height: 54px;
+  }
+
+  .root .back {
+    left: 16px;
+    min-width: 0;
+    width: 116px;
+    padding: 0 16px;
+  }
+
+  .root .next {
+    right: 16px;
+    left: 144px;
+    min-width: 0;
+  }
+
+  .note {
+    font-size: 0.875rem;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .note p {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  /* When the note's button wraps under the text, it lines up with the text. */
+  .withKana .notebtn {
+    margin-left: 62px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
