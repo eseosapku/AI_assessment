@@ -1,202 +1,334 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { ArrowRight, CheckCircle2, FileQuestion, Search } from 'lucide-react'
-import { subjectArt } from '@/lib/studio/subjectArt'
+import { useMemo, useState, type ReactNode } from 'react'
+import Link from 'next/link'
+import { ArrowRightToLine, ChevronRight, Clock, LayoutGrid, Loader2, Search, X } from 'lucide-react'
+import { matchesSearch, placeOf, stepWords, unshout, type HubLesson } from '@/lib/studylab/hubLessons'
+import type { PersonaSnapshot, WeakArea } from '@/lib/studylab/persona'
 import { subjectStyle } from '@/lib/studylab/subjectFamily'
-import { matchesSearch, placeOf, stepWords, type HubLesson } from '@/lib/studylab/hubLessons'
+import { gapKey, gapTally, gapWord, glyphFor, groupHistory, historyOrder, openLessons, shortDate, type HubPanel } from './hubModel'
+import { GlazedTile, MiniTrail, PaperIcon } from './HubTile'
+import s from './hub.module.css'
 
-const PAGE = 12
+const PAGE = 10
 
-/** A lesson's own trail, small: what is behind them, where they are, what is left. */
-export function TrailDots({ lesson, large = false }: { lesson: HubLesson; large?: boolean }) {
-  const place = placeOf(lesson)
-  const steps = lesson.steps ?? []
-  if (place.kind !== 'underway' || steps.length === 0) return null
-  const dot = large ? 14 : 8
+/** Shown to someone with no lessons yet: the kind of question that works best. */
+export const SUGGESTIONS: Array<{ topic: string; subject: string }> = [
+  { topic: 'Why leaves are green', subject: 'Biology' },
+  { topic: 'Completing the square', subject: 'Mathematics' },
+  { topic: 'How a transistor switches', subject: 'Physics' },
+  { topic: 'Why prices settle where they do', subject: 'Economics' },
+]
+
+const SWITCHES: Array<{ key: HubPanel; label: string; Icon: typeof Clock }> = [
+  { key: 'gaps', label: 'From your gaps', Icon: LayoutGrid },
+  { key: 'continue', label: 'Continue', Icon: ArrowRightToLine },
+  { key: 'history', label: 'History', Icon: Clock },
+]
+
+/** The three switches. Each opens its one list under the box; pressing the open one closes it. */
+export function HubSwitches({
+  panel,
+  counts,
+  onToggle,
+}: {
+  panel: HubPanel | null
+  counts: Partial<Record<HubPanel, number>>
+  onToggle: (panel: HubPanel) => void
+}) {
   return (
-    <span role="img" aria-label={stepWords(lesson, place)} className="flex min-w-0 flex-1 items-center">
-      {steps.map((step, i) => {
-        const current = i + 1 === place.at
-        const behind = i + 1 < place.at
+    <div className={s.modes} role="group" aria-label="Your lessons" data-tour="learnspace-list">
+      {SWITCHES.map(({ key, label, Icon }) => {
+        const n = counts[key] ?? 0
         return (
-          <span key={i} className={`flex items-center ${i === 0 ? '' : 'flex-1'}`} style={{ maxWidth: i === 0 ? undefined : large ? 96 : 28 }}>
-            {i > 0 && <span className="h-[2px] flex-1" style={{ background: behind || current ? 'var(--subject)' : 'var(--ss-line)' }} />}
-            <span
-              className="shrink-0 rounded-full"
-              style={{
-                width: dot,
-                height: dot,
-                background: behind ? 'var(--subject)' : 'var(--ss-panel)',
-                border: `${large ? 3 : 2}px solid ${behind || current ? 'var(--subject)' : 'var(--ss-line)'}`,
-              }}
-            />
-          </span>
+          <button
+            key={key}
+            type="button"
+            className={s.mode}
+            data-hub-switch={key}
+            aria-pressed={panel === key}
+            aria-controls="hub-list"
+            onClick={() => onToggle(key)}
+          >
+            <Icon aria-hidden />
+            <span>{label}</span>
+            {n > 0 && <b className={s.count} aria-label={`${n} ${n === 1 ? 'item' : 'items'}`}>{n}</b>}
+          </button>
         )
       })}
-    </span>
+    </div>
   )
 }
 
-function Art({ lesson, size }: { lesson: HubLesson; size: number }) {
-  if (lesson.origin === 'homework' && lesson.thumb) {
-    // The page they photographed is what they will recognise it by.
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={lesson.thumb} alt="" aria-hidden className="shrink-0 rounded-lg border border-ss-line bg-white object-cover object-top" style={{ width: size, height: size }} />
-    )
-  }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={subjectArt(lesson.subject)} alt="" aria-hidden className="shrink-0 object-contain" style={{ width: size, height: size }} />
+export interface HubLists {
+  lessons: HubLesson[]
+  lessonsLoading: boolean
+  lessonsFailed: boolean
+  retryLessons: () => void
+  persona: PersonaSnapshot | null
+  personaLoading: boolean
+  personaFailed: boolean
+  retryPersona: () => void
+  /** No lessons at all yet: the empty lists offer topics to try. */
+  newStudent: boolean
+  /** Until the in-lesson tour has been seen, a new student is told Kana shows them around. */
+  demoSeen: boolean
 }
 
-/** The lesson to carry on with, looking as the card at work does in a lesson. */
-export function CarryOn({ lesson, onOpen }: { lesson: HubLesson; onOpen: (id: string) => void }) {
-  const place = placeOf(lesson)
+/** The one list that is open, under the switches. */
+export function HubList({
+  panel,
+  data,
+  onClose,
+  onPickGap,
+  onOpen,
+  onAsk,
+  now,
+}: {
+  panel: HubPanel
+  data: HubLists
+  onClose: () => void
+  onPickGap: (area: WeakArea) => void
+  onOpen: (id: string) => void
+  /** Put words in the box: a suggestion, or a search that found nothing. */
+  onAsk: (topic: string, subject?: string) => void
+  now: Date
+}) {
+  const head = (title: string, sub: string) => (
+    <div className={s.lhd}>
+      <div className={s.lhdText}>
+        <h2 id="hub-list-title">{title}</h2>
+        {sub && <span>{sub}</span>}
+      </div>
+      <button type="button" className={s.xbtn} onClick={onClose} aria-label="Close the list">
+        <X aria-hidden />
+      </button>
+    </div>
+  )
+
   return (
-    <section aria-label="Your next lesson" className="ss-lesson ss-hub-focus" style={subjectStyle(lesson.subject ?? lesson.title)}>
-      <div className="flex items-start gap-4">
-        <Art lesson={lesson} size={64} />
-        <div className="min-w-0 flex-1">
-          <h2 className="ss-hub-focus-title">{lesson.title}</h2>
-          {lesson.subject && <p className="mt-0.5 text-[14px] font-semibold text-ss-slate">{lesson.subject}</p>}
-        </div>
-      </div>
-      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
-        <div className="min-w-0 flex-1">
-          {place.kind === 'underway' && (
-            <>
-              <TrailDots lesson={lesson} large />
-              <p className="mt-2.5 text-[14.5px] text-ss-ink">
-                <span className="font-bold">{stepWords(lesson, place)}</span>
-                {place.title ? `: ${place.title}` : ''}
-              </p>
-            </>
-          )}
-          {place.kind === 'new' && <p className="text-[14.5px] text-ss-ink">Not started yet.</p>}
-        </div>
-        <button type="button" onClick={() => onOpen(lesson.id)} className="ss-trail-go ss-hub-go">
-          {place.kind === 'new' ? 'Start' : 'Continue'}
-          <ArrowRight className="h-5 w-5" aria-hidden />
-        </button>
-      </div>
+    <section id="hub-list" className={s.list} aria-labelledby="hub-list-title">
+      {panel === 'gaps' && <GapsList data={data} head={head} onPickGap={onPickGap} />}
+      {panel === 'continue' && <ContinueList data={data} head={head} onOpen={onOpen} onAsk={onAsk} />}
+      {panel === 'history' && <HistoryList data={data} head={head} onOpen={onOpen} onAsk={onAsk} now={now} />}
     </section>
   )
 }
 
-function LessonCard({ lesson, onOpen }: { lesson: HubLesson; onOpen: (id: string) => void }) {
-  const place = placeOf(lesson)
-  const date = formatDate(lesson.updated_at)
+type Head = (title: string, sub: string) => ReactNode
+
+function Waiting({ what }: { what: string }) {
   return (
-    <button type="button" onClick={() => onOpen(lesson.id)} className="ss-lesson ss-hub-card" style={subjectStyle(lesson.subject ?? lesson.title)}>
-      <Art lesson={lesson} size={40} />
-      <span className="flex min-h-[72px] min-w-0 flex-1 flex-col">
-        <span className="line-clamp-2 text-[14.5px] font-bold leading-snug text-ss-ink">{lesson.title}</span>
-        <span className="mt-0.5 flex items-center gap-1 truncate text-[13px] text-ss-slate">
-          {lesson.origin === 'homework' && <FileQuestion className="h-3.5 w-3.5 shrink-0" aria-hidden />}
-          <span className="truncate">{lesson.origin === 'homework' ? 'Homework' : lesson.subject}</span>
-        </span>
-        <span className="mt-auto flex items-center gap-3 pt-2 text-[12.5px] text-ss-slate">
-          {place.kind === 'completed' && (
-            <span className="flex flex-1 items-center gap-1 font-semibold text-ss-good">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Completed
+    <p className={s.wait} role="status">
+      <Loader2 className="animate-spin" aria-hidden />
+      Loading {what}…
+    </p>
+  )
+}
+
+function Failed({ what, onRetry }: { what: string; onRetry: () => void }) {
+  return (
+    <div className={`${s.fail} ${s.inList}`} role="alert">
+      <span><b>Couldn’t load your {what}.</b> {what === 'lessons' ? 'They’re safe. ' : ''}Check your connection.</span>
+      <button type="button" className={s.lnk} onClick={onRetry}>Try again</button>
+    </div>
+  )
+}
+
+function GapsList({ data, head, onPickGap }: { data: HubLists; head: Head; onPickGap: (area: WeakArea) => void }) {
+  const { persona } = data
+  const areas = persona?.weakAreas ?? []
+  return (
+    <>
+      {head('From your gaps', areas.length > 0 ? gapTally(persona) || 'from your latest quizzes' : '')}
+      {data.personaLoading ? (
+        <Waiting what="your gaps" />
+      ) : data.personaFailed && !persona ? (
+        <Failed what="gaps" onRetry={data.retryPersona} />
+      ) : areas.length > 0 ? (
+        areas.map((area) => {
+          const w = gapWord(area.status)
+          return (
+            <button
+              key={gapKey(area)}
+              type="button"
+              className={`${s.row} ss-lesson`}
+              style={subjectStyle(area.subjectName)}
+              onClick={() => onPickGap(area)}
+            >
+              <span className={s.icon}>
+                <GlazedTile glyph={glyphFor(area.subjectName)} state={area.status === 'gap' ? 'gap' : 'shaky'} />
+              </span>
+              <span className={s.rt}>
+                <span className={s.rn}>{area.label}</span>
+                <span className={s.rs}>{unshout(area.subjectName)}</span>
+              </span>
+              <span className={s.rr}>
+                <span className={s.pill} data-tone={w.tone}>{w.word}</span>
+              </span>
+            </button>
+          )
+        })
+      ) : (
+        <p className={s.empty}>
+          <GlazedTile glyph="leaf" size={34} state="gap" muted />
+          <span>
+            {persona?.hasHistory
+              ? 'Nothing is pinned to a topic yet. Take a quiz on one topic, and anything you miss shows up here, ready to learn.'
+              : 'No gaps yet. Take a quiz, and any topic you miss shows up here, ready to learn.'}
+          </span>
+        </p>
+      )}
+      <div className={s.lft}>
+        <Link className={s.glink} href="/studylab/gap-map">
+          Open your Gap Maps
+          <ChevronRight aria-hidden />
+        </Link>
+      </div>
+    </>
+  )
+}
+
+function ContinueList({ data, head, onOpen, onAsk }: { data: HubLists; head: Head; onOpen: (id: string) => void; onAsk: (topic: string, subject?: string) => void }) {
+  const [shown, setShown] = useState(PAGE)
+  const open = useMemo(() => openLessons(data.lessons), [data.lessons])
+  return (
+    <>
+      {head('Continue', open.length > 0 ? 'lessons you’ve started' : '')}
+      {data.lessonsLoading ? (
+        <Waiting what="your lessons" />
+      ) : data.lessonsFailed && data.lessons.length === 0 ? (
+        <Failed what="lessons" onRetry={data.retryLessons} />
+      ) : open.length > 0 ? (
+        <>
+          {open.slice(0, shown).map((l) => <LessonRow key={l.id} lesson={l} trail onOpen={onOpen} />)}
+          <More shown={shown} total={open.length} onMore={() => setShown((n) => n + PAGE * 2)} />
+        </>
+      ) : (
+        <>
+          <p className={s.empty}>
+            <GlazedTile glyph="page" size={34} muted />
+            <span>
+              Nothing in progress. Type a topic above to start one.
+              {data.newStudent && !data.demoSeen && <> Kana shows you around in your first lesson.</>}
             </span>
-          )}
-          {place.kind === 'new' && <span className="flex-1">Not started</span>}
-          {place.kind === 'underway' && (place.total ? <TrailDots lesson={lesson} /> : <span className="flex-1">{stepWords(lesson, place)}</span>)}
-          {date && <span className="ml-auto shrink-0">{date}</span>}
+          </p>
+          {data.newStudent && <Tries onAsk={onAsk} />}
+        </>
+      )}
+    </>
+  )
+}
+
+function HistoryList({ data, head, onOpen, onAsk, now }: { data: HubLists; head: Head; onOpen: (id: string) => void; onAsk: (topic: string, subject?: string) => void; now: Date }) {
+  const [shown, setShown] = useState(PAGE)
+  const [query, setQuery] = useState('')
+  const all = useMemo(() => historyOrder(data.lessons), [data.lessons])
+  const found = useMemo(() => all.filter((l) => matchesSearch(l, query)), [all, query])
+  const groups = useMemo(() => groupHistory(found.slice(0, shown), now), [found, shown, now])
+  return (
+    <>
+      {head('History', all.length > 0 ? 'newest first' : '')}
+      {all.length > 12 && (
+        <label className={s.search}>
+          <Search aria-hidden />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setShown(PAGE)
+            }}
+            aria-label="Find a lesson"
+            placeholder="Find a lesson"
+          />
+        </label>
+      )}
+      {data.lessonsLoading ? (
+        <Waiting what="your lessons" />
+      ) : data.lessonsFailed && data.lessons.length === 0 ? (
+        <Failed what="lessons" onRetry={data.retryLessons} />
+      ) : all.length === 0 ? (
+        <>
+          <p className={s.empty}>
+            <GlazedTile glyph="clock" size={34} muted />
+            <span>Your past lessons will show up here, newest first.</span>
+          </p>
+          {data.newStudent && <Tries onAsk={onAsk} />}
+        </>
+      ) : found.length === 0 ? (
+        <p className={s.empty}>
+          <span>
+            No lesson matches &ldquo;{query.trim()}&rdquo;.{' '}
+            <button type="button" className={s.lnk} onClick={() => onAsk(query.trim())}>Learn about it</button>
+          </span>
+        </p>
+      ) : (
+        <>
+          {groups.map((g) => (
+            <div key={g.label}>
+              <p className={s.grp}>{g.label}</p>
+              {g.lessons.map((l) => <LessonRow key={l.id} lesson={l} date={g.label === 'Today' ? '' : shortDate(l.updated_at || l.created_at, now)} onOpen={onOpen} />)}
+            </div>
+          ))}
+          <More shown={shown} total={found.length} onMore={() => setShown((n) => n + PAGE * 2)} />
+        </>
+      )}
+    </>
+  )
+}
+
+function More({ shown, total, onMore }: { shown: number; total: number; onMore: () => void }) {
+  if (total <= shown) return null
+  return (
+    <div className={s.lft}>
+      <span className={s.rs}>Showing {shown} of {total}</span>
+      <button type="button" className={s.calm} onClick={onMore}>Show more</button>
+    </div>
+  )
+}
+
+function Tries({ onAsk }: { onAsk: (topic: string, subject?: string) => void }) {
+  return (
+    <div className={s.tries} role="group" aria-label="Topics to try">
+      {SUGGESTIONS.map((t) => (
+        <button key={t.topic} type="button" className={s.try} onClick={() => onAsk(t.topic, t.subject)}>
+          {t.topic}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** One lesson: its tile (or the page they photographed), its name, and where it stands. */
+export function LessonRow({ lesson, trail = false, date = '', onOpen }: { lesson: HubLesson; trail?: boolean; date?: string; onOpen: (id: string) => void }) {
+  const place = placeOf(lesson)
+  const homework = lesson.origin === 'homework'
+  return (
+    <button type="button" className={`${s.row} ss-lesson`} style={subjectStyle(lesson.subject ?? lesson.title)} onClick={() => onOpen(lesson.id)}>
+      <span className={s.icon}>
+        {homework && lesson.thumb
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={lesson.thumb} alt="" className={s.thumb} />
+          : homework ? <PaperIcon /> : <GlazedTile glyph={glyphFor(lesson.subject)} />}
+      </span>
+      <span className={s.rt}>
+        <span className={s.rn}>{lesson.title}</span>
+        <span className={`${s.rs} ${s.rsLine}`}>
+          {(lesson.subject || !homework) && <span className={s.subj}>{lesson.subject ? unshout(lesson.subject) : 'Lesson'}</span>}
+          {homework && <span className={s.hw}>Homework</span>}
+          {date && <span className={s.rd}>· {date}</span>}
         </span>
+      </span>
+      <span className={s.rr}>
+        {trail && <MiniTrail lesson={lesson} className={s.mini} />}
+        {place.kind === 'completed' ? (
+          <span className={s.done}>Finished</span>
+        ) : place.kind === 'new' ? (
+          <span>Not started</span>
+        ) : (
+          <span>{stepWords(lesson, place)}</span>
+        )}
       </span>
     </button>
   )
-}
-
-/** Everything else, a few at a time: on a long list the page is for finding one lesson, not reading them all. */
-export function LessonShelf({
-  inProgress,
-  completed,
-  onOpen,
-  onBuild,
-}: {
-  inProgress: HubLesson[]
-  completed: HubLesson[]
-  onOpen: (id: string) => void
-  onBuild: (topic: string) => void
-}) {
-  const [shelf, setShelf] = useState<'progress' | 'completed'>('progress')
-  const [query, setQuery] = useState('')
-  const [shown, setShown] = useState(PAGE)
-
-  const active = shelf === 'progress' && inProgress.length === 0 ? 'completed' : shelf === 'completed' && completed.length === 0 ? 'progress' : shelf
-  const lessons = active === 'progress' ? inProgress : completed
-  const found = useMemo(() => lessons.filter((l) => matchesSearch(l, query)), [lessons, query])
-  const visible = found.slice(0, shown)
-  const left = found.length - visible.length
-
-  const pick = (next: 'progress' | 'completed') => {
-    setShelf(next)
-    setShown(PAGE)
-  }
-
-  return (
-    <section data-tour="learnspace-list" aria-label="Your lessons" className="mt-10">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex items-center gap-1">
-          {inProgress.length > 0 && <ShelfTab label="In progress" count={inProgress.length} on={active === 'progress'} onPick={() => pick('progress')} />}
-          {completed.length > 0 && <ShelfTab label="Completed" count={completed.length} on={active === 'completed'} onPick={() => pick('completed')} />}
-        </div>
-        {(inProgress.length + completed.length) > PAGE && (
-          <label className="ss-hub-search ml-auto">
-            <Search className="h-4 w-4 shrink-0 text-ss-slate" aria-hidden />
-            <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setShown(PAGE)
-              }}
-              aria-label="Find a lesson"
-              placeholder="Find a lesson"
-            />
-          </label>
-        )}
-      </div>
-
-      {found.length > 0 ? (
-        <div className="ss-hub-grid mt-4">
-          {visible.map((lesson) => <LessonCard key={lesson.id} lesson={lesson} onOpen={onOpen} />)}
-        </div>
-      ) : (
-        <div className="mt-4 rounded-[18px] border border-ss-line px-6 py-8 text-center">
-          <p className="text-[14.5px] font-bold text-ss-ink">No lesson here matches &ldquo;{query.trim()}&rdquo;.</p>
-          <button type="button" onClick={() => onBuild(query.trim())} className="mt-2 text-[14px] font-bold text-ss-accent hover:underline">
-            Build a lesson on it
-          </button>
-        </div>
-      )}
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        {left > 0 ? (
-          <button type="button" onClick={() => setShown((n) => n + PAGE * 2)} className="ss-hub-side">
-            Show {Math.min(left, PAGE * 2)} more
-          </button>
-        ) : <span />}
-      </div>
-    </section>
-  )
-}
-
-function ShelfTab({ label, count, on, onPick }: { label: string; count: number; on: boolean; onPick: () => void }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onPick} className="ss-hub-tab" data-on={on}>
-      {label} <span className="tabular-nums font-semibold text-ss-slate">{count}</span>
-    </button>
-  )
-}
-
-function formatDate(value: string) {
-  try {
-    return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-  } catch {
-    return ''
-  }
 }
