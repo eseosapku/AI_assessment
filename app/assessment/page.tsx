@@ -1,16 +1,13 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
 import { Suspense, useCallback, useEffect, useState, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Check, Flag, Lock, TrendingUp, WifiOff } from 'lucide-react'
+import { Flag, Lock, WifiOff } from 'lucide-react'
 import 'katex/dist/katex.min.css'
 import { useAuth } from '@/components/AuthProvider'
-import FeedbackPanel from '@/components/FeedbackPanel'
 import ExamFigure from '@/components/ExamFigure'
 import {
   InteractiveQuestionPlayer,
-  InteractiveResultCard,
   isInteractiveQuestionType,
 } from '@/components/interactive/InteractiveQuestionPlayer'
 import { gradeInteractiveQuestion, isInteractiveAnswerComplete } from '@/lib/grade-interactive'
@@ -38,15 +35,11 @@ import { joinCalcAnswer, splitCalcAnswer } from '@/components/quiz/calc-answer'
 import sit from '@/components/quiz/QuizSit.module.css'
 import { SquareMark } from '@/components/Brand'
 import { pace, marksAttempted } from '@/lib/exam-pacing'
-import NextStepsPanel from '@/components/assessment/NextStepsPanel'
+import ResultsView, { ResultsNotice } from '@/components/results/ResultsView'
+import { modelFromQuizAttempt } from '@/components/results/model'
 import { attachLongformHints, studentHintsOf } from '@/lib/longform-hints'
 import { repairBookReferences } from '@/lib/book-reference'
-import {
-  summarizeWeakAreas,
-  pickProblemAreas,
-  creditFromMarks,
-  type QuestionOutcome,
-} from '@/lib/assessment-weak-areas'
+import { creditFromMarks, type QuestionOutcome } from '@/lib/assessment-weak-areas'
 import { checkpointReport } from '@/lib/checkpoint-report'
 import { gradeShortAnswer, type ShortAnswerKey } from '@/lib/short-answer'
 import { checkpointSubject } from '@/lib/cambridge-checkpoint'
@@ -60,7 +53,7 @@ import {
 } from '@/lib/assessment-retake'
 import { improvementBetween, describeImprovement } from '@/lib/study-loop'
 import { registerViolation, BLUR_GRACE_MS } from '@/lib/assessment-proctor'
-import { navLabels, paperGroups, paperProgress } from '@/lib/exam-parts'
+import { paperGroups, paperProgress } from '@/lib/exam-parts'
 import {
   unansweredQuestions,
   answeredCount,
@@ -215,72 +208,6 @@ function sanitizeSvg(svg: string): string {
     .replace(/javascript:/gi, '')
 }
 
-function DiagramSvg({ svg, fit = false }: { svg: string; fit?: boolean }) {
-  return (
-    <div
-      // `fit`: inside a fixed-height figure frame the diagram fills the frame and the SVG scales to it
-      // (its viewBox keeps the shape). Centred in an auto-height box instead, a tall diagram overflowed
-      // the frame upward, out of reach of its scrollbar, and a viewBox-only SVG collapsed to nothing.
-      className={fit ? 'h-full w-full [&_svg]:block [&_svg]:h-full [&_svg]:w-full' : 'flex flex-col items-center my-4'}
-      dangerouslySetInnerHTML={{ __html: sanitizeSvg(svg) }}
-    />
-  )
-}
-
-// A figure reused across several questions is shown as one contiguous set —
-// this label makes that relationship visible instead of the image just
-// silently reappearing.
-function FigureGroupLabel({ group }: { group: FigureGroupMeta }) {
-  const start = group.startIndex + 1
-  const end = group.endIndex + 1
-  return (
-    // ss-accent, not apple-blue: #007AFF measures 4.0:1 here, under the
-    // 4.5:1 floor, and this line is the only thing telling a learner that the
-    // next five questions all hang off one figure.
-    <p className="text-xs font-semibold uppercase tracking-wide text-ss-accent mb-2">
-      {start === end ? `Question ${start} refers` : `Questions ${start}–${end} refer`} to the figure below
-    </p>
-  )
-}
-
-
-// Highlight a quote inside the student answer text
-function AnnotatedText({
-  answer,
-  highlight,
-  highlightColor,
-}: {
-  answer: string
-  highlight: string | null
-  highlightColor: 'green' | 'red' | null
-}) {
-  if (!highlight || !highlightColor) {
-    return <span className="text-gray-800 dark:text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">{answer}</span>
-  }
-
-  const idx = answer.toLowerCase().indexOf(highlight.toLowerCase())
-  if (idx === -1) {
-    return <span className="text-gray-800 dark:text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">{answer}</span>
-  }
-
-  const before = answer.slice(0, idx)
-  const match = answer.slice(idx, idx + highlight.length)
-  const after = answer.slice(idx + highlight.length)
-  const bg = highlightColor === 'green'
-    ? 'bg-green-200 dark:bg-green-800/60 text-green-900 dark:text-green-100'
-    : 'bg-red-200 dark:bg-red-800/60 text-red-900 dark:text-red-100'
-
-  return (
-    <span className="text-gray-800 dark:text-gray-200 text-sm leading-relaxed whitespace-pre-wrap">
-      {before}
-      <mark className={`px-0.5 rounded ${bg}`}>{match}</mark>
-      {after}
-    </span>
-  )
-}
-
-// ── Passage / extract display ─────────────────────────────────────────────────
-
 /** Which token each pace state speaks in. Good, neutral, warn, bad. */
 const PACE_TOKEN: Record<string, string> = {
   ahead: '--ss-good',
@@ -288,248 +215,6 @@ const PACE_TOKEN: Record<string, string> = {
   behind: '--ss-warn',
   'well-behind': '--ss-bad',
   unknown: '--ss-slate',
-}
-
-function PassageBox({ passage, source }: { passage: string; source?: string }) {
-  const [collapsed, setCollapsed] = useState(false)
-  const wordCount = passage.split(/\s+/).filter(Boolean).length
-
-  return (
-    <div className="mb-6 rounded-2xl border-2 border-amber-300 dark:border-amber-600/60 bg-amber-50 dark:bg-amber-900/10 overflow-hidden shadow-sm">
-      {/* Header bar */}
-      <div className="flex items-center justify-between px-4 py-3 bg-amber-100 dark:bg-amber-900/30 border-b border-amber-200 dark:border-amber-700/40">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-amber-800 dark:text-amber-300 text-sm font-bold tracking-tight">
-            📄 Reading Extract — read carefully before answering
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-amber-200 dark:bg-amber-800/50 text-amber-700 dark:text-amber-300 text-xs font-medium">
-            ~{wordCount} words
-          </span>
-        </div>
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="text-xs font-medium text-amber-700 dark:text-amber-400 hover:underline flex-shrink-0 ml-3"
-        >
-          {collapsed ? '▼ Show extract' : '▲ Hide'}
-        </button>
-      </div>
-
-      {/* Source line */}
-      {source && !collapsed && (
-        <div className="px-5 pt-3 pb-0">
-          <p className="text-xs italic text-amber-600 dark:text-amber-400 border-l-2 border-amber-300 dark:border-amber-600 pl-2">
-            {source}
-          </p>
-        </div>
-      )}
-
-      <AnimatePresence>
-        {!collapsed && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-          >
-            {/* Scrollable passage body — tall enough for 500+ words */}
-            <div className="px-5 py-4 max-h-[480px] overflow-y-auto">
-              <p className="text-sm sm:text-base text-gray-800 dark:text-gray-200 leading-[1.85] whitespace-pre-wrap font-serif">
-                {passage}
-              </p>
-            </div>
-            {/* Footer hint */}
-            <div className="px-5 pb-3 text-xs text-amber-600 dark:text-amber-500 italic">
-              Scroll up to re-read the extract at any time while answering.
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-// ── Long-form result card ──────────────────────────────────────────────────────
-
-function LongFormResultCard({
-  q,
-  idx,
-  label,
-  studentAnswer,
-  grade,
-}: {
-  q: LongFormQuestion
-  idx: number
-  label?: string
-  studentAnswer: string
-  grade: LongFormGrade | undefined
-}) {
-  const [activeCriterion, setActiveCriterion] = useState<number | null>(null)
-  const [showModelAnswer, setShowModelAnswer] = useState(false)
-
-  const isGraded = !!grade
-  const overallPass = isGraded && grade.marks_awarded >= Math.ceil(grade.marks_total / 2)
-
-  const activeCrit = activeCriterion !== null ? grade?.criteria_results[activeCriterion] : null
-  const highlightQuote = activeCrit?.met ? activeCrit.relevant_quote : null
-  const highlightColor = activeCrit?.met ? 'green' : null
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: idx * 0.05 }}
-      className={`glass dark:glass-dark rounded-apple p-6 border-l-4 ${!isGraded
-        ? 'border-l-gray-400'
-        : overallPass
-          ? 'border-l-green-500'
-          : 'border-l-red-500'
-        }`}
-    >
-      {/* Question header */}
-      <div className="flex items-start gap-4 mb-4">
-        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 text-sm font-bold ${!isGraded
-          ? 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
-          : overallPass
-            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-            : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-          }`}>
-          {isGraded ? `${grade.marks_awarded}/${grade.marks_total}` : '?'}
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-sm text-apple-dark-gray">Question {label ?? idx + 1}</span>
-            <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-xs font-semibold">
-              Long-form · {q.marks} {q.marks === 1 ? 'mark' : 'marks'}
-            </span>
-          </div>
-          {q.image_url && (!q.figureGroup || idx === q.figureGroup.startIndex) && (
-            <>
-              {q.figureGroup && <FigureGroupLabel group={q.figureGroup} />}
-              <ExamFigure src={q.image_url} alt={q.image_alt} credit={q.image_credit} lazy />
-            </>
-          )}
-          {q.diagram_svg && (
-            <div className="bg-white dark:bg-gray-900 rounded-xl p-3 mb-3 border border-gray-200 dark:border-gray-700 overflow-x-auto">
-              <DiagramSvg svg={q.diagram_svg} />
-            </div>
-          )}
-          {q.passage && (
-            <PassageBox passage={q.passage} source={q.passage_source} />
-          )}
-          <h3 className="text-lg font-medium text-gray-900 dark:text-white"><L>{q.question}</L></h3>
-        </div>
-      </div>
-
-      {/* Student answer with annotation */}
-      <div className="ml-12 mb-4">
-        <div className="text-xs font-semibold uppercase tracking-wider text-ss-slate mb-2">Your Answer</div>
-        <div className="bg-gray-50 dark:bg-gray-800/60 rounded-xl p-4 border border-gray-200 dark:border-gray-700 min-h-[60px]">
-          {studentAnswer ? (
-            <AnnotatedText
-              answer={studentAnswer}
-              highlight={highlightQuote ?? null}
-              highlightColor={highlightColor}
-            />
-          ) : (
-            <span className="text-ss-slate italic text-sm">You left this one blank</span>
-          )}
-        </div>
-        {activeCrit && (
-          <motion.div
-            key={activeCriterion}
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`mt-2 p-3 rounded-xl text-sm border ${activeCrit.met
-              ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800/50 dark:text-green-200'
-              : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800/50 dark:text-red-200'
-              }`}
-          >
-            <span className="font-semibold">{activeCrit.met ? '✓ Criterion met:' : '✗ Criterion missed:'}</span>{' '}
-            {activeCrit.note}
-            {activeCrit.met && activeCrit.relevant_quote && (
-              <div className="mt-1 text-xs opacity-75">Found in what you wrote</div>
-            )}
-          </motion.div>
-        )}
-      </div>
-
-      {/* Criteria checklist */}
-      {isGraded && (
-        <div className="ml-12 mb-4">
-          <div className="text-xs font-semibold uppercase tracking-wider text-ss-slate mb-2">
-            Marking Criteria — click any to see why
-          </div>
-          <div className="space-y-2">
-            {grade.criteria_results.map((cr, crIdx) => (
-              <motion.button
-                key={crIdx}
-                onClick={() => setActiveCriterion(activeCriterion === crIdx ? null : crIdx)}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-                className={`w-full text-left flex items-start gap-2 p-2.5 rounded-xl border transition-all cursor-pointer ${activeCriterion === crIdx
-                  ? cr.met
-                    ? 'border-green-400 bg-green-50 dark:bg-green-900/20 dark:border-green-700'
-                    : 'border-red-400 bg-red-50 dark:bg-red-900/20 dark:border-red-700'
-                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800/40'
-                  }`}
-              >
-                <span className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold mt-0.5 ${cr.met
-                  ? 'bg-green-500 text-white'
-                  : 'bg-red-500 text-white'
-                  }`}>
-                  {cr.met ? '✓' : '✗'}
-                </span>
-                <span className="text-sm text-gray-700 dark:text-gray-300 flex-1">{cr.criterion}</span>
-                <span className="text-xs text-ss-slate flex-shrink-0 mt-0.5">tap</span>
-              </motion.button>
-            ))}
-          </div>
-
-          {/* AI general feedback */}
-          {grade.general_feedback && (
-            <div className="mt-3 p-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/30 text-sm text-blue-800 dark:text-blue-200">
-              <span className="font-semibold">AI Feedback: </span>{grade.general_feedback}
-            </div>
-          )}
-        </div>
-      )}
-
-      {!isGraded && (
-        <div className="ml-12 mb-4 flex items-center gap-2 text-sm text-gray-500">
-          <div className="animate-spin rounded-full h-3 w-3 border-t-2 border-b-2 border-gray-400"></div>
-          Grading in progress...
-        </div>
-      )}
-
-      {/* Model answer toggle */}
-      <div className="ml-12">
-        <button
-          onClick={() => setShowModelAnswer(!showModelAnswer)}
-          className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          {showModelAnswer ? 'Hide model answer' : 'Show model answer'}
-        </button>
-        <AnimatePresence>
-          {showModelAnswer && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mt-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 text-sm text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
-            >
-              <div className="font-semibold text-gray-900 dark:text-gray-100 mb-1">Model Answer</div>
-              {/* A short answer has a key, not a written model: show the key. */}
-              <p className="leading-relaxed">
-                {q.model_answer || (Array.isArray(q.short_answer?.accepted) && q.short_answer!.accepted.length
-                  ? q.short_answer!.accepted.join(' / ')
-                  : 'No model answer for this question.')}
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </motion.div>
-  )
 }
 
 // ── Client-side MCQ answer validator ───────────────────────────────────────────
@@ -959,181 +644,6 @@ function AssessmentPageClient() {
     sessionStorage.removeItem('currentAssessment')
     setIsPaused(true)
     router.push('/')
-  }
-
-  const downloadReport = () => {
-    if (!assessment || !results) return
-    const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-    const safeSubject = assessment.subject.replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '')
-    const dateStamp = new Date().toISOString().slice(0, 10)
-    const reportTitle = `${safeSubject || 'Assessment'}_Report_${dateStamp}`
-    const optionLabels = ['A', 'B', 'C', 'D']
-    const reportLabels = navLabels(assessment.questions)
-
-    const questionsHtml = assessment.questions.map((q, idx) => {
-      if (isLongForm(q)) {
-        const lf = q as LongFormQuestion
-        const grade = longFormGrades[idx]
-        const studentAnswer = longFormAnswers[idx] || ''
-        const marksLabel = grade ? `${grade.marks_awarded}/${grade.marks_total}` : `?/${lf.marks}`
-
-        const criteriaRows = grade
-          ? grade.criteria_results.map(cr => `
-              <tr>
-                <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;">${cr.met ? '✓' : '✗'}</td>
-                <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;color:${cr.met ? '#15803d' : '#b91c1c'};">${cr.criterion}</td>
-                <td style="padding:6px 10px;border-bottom:1px solid #e5e7eb;color:#6b7280;font-size:13px;">${cr.note}</td>
-              </tr>`).join('')
-          : ''
-
-        const passageHtml = lf.passage ? `
-          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:14px 18px;margin-bottom:14px;">
-            <div style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;">Reading Passage${lf.passage_source ? ` — ${lf.passage_source}` : ''}</div>
-            <p style="font-size:14px;line-height:1.75;color:#374151;white-space:pre-wrap;font-family:Georgia,serif;">${lf.passage}</p>
-          </div>` : ''
-
-        return `
-          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;margin-bottom:20px;border-left:4px solid ${grade && grade.marks_awarded >= Math.ceil(grade.marks_total / 2) ? '#22c55e' : '#ef4444'};">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <span style="background:#f3e8ff;color:#7c3aed;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;">Q${reportLabels[idx]} · Long-form · ${lf.marks} marks</span>
-              <span style="font-weight:700;font-size:15px;color:${grade && grade.marks_awarded >= Math.ceil(grade.marks_total / 2) ? '#15803d' : '#b91c1c'};">${marksLabel} marks awarded</span>
-            </div>
-            ${passageHtml}
-            <p style="font-size:16px;font-weight:600;color:#111827;margin-bottom:14px;">${lf.question}</p>
-            <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:14px 18px;margin-bottom:14px;">
-              <div style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Your Answer</div>
-              <p style="font-size:14px;line-height:1.8;color:#374151;white-space:pre-wrap;">${studentAnswer || '<em style="color:#9ca3af;">You left this one blank.</em>'}</p>
-            </div>
-            ${criteriaRows ? `
-            <div style="margin-bottom:14px;">
-              <div style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">What the marks were for</div>
-              <table style="width:100%;border-collapse:collapse;font-size:14px;">
-                <thead><tr style="background:#f3f4f6;">
-                  <th style="padding:6px 10px;text-align:left;width:30px;"></th>
-                  <th style="padding:6px 10px;text-align:left;">Criterion</th>
-                  <th style="padding:6px 10px;text-align:left;">Note</th>
-                </tr></thead>
-                <tbody>${criteriaRows}</tbody>
-              </table>
-            </div>` : ''}
-            ${grade?.general_feedback ? `
-            <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;margin-bottom:14px;">
-              <span style="font-weight:700;color:#1d4ed8;">AI Feedback: </span><span style="color:#1e40af;font-size:14px;">${grade.general_feedback}</span>
-            </div>` : ''}
-            <details style="margin-top:8px;">
-              <summary style="cursor:pointer;font-size:13px;color:#3b82f6;font-weight:600;">Show a full-mark answer</summary>
-              <div style="background:#f9fafb;border-radius:8px;padding:12px 16px;margin-top:8px;font-size:14px;color:#374151;line-height:1.7;">${lf.model_answer}</div>
-            </details>
-          </div>`
-      }
-
-      if (isInteractive(q)) {
-        const grade = interactiveGrades[idx] ?? gradeInteractiveQuestion(q, interactiveAnswers[idx])
-        const itemRows = grade.item_results.map((r) => `
-              <li style="color:${r.correct ? '#15803d' : '#b91c1c'};">${r.correct ? '✓' : '✗'} ${r.label}</li>`).join('')
-        return `
-          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid ${grade.marks_awarded >= grade.marks_total / 2 ? '#22c55e' : '#ef4444'};">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-              <span style="background:#ccfbf1;color:#0f766e;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;">Q${idx + 1} · Interactive · ${q.kind}</span>
-              <span style="font-weight:700;">${grade.marks_awarded}/${grade.marks_total} marks</span>
-            </div>
-            <p style="font-size:15px;font-weight:600;color:#111827;margin-bottom:12px;">${q.question}</p>
-            <ul style="font-size:13px;margin-bottom:12px;padding-left:18px;">${itemRows}</ul>
-            ${q.explanation ? `<div style="margin-top:10px;padding:10px 14px;background:#f0f9ff;border-radius:8px;font-size:13px;"><strong>Explanation:</strong> ${q.explanation}</div>` : ''}
-          </div>`
-      }
-
-      // MCQ
-      const mcq = q as any
-      const userAnswer = results.answers[idx]
-      const isCorrect = userAnswer === mcq.correct_answer
-      const optionsHtml = mcq.options.map((opt: string, oi: number) => {
-        let bg = '#f9fafb', border = '#e5e7eb', color = '#374151'
-        if (oi === mcq.correct_answer) { bg = '#f0fdf4'; border = '#86efac'; color = '#166534' }
-        else if (oi === userAnswer && !isCorrect) { bg = '#fef2f2'; border = '#fca5a5'; color = '#991b1b' }
-        return `<div style="padding:10px 14px;border:1px solid ${border};border-radius:8px;background:${bg};color:${color};margin-bottom:6px;font-size:14px;">
-          <strong>${optionLabels[oi]}.</strong> ${opt}${oi === mcq.correct_answer ? ' <span style="font-size:12px;font-weight:700;">✓ Correct</span>' : ''}${oi === userAnswer && !isCorrect ? ' <span style="font-size:12px;font-weight:700;">← Your answer</span>' : ''}
-        </div>`
-      }).join('')
-
-      return `
-        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:16px;border-left:4px solid ${isCorrect ? '#22c55e' : '#ef4444'};">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-            <span style="background:#dbeafe;color:#1d4ed8;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;">Q${idx + 1} · MCQ</span>
-            <span style="font-weight:700;color:${isCorrect ? '#15803d' : '#b91c1c'};">${isCorrect ? '✓ Correct' : '✗ Incorrect'}</span>
-          </div>
-          <p style="font-size:15px;font-weight:600;color:#111827;margin-bottom:12px;">${mcq.question}</p>
-          ${optionsHtml}
-          ${mcq.explanation ? `<div style="margin-top:10px;padding:10px 14px;background:#f0f9ff;border-radius:8px;font-size:13px;color:#0369a1;"><strong>Explanation:</strong> ${mcq.explanation}</div>` : ''}
-        </div>`
-    }).join('')
-
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${reportTitle}</title>
-  <style>
-    @page { size: A4; margin: 14mm; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f9fafb; margin: 0; padding: 0; color: #111827; }
-    .page { max-width: 860px; margin: 0 auto; padding: 40px 24px; }
-    @media print {
-      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .page { padding: 20px; }
-      details { display: block; }
-      details summary { display: none; }
-    }
-  </style>
-</head>
-<body>
-<div class="page">
-  <div style="background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:16px;padding:32px;margin-bottom:28px;">
-    <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;">${assessment.subject}</h1>
-    <p style="margin:0 0 4px;opacity:.85;font-size:15px;">${assessment.topics?.join(', ')}</p>
-    <p style="margin:0;opacity:.7;font-size:13px;">${date}</p>
-    ${results.score !== null ? `
-    <div style="display:flex;gap:40px;margin-top:24px;">
-      <div><div style="font-size:48px;font-weight:900;line-height:1;">${results.score}%</div><div style="font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.05em;">Score</div></div>
-      <div style="width:1px;background:rgba(255,255,255,.3);"></div>
-      <div><div style="font-size:48px;font-weight:900;line-height:1;">${results.grade}</div><div style="font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.05em;">Grade</div></div>
-      ${results.mcqTotal > 0 ? `<div style="width:1px;background:rgba(255,255,255,.3);"></div><div><div style="font-size:24px;font-weight:700;line-height:1;">${results.mcqCorrect}/${results.mcqTotal}</div><div style="font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.05em;">MCQ</div></div>` : ''}
-      ${results.longFormTotal > 0 ? `<div style="width:1px;background:rgba(255,255,255,.3);"></div><div><div style="font-size:24px;font-weight:700;line-height:1;">${results.longFormMarksEarned}/${results.longFormTotal}</div><div style="font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.05em;">Written</div></div>` : ''}
-    </div>` : ''}
-  </div>
-
-  ${feedback ? `
-  <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:24px;margin-bottom:28px;">
-    <h2 style="margin:0 0 12px;font-size:17px;font-weight:700;color:#1e40af;">✨ AI Feedback</h2>
-    <div style="font-size:14px;line-height:1.8;color:#1e3a8a;white-space:pre-wrap;">${feedback}</div>
-  </div>` : ''}
-
-  <h2 style="font-size:20px;font-weight:800;margin-bottom:16px;">Every question, and why</h2>
-  ${questionsHtml}
-
-  <div style="text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af;">
-    Generated by AI Assessment Platform · ${date}
-  </div>
-</div>
-</body>
-</html>`
-
-    const blob = new Blob([html], { type: 'text/html' })
-    const url = URL.createObjectURL(blob)
-    const win = window.open(url, '_blank')
-    if (!win) {
-      URL.revokeObjectURL(url)
-      return
-    }
-    win.addEventListener('load', () => {
-      try {
-        win.document.title = reportTitle
-        win.focus()
-        win.print()
-      } finally {
-        setTimeout(() => URL.revokeObjectURL(url), 30000)
-      }
-    })
   }
 
   const handleSubmit = useCallback(async () => {
@@ -1675,12 +1185,9 @@ function AssessmentPageClient() {
     const retakeImprovement = improvementBetween(retakeOrigin?.score, scoreNow)
     const retakeLine = describeImprovement(retakeImprovement)
 
-    const hasLongForm = assessment.questions.some(isLongForm)
-    const hasInteractive = assessment.questions.some(isInteractive)
-
-    // Group the attempt into named areas so the score turns into next steps.
-    // Every question type contributes on the same 0..1 scale, so a half-marked
-    // written answer weighs the same as half an MCQ rather than as a wipeout.
+    // Per-question credit for the Checkpoint strand report. Every question type
+    // contributes on the same 0..1 scale, so a half-marked written answer
+    // weighs the same as half an MCQ rather than as a wipeout.
     const outcomes: QuestionOutcome[] = assessment.questions.map((q, idx) => {
       const label = String((q as { topic_label?: string }).topic_label ?? '')
       if (isLongForm(q)) {
@@ -1693,11 +1200,8 @@ function AssessmentPageClient() {
       }
       return { index: idx, label, credit: results.answers[idx] === q.correct_answer ? 1 : 0 }
     })
-    const problemAreas = pickProblemAreas(summarizeWeakAreas(outcomes))
 
-    // Checkpoint reads back by strand. `outcomes` already carries per-question
-    // credit on a 0..1 scale, so a half-marked written answer counts as half
-    // rather than as a wipeout — the same basis the weak-area grouping uses.
+    // Checkpoint reads back by strand, from the per-question credit above.
     const checkpointMeta = assessment.checkpoint
     // The stored paper carries which subject it was, not the subject's strands
     // — those live in the syllabus module, which is the single place they are
@@ -1720,15 +1224,6 @@ function AssessmentPageClient() {
         )
       : null
 
-    const jumpToQuestion = (n: number) => {
-      const el = document.getElementById(`question-${n}`)
-      if (!el) return
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      // Brief ring so the eye lands on the right card after the scroll settles.
-      el.classList.add('ring-2', 'ring-ss-accent')
-      window.setTimeout(() => el.classList.remove('ring-2', 'ring-ss-accent'), 1600)
-    }
-
     const handleRetake = () => {
       const payload = buildRetakePayload({ ...assessment, questions: assessment.questions })
       if (!payload) return
@@ -1746,306 +1241,37 @@ function AssessmentPageClient() {
       window.location.href = '/assessment'
     }
 
+    const model = modelFromQuizAttempt({
+      assessment, answers: results.answers, longFormAnswers, longFormGrades, interactiveAnswers, interactiveGrades,
+      score: results.score, grade: results.grade, feedback, feedbackLoading: isGeneratingFeedback, grading: isGradingLongForm,
+      completedAt: results.completed_at,
+    })
     return (
-      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A]">
-        {/* Always-reachable way out. The dashboard link at the foot of the page
-            sits below every question, so on a long review it may as well not
-            exist. */}
-        <div className="sticky top-0 z-30 border-b border-ss-line bg-[#FAFAFA]/90 backdrop-blur dark:bg-[#0A0A0A]/90">
-          <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-            <button
-              onClick={() => {
-                sessionStorage.removeItem('gapMapReturn')
-                router.push('/')
-              }}
-              className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-bold text-ss-slate transition-colors hover:bg-black/5 hover:text-ss-ink dark:hover:bg-white/5"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Done
-            </button>
-            <p className="min-w-0 flex-1 truncate text-right text-[12.5px] font-bold text-ss-slate">
-              {assessment.subject}
-            </p>
-          </div>
-        </div>
-
-        <div className="max-w-4xl mx-auto space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-          {/* The moment the loop closes. A student who studied a topic,
-              retook it and improved was previously told nothing at all —
-              which teaches that studying achieves nothing. */}
-          {retakeLine && (
-            <div
-              role="status"
-              className={`rounded-2xl border p-5 ${
-                retakeImprovement?.regressed
-                  ? 'border-[color:var(--ss-warn)]/40 bg-[color:var(--ss-warn)]/10'
-                  : 'border-[color:var(--ss-good)]/40 bg-[color:var(--ss-good)]/10'
-              }`}
-            >
-              <p className="flex items-center gap-2 text-[12px] font-black uppercase tracking-widest text-ss-ink">
-                <TrendingUp className="h-4 w-4" aria-hidden />
-                {retakeImprovement?.regressed ? 'Compared with last time' : 'Your studying worked'}
-              </p>
-              <p className="mt-1.5 text-[15px] font-bold text-ss-ink">{retakeLine}</p>
-            </div>
-          )}
-
-          {/* Score card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white dark:bg-[#1c1c1e] rounded-3xl p-8 sm:p-12 text-center shadow-xl border border-gray-200/50 dark:border-gray-800/50"
-          >
-            <div className="w-20 h-20 mx-auto bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center mb-6">
-              <Check className="w-10 h-10 text-green-500" />
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-bold mb-3 text-gray-900 dark:text-white tracking-tight">
-              Assessment Complete!
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400 mb-6 text-lg">
-              {/* A Checkpoint paper spans 30-odd topics, and listing every one
-                  printed a paragraph of run-on topic names above the score.
-                  A handful, then a count. */}
-              {assessment.subject} — {assessment.topics.length > 4
-                ? `${assessment.topics.slice(0, 3).join(', ')} and ${assessment.topics.length - 3} more topics`
-                : assessment.topics.join(', ')}
-            </p>
-
-            {/* U5: a tester finished a quiz and never realised feedback
-                existed, because it sits below the whole question review. The
-                score is not the product — knowing what to do about it is. */}
-            {results.score !== null && !isGradingLongForm && (
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById('next-steps-panel')
-                  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }}
-                className="mb-10 inline-flex items-center gap-2 rounded-full bg-[color:var(--ss-accent)]/12 px-5 py-2.5 text-[13.5px] font-bold text-ss-accent transition-colors hover:bg-[color:var(--ss-accent)]/20"
-              >
-                {problemAreas.length > 0
-                  ? `We found ${problemAreas.length} thing${problemAreas.length === 1 ? '' : 's'} to work on — see what to study`
-                  : 'See what to study next'}
-                <ChevronRight className="h-4 w-4" aria-hidden />
-              </button>
-            )}
-
-            {/* The strand breakdown, above the question review: on a Checkpoint
-                paper this IS the result. A bare score tells a student nothing
-                they can act on; "weakest strand: Earth and Space" does. */}
-            {checkpointMeta && strandReport && (
-              <div className="mb-10 text-left">
-                <CheckpointStrandReport meta={checkpointMeta} report={strandReport} />
-              </div>
-            )}
-
-            {/* Score / Grade */}
-            {results.score !== null ? (
-              <div className="flex justify-center items-center gap-12 mb-10">
-                <div className="text-center">
-                  <div className="text-6xl font-bold text-blue-600 dark:text-blue-400 mb-2 tracking-tighter">
-                    {results.score}%
-                  </div>
-                  <div className="text-sm font-medium text-ss-slate uppercase tracking-widest">Final Score</div>
-                </div>
-                <div className="w-px h-20 bg-gray-200 dark:bg-gray-800"></div>
-                <div className="text-center">
-                  <div className="text-6xl font-bold text-blue-600 dark:text-blue-400 mb-2 tracking-tighter">
-                    {results.grade}
-                  </div>
-                  <div className="text-sm font-medium text-ss-slate uppercase tracking-widest">Grade</div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex justify-center items-center gap-3 mb-10 text-blue-600 dark:text-blue-400">
-                <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-current"></div>
-                <span className="font-medium">Grading written answers…</span>
-              </div>
-            )}
-
-            {/* Marks breakdown for mixed/longform */}
-            {(hasLongForm || hasInteractive) && results.score !== null && (
-              <div className="flex justify-center gap-6 mb-8 text-sm text-gray-500 dark:text-gray-400 flex-wrap">
-                {results.mcqTotal > 0 && (
-                  <span>MCQ: {results.mcqCorrect}/{results.mcqTotal}</span>
+      <div className="h-[100dvh] bg-ss-canvas sm:p-3.5">
+        <div className="h-full overflow-hidden bg-ss-panel sm:rounded-[24px]">
+          <ResultsView
+            model={model}
+            backLabel="Done"
+            onBack={() => { sessionStorage.removeItem('gapMapReturn'); router.push('/') }}
+            onRetake={handleRetake}
+            retaking={isRetaking}
+            report={{ userId: authUser?.id ?? null }}
+            notices={retakeLine || unsavedReason ? (
+              <>
+                {retakeLine && (
+                  <ResultsNotice tone={retakeImprovement?.regressed ? 'warn' : 'good'} title={retakeImprovement?.regressed ? 'Compared with last time' : 'Your studying worked'}>
+                    {retakeLine}
+                  </ResultsNotice>
                 )}
-                {results.interactiveTotal > 0 && (
-                  <span>Interactive: {results.interactiveEarned}/{results.interactiveTotal} marks</span>
+                {unsavedReason && (
+                  <ResultsNotice tone="warn" title="This attempt wasn’t saved">
+                    You weren’t signed in, so it isn’t part of your progress or your Gap Maps. Sign in and sit it again to keep the score.
+                  </ResultsNotice>
                 )}
-                {results.longFormTotal > 0 && (
-                  <span>Written: {results.longFormMarksEarned}/{results.longFormTotal} marks</span>
-                )}
-              </div>
-            )}
-
-            <FeedbackPanel
-              feedback={feedback}
-              loading={isGeneratingFeedback || (isGradingLongForm && results.score === null)}
-              loadingMessage={isGradingLongForm ? 'Grading written answers…' : 'Analysing your performance…'}
-            />
-          </motion.div>
-
-          {unsavedReason && (
-            <div role="status" className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 dark:border-amber-600 dark:bg-amber-900/25">
-              <p className="text-[14px] font-bold text-amber-900 dark:text-amber-100">This attempt wasn&apos;t saved</p>
-              <p className="mt-1 text-[13px] font-medium text-amber-900/90 dark:text-amber-100/90">
-                You weren&apos;t signed in, so it isn&apos;t part of your progress or your gap map. Your
-                answers and feedback are still on this screen — sign in and retake it to keep the score.
-              </p>
-            </div>
-          )}
-
-          {/* Next steps — only once grading has settled, so the areas shown
-              aren't based on written answers that are still being marked. */}
-          {results.score !== null && !isGradingLongForm && (
-            <div id="next-steps-panel">
-              <NextStepsPanel
-                areas={problemAreas}
-                subject={assessment.subject}
-                assessmentId={assessment.assessment_id}
-                onJumpToQuestion={jumpToQuestion}
-                onRetake={handleRetake}
-                retaking={isRetaking}
-              />
-            </div>
-          )}
-
-          {/* Download report button */}
-          {results.score !== null && !isGeneratingFeedback && (
-            <div className="flex justify-center">
-              <button
-                onClick={downloadReport}
-                className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-semibold text-sm hover:opacity-80 transition-opacity shadow-md"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                Save as PDF
-              </button>
-            </div>
-          )}
-
-          {/* Detailed review */}
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold px-2">Every question, and why</h2>
-            {assessment.questions.map((q, idx) => {
-              // Anchors live on a wrapper for these two so the jump targets are
-              // uniform across every question type without threading an id
-              // through each card component.
-              if (isLongForm(q)) {
-                return (
-                  <div key={idx} id={`question-${idx + 1}`} className="scroll-mt-24 rounded-apple transition-shadow">
-                    <LongFormResultCard
-                      q={q}
-                      idx={idx}
-                      label={navLabels(assessment.questions)[idx]}
-                      studentAnswer={longFormAnswers[idx] || ''}
-                      grade={longFormGrades[idx]}
-                    />
-                  </div>
-                )
-              }
-
-              if (isInteractive(q)) {
-                const grade = interactiveGrades[idx] ?? gradeInteractiveQuestion(q, interactiveAnswers[idx])
-                return (
-                  <div key={idx} id={`question-${idx + 1}`} className="scroll-mt-24 rounded-apple transition-shadow">
-                    <InteractiveResultCard
-                      question={q}
-                      answer={interactiveAnswers[idx]}
-                      grade={grade}
-                      idx={idx}
-                    />
-                  </div>
-                )
-              }
-
-              // MCQ result card
-              const userAnswer = results.answers[idx]
-              const isCorrect = userAnswer === q.correct_answer
-              return (
-                <motion.div
-                  key={idx}
-                  id={`question-${idx + 1}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05 }}
-                  // scroll-mt clears the sticky header when jumped to from the
-                  // next-steps panel.
-                  className={`scroll-mt-24 rounded-apple border-l-4 p-6 transition-shadow glass dark:glass-dark ${isCorrect ? 'border-l-green-500' : 'border-l-red-500'
-                    }`}
-                >
-                  <div className="flex items-start gap-4 mb-4">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${isCorrect
-                      ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-                      : 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400'
-                      }`}>
-                      {isCorrect ? <Check className="w-5 h-5" /> : <span className="font-bold text-lg">×</span>}
-                    </div>
-                    <div className="flex-1">
-                      <div className="text-sm text-apple-dark-gray mb-1">Question {idx + 1}</div>
-                      {q.image_url && (!q.figureGroup || idx === q.figureGroup.startIndex) && (
-                        <>
-                          {q.figureGroup && <FigureGroupLabel group={q.figureGroup} />}
-                          <ExamFigure src={q.image_url} alt={q.image_alt} credit={q.image_credit} lazy />
-                        </>
-                      )}
-          {q.diagram_svg && (
-                        <div className="bg-white dark:bg-gray-900 rounded-xl p-3 mb-3 border border-gray-200 dark:border-gray-700 overflow-x-auto">
-                          <DiagramSvg svg={q.diagram_svg} />
-                        </div>
-                      )}
-                      {q.passage && (
-                        <PassageBox passage={q.passage} source={q.passage_source} />
-                      )}
-                      <h3 className="text-lg font-medium"><L>{q.question}</L></h3>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 ml-12 mb-4">
-                    {q.options.map((opt, optIdx) => {
-                      let optClass = 'p-3 rounded-xl text-sm sm:text-base border '
-                      if (optIdx === q.correct_answer) {
-                        optClass += 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800/50 dark:text-green-200 font-medium'
-                      } else if (optIdx === userAnswer && !isCorrect) {
-                        optClass += 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800/50 dark:text-red-200'
-                      } else {
-                        optClass += 'bg-gray-50 border-transparent text-gray-600 dark:bg-gray-800/50 dark:text-gray-400'
-                      }
-                      return (
-                        <div key={optIdx} className={optClass}>
-                          <L>{opt}</L>
-                          {optIdx === q.correct_answer && (
-                            <span className="ml-2 text-xs uppercase tracking-wider font-bold text-green-600 dark:text-green-400">(Correct)</span>
-                          )}
-                          {optIdx === userAnswer && !isCorrect && (
-                            <span className="ml-2 text-xs uppercase tracking-wider font-bold text-red-600 dark:text-red-400">(Your Answer)</span>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  <div className="ml-12 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 text-sm text-apple-dark-gray break-words">
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">Explanation: </span>
-                    <L>{q.explanation ?? ''}</L>
-                  </div>
-                </motion.div>
-              )
-            })}
-          </div>
-
-          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-8 pb-12">
-            <button
-              onClick={() => {
-                sessionStorage.removeItem('gapMapReturn')
-                router.push('/')
-              }}
-              className="btn-primary px-8 py-3"
-            >
-              Return to Dashboard
-            </button>
-          </div>
+              </>
+            ) : null}
+            extra={checkpointMeta && strandReport ? <CheckpointStrandReport meta={checkpointMeta} report={strandReport} /> : null}
+          />
         </div>
       </div>
     )
