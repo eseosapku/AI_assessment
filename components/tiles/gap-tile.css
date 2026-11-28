@@ -1,0 +1,38 @@
+/* A gap tile (components/tiles/GapTile.tsx). */
+.gt {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* A whole tile reads as one glazed square: no seams between its pieces. */
+.gt-whole .gt-seam {
+  opacity: 0;
+}
+
+/* The signature: each earned piece drops into its slot, one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .gt-settle .gt-pc {
+    transform-box: view-box;
+    animation: gt-set 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+}
+
+@keyframes gt-set {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.04);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:root[data-a11y-motion='reduced'] .gt-settle .gt-pc {
+  animation: none;
+}
