@@ -1510,14 +1510,11 @@ function AssessmentPageClient() {
   const paused = isPaused && !isSubmitted
 
   // Quitting a practice quiz saves it for later (Home has Resume and
-  // Discard). A class assignment is handed in with the answers it has.
+  // Discard). A class assignment has no Quit at all (owner, 2026-12-01), as it
+  // was before the redesign, so nothing is handed in by accident.
   const quitNow = () => {
     setQuitOpen(false)
-    if (isClassroomAssignment) {
-      setSubmissionReason('manual')
-      handleSubmit()
-      return
-    }
+    if (isClassroomAssignment) return
     handlePause()
   }
 
@@ -1582,9 +1579,11 @@ function AssessmentPageClient() {
               <span className={sit.pl}>Pause</span>
             </button>
           )}
-          <button type="button" className={`${sit.pill} ${sit.qt}`} onClick={() => setQuitOpen(true)}>
-            Quit
-          </button>
+          {!isClassroomAssignment && (
+            <button type="button" className={`${sit.pill} ${sit.qt}`} onClick={() => setQuitOpen(true)}>
+              Quit
+            </button>
+          )}
         </header>
 
         <div className={sit.stage}>
@@ -1862,11 +1861,7 @@ function AssessmentPageClient() {
         <div className={sit.dh}>
           <h2 id="quiz-quit-title">Quit this quiz?</h2>
         </div>
-        <p>
-          {isClassroomAssignment
-            ? 'This is a class assignment. If you quit, it will be handed in with the answers you have.'
-            : `Your answers are saved. You can carry on from question ${here} later, from your Home page.`}
-        </p>
+        <p>{`Your answers are saved. You can carry on from question ${here} later, from your Home page.`}</p>
         <div className={sit.drow}>
           <button type="button" className={sit.btns} onClick={closeQuit}>
             Keep going

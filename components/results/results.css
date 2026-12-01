@@ -352,7 +352,8 @@
 .rs-stick {
   position: absolute;
   right: 26px;
-  top: 96px;
+  /* anchored to the bottom corner: a two-line quiz title pushes the grade down, and a top anchor then sat on it */
+  bottom: 22px;
   z-index: 3;
   width: 98px;
   transform: rotate(12deg);

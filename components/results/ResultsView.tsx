@@ -376,8 +376,10 @@ function Shelf({ model, phase, audience }: { model: ResultsModel; phase: 'wait' 
       <div className="rs-tiles">
         {shown.map((t, i) => {
           const missing = t.marks - t.earned
-          const tag = t.isGap ? (missing === 1 ? '1 piece missing' : `${missing} pieces missing`) : t.whole ? 'Solid' : 'Shaky'
-          const tagCls = t.isGap ? 'rs-t-gap' : t.whole ? 'rs-t-solid' : 'rs-t-shaky'
+          // Not a gap means the topic cleared the 70% rule, which Gap Maps also calls Solid; a missing mark or two
+          // on a 90% topic is not "Shaky".
+          const tag = t.isGap ? (missing === 1 ? '1 piece missing' : `${missing} pieces missing`) : 'Solid'
+          const tagCls = t.isGap ? 'rs-t-gap' : 'rs-t-solid'
           return (
             <div
               key={t.label}
