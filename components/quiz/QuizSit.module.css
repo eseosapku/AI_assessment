@@ -1,7 +1,7 @@
 /*
  * The quiz-taking page: plain and simple, from the approved mockup
  * (.superpowers/quiz-plain/page.html). A grey page, one white card per
- * question in an 880px column, and Back / Next floating at fixed positions
+ * question in a 1120px column, and Back / Next floating at fixed positions
  * that never move.
  *
  * Colours come from the app's ss-* tokens where they exist, so dark mode and
@@ -116,13 +116,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 24px;
+  padding: 10px 24px;
   border-bottom: 1px solid var(--q-line);
 }
 
 .logo {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   flex: none;
 }
 
@@ -141,7 +141,7 @@
 
 .ttl h1 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: -.01em;
   line-height: 1.3;
@@ -326,12 +326,13 @@
 .strip {
   background: var(--q-panel);
   border-bottom: 1px solid var(--q-line);
-  padding: 14px 24px;
+  padding: 10px 24px;
   scrollbar-gutter: stable both-edges;
 }
 
 .col {
-  width: min(880px, 100%);
+  /* 1120px: wide screens have room, and figures need it (owner, 2026-12-01: "some questions are too small") */
+  width: min(1120px, 100%);
   margin: 0 auto;
 }
 
@@ -343,8 +344,8 @@
 
 .root .tq {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   display: grid;
   place-items: center;
@@ -400,7 +401,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--q-slate);
@@ -591,13 +592,14 @@
 
 .qbody.side {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  /* the figure gets nearly half the card so labels, tables and graph scales read without tapping */
+  grid-template-columns: minmax(300px, 46%) minmax(0, 1fr);
   gap: 32px;
   align-items: start;
 }
 
 .qbody.side.ps {
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: minmax(340px, 44%) minmax(0, 1fr);
 }
 
 .qmain {
@@ -857,7 +859,19 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 45vh;
+  max-height: 60vh;
+}
+
+/* A textbook crop fills the figure column (ExamFigure keeps it at its own small size and 45vh by default),
+   up to 60% of the screen height; tap to enlarge still works. */
+.fig :global(button) {
+  display: block;
+  width: 100%;
+}
+.fig :global(img) {
+  width: 100% !important;
+  max-height: 60vh !important;
+  object-fit: contain;
 }
 
 .figAbove {
@@ -981,7 +995,7 @@
 }
 
 .root .back {
-  left: max(56px, calc(50vw - 440px));
+  left: max(56px, calc(50vw - 560px));
   min-width: 140px;
   padding: 0 24px;
   background: var(--q-card);
@@ -994,7 +1008,7 @@
 }
 
 .root .next {
-  right: max(56px, calc(50vw - 440px));
+  right: max(56px, calc(50vw - 560px));
   min-width: 172px;
   padding: 0 28px;
   background: var(--q-accent);

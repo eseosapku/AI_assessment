@@ -1280,7 +1280,7 @@ function AssessmentPageClient() {
   // ── Quiz view ───────────────────────────────────────────────────────────────
   //
   // Plain and simple (the approved mockup, .superpowers/quiz-plain): a grey
-  // page, one white card per question in an 880px column, the number row
+  // page, one white card per question in a 1120px column, the number row
   // above it, and Back / Next floating at fixed positions that never move.
   const question = assessment.questions[currentQuestion]
   const groups = paperGroups(assessment.questions)
