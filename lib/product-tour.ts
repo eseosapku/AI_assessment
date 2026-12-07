@@ -157,14 +157,14 @@ export const TOURS: Record<TourId, Tour> = {
         eyebrow: 'The whole picture',
         title: 'Your chapters as tiles',
         body:
-          'Every chapter of your subjects is a tile, in book order. Tiles sticking up have gaps, and Kana points you to the lowest one.',
+          'Your last quiz\'s gaps come first, by subject. All subjects shows every chapter. Tiles sticking up have gaps, and Kana points you to the lowest one.',
       },
       {
         anchor: 'gapmap-legend',
         eyebrow: 'Reading it',
-        title: 'Every tile carries a mark, not just a colour',
+        title: 'Every tile carries a word, not just a colour',
         body:
-          'A tick means you are getting these right, a dash means shaky, a gold star means a gap you closed, and a faded picture means no quiz has covered it yet, which is not the same as being bad at it.',
+          'Gap, Shaky, Solid or Fixed sits on each tile\'s corner, and a gap\'s corner is chipped. A faded tile means no quiz has covered it yet, which is not the same as being bad at it.',
       },
       {
         anchor: 'gapmap-canvas',

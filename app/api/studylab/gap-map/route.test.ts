@@ -67,6 +67,11 @@ describe('gap map route', () => {
     expect(body.data.textbooks[0].assessments).toHaveLength(1)
   })
 
+  it('lists the chapters and sections each quiz covered', async () => {
+    const body = await route([])
+    expect(body.data.textbooks[0].assessments[0]).toMatchObject({ id: 'a1', topic_ids: [4], subtopic_ids: [7] })
+  })
+
   it('gives a chapter its picture', async () => {
     artPathFor.mockImplementation((id) => (id === 4 ? '/gap-art/x.v1.svg' : null))
     const body = await route([])

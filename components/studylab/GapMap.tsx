@@ -9,20 +9,16 @@ import { openLearnSpace } from '@/lib/studylab/openSpace'
 import { unplacedQuizzes, type UnlinkedResults } from '@/lib/studylab/wall'
 import { canonicalSubject } from '@/lib/canonical-subject'
 import {
-  buildRack, changesSince, otherQuizzesSummary, ownTopicQuizIds, findChapter, resolveDeepLink, sectionToStart, snapshotRack,
+  buildRack, changesSince, otherQuizzesSummary, ownTopicQuizIds, findChapter, nextFix, resolveDeepLink, sectionToStart, snapshotRack,
   type RackChapter, type RackSection, type RackSnapshot,
 } from '@/lib/studylab/rack'
 import type { CountryCode } from '@/lib/countries'
 import ProductTour from '@/components/studio/ProductTour'
 import { completeShortQuiz } from '@/lib/quiz-top-up'
-import { RackHome } from '@/components/studylab/rack/RackHome'
-import { ChapterPage } from '@/components/studylab/rack/ChapterPage'
-import dynamic from 'next/dynamic'
-import { LostMarks } from '@/components/studylab/rack/LostMarks'
-import '@/components/studylab/rack/rack.css'
-
-// The 60 scene engines stay out of the page's first load.
-const TryIt = dynamic(() => import('@/components/studylab/rack/TryIt'), { ssr: false })
+import { GapHome, type GapView } from '@/components/studylab/gapmap/Home'
+import { GapChapter } from '@/components/studylab/gapmap/Chapter'
+import { allLine, pickQuiz, quizFix, quizLine, quizView, waitLine } from '@/components/studylab/gapmap/model'
+import '@/components/studylab/gapmap/gapmap.css'
 
 /** The node shape the study and quiz actions speak. */
 interface MapNodeData {
@@ -72,6 +68,13 @@ export default function GapMap({
   const focusParam = searchParams.get('focus')
   const assessmentParam = searchParams.get('assessment')
   const [focusTrayKey, setFocusTrayKey] = useState<string | null>(null)
+  // Which gaps home shows: one quiz's (the last, or the one a finished quiz linked to), or every subject's.
+  // Null until the student picks: then it is the last quiz when that quiz is on a chapter.
+  const [view, setView] = useState<GapView | null>(null)
+  const [quizId, setQuizId] = useState<string | null>(null)
+  const [quizFocus, setQuizFocus] = useState<string | null>(null)
+  // A finished quiz's result is saved only once its feedback is written, so a student can arrive before it: wait for it a little.
+  const [waitingFor, setWaitingFor] = useState<string | null>(null)
   // What changed since the student left for a lesson or quiz: tiles that
   // dropped into their slots, and sections that turned gold. Each is used once.
   const [changes, setChanges] = useState<{ dropped: number[]; gold: string[] }>({ dropped: [], gold: [] })
@@ -124,6 +127,23 @@ export default function GapMap({
     const unlinked = tree?.unlinked_results && tree.unlinked_results.count > 0 ? tree.unlinked_results : null
     return otherQuizzesSummary(unplacedQuizzes(tree?.textbooks ?? [], canonicalSubject), unlinked, ownTopicQuizIds(tree?.textbooks ?? []))
   }, [tree])
+  // One quiz's gaps, grouped by subject: the last quiz, or the one a finished quiz linked to.
+  const lastQuiz = useMemo(() => {
+    const q = pickQuiz(tree?.textbooks ?? [], quizId)
+    const v = q ? quizView(trays, q) : null
+    return v && v.placed ? v : null
+  }, [tree, trays, quizId])
+  const showing: GapView = view ?? (lastQuiz ? 'last' : 'all')
+  const kana = useMemo(() => {
+    if (showing === 'last' && waitingFor) return waitLine()
+    if (showing === 'last' && lastQuiz) {
+      const latest = pickQuiz(tree?.textbooks ?? [])?.id === lastQuiz.quiz.id
+      return quizLine(lastQuiz, quizFix(lastQuiz, quizFocus), latest)
+    }
+    return allLine(trays, nextFix(trays), !!other && other.count > 0)
+  }, [showing, lastQuiz, quizFocus, trays, other, tree, waitingFor])
+  // The switch says "Last quiz" unless a link opened an older one.
+  const quizTab = lastQuiz && pickQuiz(tree?.textbooks ?? [])?.id !== lastQuiz.quiz.id ? 'This quiz' : 'Last quiz'
 
   // Read once, and cleared: the snapshot taken just before leaving for a lesson or quiz.
   const linked = useRef(false)
@@ -142,20 +162,67 @@ export default function GapMap({
       before = null
     }
     if (before && typeof before === 'object') setChanges(changesSince(before, trays))
-    // A link from a finished quiz is resolved before the rack shows, so home is never mounted for the one render the redirect takes.
+    // A link from a finished quiz is resolved before home shows, so home is never mounted for the one render a redirect takes.
+    // It opens on that quiz's gaps; a quiz on no chapter falls back to the subject and topic it names.
     if (!linked.current && !chapterParam && (subjectParam || focusParam || assessmentParam)) {
       linked.current = true
-      const hit = resolveDeepLink(trays, tree.textbooks, { subject: subjectParam, focus: focusParam, assessment: assessmentParam })
-      if (hit.topicId !== null) {
-        setLinkPending(true)
-        window.history.replaceState(null, '', `/studylab/gap-map?chapter=${hit.topicId}${hit.subtopicId ? `&section=${hit.subtopicId}` : ''}`)
-      } else if (hit.trayKey) {
-        setFocusTrayKey(hit.trayKey)
+      const q = assessmentParam ? pickQuiz(tree.textbooks, assessmentParam) : null
+      if (q && quizView(trays, q).placed) {
+        setQuizId(q.id)
+        setQuizFocus(focusParam)
+        setView('last')
+      } else if (assessmentParam && !q) {
+        setWaitingFor(assessmentParam)
+        setView('last')
+      } else {
+        followLink()
       }
     }
     setRackReady(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tree, trays])
+
+  /** The old way into the map, for a quiz on no chapter: the chapter or subject the link names. */
+  const followLink = () => {
+    if (!tree) return
+    const hit = resolveDeepLink(trays, tree.textbooks, { subject: subjectParam, focus: focusParam, assessment: assessmentParam })
+    if (hit.topicId !== null) {
+      setLinkPending(true)
+      window.history.replaceState(null, '', `/studylab/gap-map?chapter=${hit.topicId}${hit.subtopicId ? `&section=${hit.subtopicId}` : ''}`)
+    } else if (hit.trayKey) {
+      setFocusTrayKey(hit.trayKey)
+      setView('all')
+    }
+  }
+
+  // Waiting for a quiz's result to be saved: look again every few seconds. It shows when it lands;
+  // after 45 seconds (a quiz the map never holds, such as a class assignment) the link is followed the old way.
+  const waitStart = useRef(0)
+  useEffect(() => {
+    if (!waitingFor || !tree) return
+    const q = pickQuiz(tree.textbooks, waitingFor)
+    if (q) {
+      setWaitingFor(null)
+      if (quizView(trays, q).placed) {
+        setQuizId(q.id)
+        setQuizFocus(focusParam)
+      } else {
+        setView(null)
+        followLink()
+      }
+      return
+    }
+    if (!waitStart.current) waitStart.current = Date.now()
+    if (Date.now() - waitStart.current > 45000) {
+      setWaitingFor(null)
+      setView(null)
+      followLink()
+      return
+    }
+    const t = window.setTimeout(() => load(true), 3000)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waitingFor, tree])
 
   // The link has landed once the address carries the chapter (or the chapter turned out not to exist).
   useEffect(() => {
@@ -199,7 +266,8 @@ export default function GapMap({
     if (!homeVisible || changes.dropped.length === 0) return
     setChanges((c) => ({ ...c, dropped: [] }))
   }, [homeVisible, changes.dropped])
-  useEffect(() => {
+  // Before paint, so the chapter's first frame already shows the plate that is about to be mended.
+  useLayoutEffect(() => {
     if (!open || changes.gold.length === 0) return
     const done = open.chapter.sections.find((s) => changes.gold.includes(s.key))
     if (!done) return
@@ -345,10 +413,10 @@ export default function GapMap({
   // The tree failed and there is nothing to show: say so, never invite a first quiz.
   if (!tree && error) {
     return (
-      <div className="ss-rack px-1 py-6" role="alert">
-        <div className="ss-rack-err">
+      <div className="gm px-1 py-4 sm:px-6" role="alert">
+        <div className="gm-err">
           <p>{error}</p>
-          <button type="button" className="ss-rack-go" onClick={() => { setError(null); setLoading(true); load() }}>Try again</button>
+          <button type="button" className="gm-go" onClick={() => { setError(null); setLoading(true); load() }}>Try again</button>
         </div>
       </div>
     )
@@ -356,11 +424,11 @@ export default function GapMap({
 
   return (
     <div
-      className={`flex flex-col ${
-        embedded ? (open ? 'h-[calc(100dvh-5.5rem)] min-h-[28rem] sm:h-[calc(100dvh-10rem)]' : '') : 'h-screen bg-ss-chip dark:bg-[#0a0a0a]'
+      className={`gm flex flex-col ${
+        embedded ? (open ? 'h-[calc(100dvh-5.5rem)] min-h-[28rem] sm:h-[calc(100dvh-10rem)]' : '') : 'h-screen bg-ss-panel'
       }`}
     >
-      <h1 className="sr-only">Gap Map</h1>
+      {(open || linkPending) && <h1 className="sr-only">Gap Maps</h1>}
       {!embedded && (
         <div className="px-4 pt-3 sm:px-6">
           <button onClick={() => router.push('/dashboard')} aria-label="Back to the dashboard" className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5">
@@ -370,18 +438,22 @@ export default function GapMap({
       )}
 
       {error && (
-        <div className="px-6 py-2.5 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 text-sm border-b border-red-200 dark:border-red-800/40">
-          {error}
+        <div className="px-1 sm:px-6" role="alert">
+          <p className="gm-alert">
+            {error}
+            <button type="button" aria-label="Dismiss" onClick={() => setError(null)}>×</button>
+          </p>
         </div>
       )}
 
-      <div data-tour="gapmap-canvas" className={`min-h-0 flex-1 px-4 py-4 sm:px-7 sm:py-5${embedded ? '' : ' overflow-y-auto'}`}>
-        {open && (
-          <ChapterPage
+      <div data-tour="gapmap-canvas" className={`min-h-0 flex-1 px-1 py-3 sm:px-6 sm:py-4${embedded ? '' : ' overflow-y-auto'}`}>
+        {open && rackReady && (
+          <GapChapter
+            key={open.chapter.topicId}
             chapter={open.chapter}
             subject={open.tray.subject}
             selected={selected}
-            cheer={cheer ? { name: cheer.name, next: cheer.next } : null}
+            cheer={cheer}
             busy={starting || takingQuiz}
             onSelect={(sec) => {
               setCheer(null)
@@ -390,21 +462,19 @@ export default function GapMap({
             }}
             onTeach={() => startStudy(nodeFor(open.chapter, selected))}
             onQuiz={(count) => takeQuiz(nodeFor(open.chapter, selected), count)}
-            lostMarks={<LostMarks userId={userId} chapter={open.chapter} />}
-            tryIt={<TryIt
-              names={[...(selected ? [selected.name] : []), ...open.chapter.sections.filter((x) => x !== selected).map((x) => x.name), open.chapter.name]}
-              subject={open.tray.subject}
-              bookName={open.chapter.bookName}
-              onQuiz={(count) => takeQuiz(nodeFor(open.chapter, selected), count)}
-              busy={starting || takingQuiz}
-            />}
           />
         )}
         {tree && rackReady && (
-          <RackHome
+          <GapHome
             userId={userId}
             trays={trays}
             other={other}
+            view={showing}
+            onView={setView}
+            quiz={waitingFor ? null : lastQuiz}
+            waiting={!!waitingFor}
+            quizTab={quizTab}
+            kana={kana}
             droppedTopicIds={changes.dropped}
             focusTrayKey={focusTrayKey}
             visible={homeVisible}

@@ -66,6 +66,9 @@ interface AssessmentResult {
   created_at: string | null
   status: MasteryStatus
   topic_count: number
+  /** The chapters and sections the quiz covered, so the page can show one quiz's gaps. */
+  topic_ids: number[]
+  subtopic_ids: number[]
 }
 interface SubjectNode {
   id: number | null
@@ -321,6 +324,8 @@ export async function GET(request: NextRequest) {
         created_at: createdAt,
         status: classify(Number.isFinite(pct) ? pct : null, 1),
         topic_count: topicIds.length,
+        topic_ids: topicIds,
+        subtopic_ids: subtopicIds,
       })
       assessmentsByKey.set(key, list)
     }
