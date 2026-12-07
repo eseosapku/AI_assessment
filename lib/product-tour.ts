@@ -188,17 +188,17 @@ export const TOURS: Record<TourId, Tour> = {
       },
       {
         anchor: 'progress-subjects',
-        eyebrow: 'Split by subject',
-        title: 'What is going well, and what is not',
+        eyebrow: 'Needs work',
+        title: 'Your weakest topics first',
         body:
-          'Subjects are sorted so the ones needing work come to your attention first. Each one links straight into a quiz on that subject, so you can act without hunting for the builder.',
+          'For the subject you picked, the topics that need work come first. Practise opens that topic in Gap Maps.',
       },
       {
         anchor: 'progress-recent',
         eyebrow: 'Go back over it',
-        title: 'Every question, and why it was marked that way',
+        title: 'Every paper you have sat',
         body:
-          'Open any past quiz to see what you answered, what was right, and the reasoning. If you think a question is wrong you can report it, and it goes to a real reviewer.',
+          'Your papers lists them all. Open one to see what you answered, what was right, and why. If you think a question is wrong you can report it, and it goes to a real reviewer.',
       },
     ],
   },

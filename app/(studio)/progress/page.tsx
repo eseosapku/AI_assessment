@@ -1,10 +1,11 @@
 'use client'
 
-import { useAuth } from '@/components/AuthProvider'
-import ProgressStudio from '@/components/studio/ProgressStudio'
+import { Suspense } from 'react'
 import Link from 'next/link'
+import { useAuth } from '@/components/AuthProvider'
+import ProgressPage from '@/components/progress/ProgressPage'
 
-export default function ProgressPage() {
+export default function ProgressRoute() {
   const { user } = useAuth()
   if (user?.role === 'teacher') {
     return (
@@ -19,5 +20,10 @@ export default function ProgressPage() {
       </div>
     )
   }
-  return <ProgressStudio />
+  // The tab is read from the address (?tab=papers, ?tab=report), so the page waits for it.
+  return (
+    <Suspense fallback={null}>
+      <ProgressPage />
+    </Suspense>
+  )
 }
