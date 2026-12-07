@@ -112,7 +112,8 @@
   padding: 26px 32px 120px;
 }
 .pg-wrap {
-  max-width: 1100px;
+  /* fills the pane on wide screens, like the page it replaced (owner: "not taking up the usual amount of space") */
+  max-width: 1600px;
   margin: 0 auto;
 }
 
@@ -320,6 +321,12 @@
   padding: 2px;
 }
 .pg-chips::-webkit-scrollbar { display: none; }
+/* Many subjects scroll sideways; a soft fade at the edge shows there are more (invisible when they all fit). */
+.pg-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  padding-right: 28px;
+}
 .pg-chip {
   display: inline-flex !important;
   align-items: center;

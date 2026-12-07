@@ -274,7 +274,9 @@ export function allLine(trays: readonly RackTray[], pick: RackPick | null, hasOt
       : line('Take a quiz and ', "I'll show you your gaps.", '', 'wave', { label: 'Take a quiz', href: '/practice' })
   }
   if (pick) {
-    const name = pick.section?.name ?? pick.chapter.name
+    // Section names in the books can end in a full stop ("Add two 8-bit binary numbers."), which then
+    // read ". , it's your lowest" inside the sentence.
+    const name = (pick.section?.name ?? pick.chapter.name).trim().replace(/[.;:,]+$/, '')
     const n = trays.reduce((k, t) => k + t.gapCount, 0)
     return line(`You have ${n} ${n === 1 ? 'gap' : 'gaps'}. Let's start with `, name, ", it's your lowest.", 'point', { label: "Let's fix it", href: chapterHref(pick.chapter.topicId, pick.section?.subtopicId) })
   }
