@@ -35,6 +35,13 @@ export interface ResultsViewProps {
   notices?: ReactNode
   /** Under the comment cards: e.g. a Checkpoint strand report. */
   extra?: ReactNode
+  /**
+   * Resolves once it is safe to leave (the attempt is saved). Every way out of
+   * the page (Gap Maps, Back/Done, Sit this paper again) waits on it and says
+   * "Saving your result…" meanwhile; without it, leaving straight after
+   * submitting dropped the result before it was ever saved.
+   */
+  beforeLeave?: () => Promise<void>
 }
 
 function prefersReduced(): boolean {
@@ -468,7 +475,16 @@ export default function ResultsView({
   report,
   notices,
   extra,
+  beforeLeave,
 }: ResultsViewProps) {
+  const [leaving, setLeaving] = useState(false)
+  const leaveThen = async (go: () => void) => {
+    if (beforeLeave) {
+      setLeaving(true)
+      try { await beforeLeave() } finally { setLeaving(false) }
+    }
+    go()
+  }
   const rootRef = useRef<HTMLDivElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const deskRef = useRef<HTMLDivElement>(null)
@@ -632,11 +648,11 @@ export default function ResultsView({
           </svg>
           <span>Save as PDF</span>
         </button>
-        <button type="button" className="rs-pill" onClick={onBack}>
+        <button type="button" className="rs-pill" disabled={leaving} onClick={() => void leaveThen(onBack)}>
           <svg className="rs-i" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          <span>{backLabel}</span>
+          <span>{leaving ? 'Saving…' : backLabel}</span>
         </button>
       </header>
 
@@ -714,9 +730,21 @@ export default function ResultsView({
           <div className="rs-next">
             <div className="rs-next-in">
               <div className="rs-next-row">
-                <a className="rs-go" href={model.gapMapHref} aria-label={gapCount ? `Fix ${gapCount} gap${gapCount === 1 ? '' : 's'} in Gap Maps` : 'Open Gap Maps'}>
-                  <span>{fixLabel}</span>
-                  <GoArrow />
+                <a
+                  className="rs-go"
+                  href={model.gapMapHref}
+                  aria-label={leaving ? 'Saving your result' : gapCount ? `Fix ${gapCount} gap${gapCount === 1 ? '' : 's'} in Gap Maps` : 'Open Gap Maps'}
+                  aria-busy={leaving || undefined}
+                  onClick={(e) => {
+                    if (!beforeLeave) return
+                    e.preventDefault()
+                    if (leaving) return
+                    const href = model.gapMapHref
+                    void leaveThen(() => { window.location.href = href })
+                  }}
+                >
+                  <span>{leaving ? 'Saving your result…' : fixLabel}</span>
+                  {!leaving && <GoArrow />}
                 </a>
                 <button
                   type="button"
@@ -759,10 +787,10 @@ export default function ResultsView({
               <button
                 type="button"
                 className="rs-go"
-                disabled={retaking}
+                disabled={retaking || leaving}
                 onClick={() => {
                   setAskRetake(false)
-                  onRetake()
+                  void leaveThen(onRetake)
                 }}
               >
                 Start the paper

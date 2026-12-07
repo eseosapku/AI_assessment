@@ -82,6 +82,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const PAUSED_ASSESSMENT_KEY = 'pausedAssessmentState'
 const RESUME_ASSESSMENT_KEY = 'resumeAssessment'
 const USE_ASYNC_AI_JOBS = process.env.NEXT_PUBLIC_USE_ASYNC_AI_JOBS === 'true'
+/** How long the save waits for the written feedback before storing the attempt without it. */
+const SAVE_FEEDBACK_WAIT_MS = 25000
 const OPTION_LETTERS = 'ABCDEFGH'
 const noop = () => {}
 
@@ -419,6 +421,14 @@ function AssessmentPageClient() {
   const [pendingSync, setPendingSync] = useState(false)
   const [limitDisabled, setLimitDisabled] = useState(false)
   const [unsavedReason, setUnsavedReason] = useState<'not-signed-in' | null>(null)
+  // Resolves when a submitted attempt is stored (or queued while offline). The
+  // results screen's ways out wait on it: leaving early used to drop the result.
+  const saveDoneRef = useRef<Promise<void> | null>(null)
+  const [savingResult, setSavingResult] = useState(false)
+  // Read by the "leave site?" guard. A ref, not the state: the results screen
+  // navigates the instant the save resolves, before a re-render could remove
+  // the listener, and the student then saw a pointless "leave site?" prompt.
+  const savingRef = useRef(false)
   // Which questions have been landed on, so "walked past and left blank" can be
   // told apart from "not reached yet".
   const [visited, setVisited] = useState<Set<number>>(() => new Set([0]))
@@ -646,7 +656,7 @@ function AssessmentPageClient() {
     router.push('/')
   }
 
-  const handleSubmit = useCallback(async () => {
+  const submitAndSave = useCallback(async () => {
     setIsSubmitted(true)
 
     if (!isClassroomAssignment) {
@@ -798,12 +808,17 @@ function AssessmentPageClient() {
     const finalResult = { ...preliminaryResult, longFormMarksEarned: longFormEarned, score: finalScore, grade }
     setResults(finalResult)
 
-    // Generate overall AI feedback
+    // Generate overall AI feedback. The save waits for it at most
+    // SAVE_FEEDBACK_WAIT_MS: past that the result is stored with the standard
+    // note and the written feedback still appears on screen when it lands. It
+    // used to wait for it in full (up to 3.5 minutes on the job path), and a
+    // student who left the results screen meanwhile lost the attempt.
     setIsGeneratingFeedback(true)
-    let generatedFeedback = 'Great effort! Review the criteria and explanations below to improve.'
+    const fallbackFeedback = 'Great effort! Review the criteria and explanations below to improve.'
+    let generatedFeedback = fallbackFeedback
     const storedUser = JSON.parse(localStorage.getItem('user') || '{}')
 
-    try {
+    const feedbackPromise: Promise<string | null> = (async () => {
       const feedbackPayload = {
         assessment,
         answers: selectedAnswers,
@@ -815,26 +830,34 @@ function AssessmentPageClient() {
         grade,
         className: storedUser.class,
       }
-      let feedbackData: any
-      if (USE_ASYNC_AI_JOBS) {
-        const job = await createAiJob('generate_feedback', feedbackPayload)
-        await triggerAiJobExecution(job.id)
-        feedbackData = await waitForAiJob<any>(job.id, { timeoutMs: 210000, pollIntervalMs: 2500 })
-      } else {
-        const feedbackRes = await fetch('/api/generate-feedback', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(feedbackPayload),
-        })
-        feedbackData = await feedbackRes.json()
+      try {
+        let feedbackData: any
+        if (USE_ASYNC_AI_JOBS) {
+          const job = await createAiJob('generate_feedback', feedbackPayload)
+          await triggerAiJobExecution(job.id)
+          feedbackData = await waitForAiJob<any>(job.id, { timeoutMs: 210000, pollIntervalMs: 2500 })
+        } else {
+          const feedbackRes = await fetch('/api/generate-feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(feedbackPayload),
+          })
+          feedbackData = await feedbackRes.json()
+        }
+        return typeof feedbackData?.feedback === 'string' && feedbackData.feedback ? feedbackData.feedback : null
+      } catch {
+        return null
       }
-      if (feedbackData.feedback) generatedFeedback = feedbackData.feedback
-    } catch {
-      // keep fallback
-    } finally {
-      setFeedback(generatedFeedback)
+    })()
+    void feedbackPromise.then((text) => {
+      setFeedback(text ?? fallbackFeedback)
       setIsGeneratingFeedback(false)
-    }
+    })
+    const inTime = await Promise.race([
+      feedbackPromise,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), SAVE_FEEDBACK_WAIT_MS)),
+    ])
+    if (inTime) generatedFeedback = inTime
 
     const resolvedUserId = isUuid(authUser?.id)
       ? authUser?.id
@@ -887,6 +910,33 @@ function AssessmentPageClient() {
       if (delivered) setPendingSync(readQueue().length > 0)
     }
   }, [assessment, selectedAnswers, longFormAnswers, interactiveAnswers, assignmentId, timeRemaining, authUser, isClassroomAssignment, clearPausedState])
+
+  // Submit, with a promise the results screen can wait on before letting the
+  // student leave, and a "leave site?" prompt while the attempt is unsaved.
+  const handleSubmit = useCallback(async () => {
+    let done: () => void = () => {}
+    saveDoneRef.current = new Promise<void>((resolve) => { done = resolve })
+    savingRef.current = true
+    setSavingResult(true)
+    try {
+      await submitAndSave()
+    } finally {
+      savingRef.current = false
+      setSavingResult(false)
+      done()
+    }
+  }, [submitAndSave])
+
+  useEffect(() => {
+    if (!savingResult) return
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!savingRef.current) return
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [savingResult])
 
   /**
    * Try to deliver one queued result. Returns true when it is safely stored
@@ -1256,6 +1306,7 @@ function AssessmentPageClient() {
             onRetake={handleRetake}
             retaking={isRetaking}
             report={{ userId: authUser?.id ?? null }}
+            beforeLeave={() => saveDoneRef.current ?? Promise.resolve()}
             notices={retakeLine || unsavedReason ? (
               <>
                 {retakeLine && (
