@@ -28,6 +28,10 @@ describe('tidyBookTitle', () => {
     ['English_S4_SB', 'English', 'English'],
     ['Taxation S4 SB Experimental Version', 'Taxation', 'Taxation'],
   ])('falls back to the subject for %s', (raw, subject, want) => expect(tidyBookTitle(raw, subject)).toBe(want))
+  it('strips codes when the subject is a code too', () => {
+    expect(tidyBookTitle('Core Math S4 SB', 'Core Math S4 SB')).toBe('Core Mathematics')
+    expect(tidyBookTitle('English_S4_SB', 'English_S4_SB')).toBe('English')
+  })
   it('keeps a clean name', () => {
     expect(tidyBookTitle('Biology', 'Biology')).toBe('Biology')
     expect(tidyBookTitle('Additional Mathematics', 'Mathematics')).toBe('Additional Mathematics')

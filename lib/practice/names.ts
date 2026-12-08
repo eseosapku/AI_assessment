@@ -21,9 +21,21 @@ export function tidyChapterName(raw: string): { number: number | null; name: str
 /** A book code like "Core Math S4 SB" is not a title: use the subject instead. */
 const CODE_LIKE = /[_\d]|\bS\d\b|\bSB\b|\bproof|\bexperiment|\bversion\b|\bedu-|\bfor\b.*\b[A-Z]{3,}\b/i
 
+/** Drop the grade/book codes from a raw name: "Core Math S4 SB" becomes "Core Mathematics". */
+function stripCodes(raw: string): string {
+  return clean(
+    raw
+      .replace(/_/g, ' ')
+      .replace(/\bfor\b.*$/i, '')
+      .replace(/\bS\d\s*SB\b|\bS\d\b|\bSB\b|\bexperimental\b.*$|\bversion\b/gi, '')
+      .replace(/\bMath\b/gi, 'Mathematics'),
+  )
+}
+
 export function tidyBookTitle(raw: string, subject: string): string {
   const title = clean(raw)
-  const fallback = clean(subject) || title
-  if (!title || CODE_LIKE.test(title)) return fallback
-  return title
+  if (title && !CODE_LIKE.test(title)) return title
+  const subj = clean(subject)
+  if (subj && !CODE_LIKE.test(subj)) return subj
+  return stripCodes(subj || title) || title
 }
