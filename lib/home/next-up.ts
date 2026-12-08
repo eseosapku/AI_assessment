@@ -11,6 +11,7 @@ import type { PausedAssessmentState } from '@/lib/hooks/useStudentDashboard'
 import { cleanChapterName } from '@/lib/studylab/rack'
 import { paperTitle, subjectName } from '@/components/progress/model'
 import { dueWords, plural } from '@/components/practice/model'
+import { reviewMinutes } from '@/lib/recall/hub-view'
 
 // ── Inputs ──────────────────────────────────────────────────────────────────
 
@@ -132,9 +133,6 @@ export function agoLabel(at: number, now: Date): string {
   const w = agoWords(at, now).replace(/^on /, '')
   return w.charAt(0).toUpperCase() + w.slice(1)
 }
-
-/** About eight cards a minute; never "0 minutes". */
-export const reviewMinutes = (cards: number) => Math.max(1, Math.round(cards / 8))
 
 export const practiceChapterHref = (topicId: number, textbookId: number) => `/practice?chapter=${topicId}&textbook=${textbookId}`
 export const practiceMixHref = (subject: string) => `/practice?mix=${encodeURIComponent(subject)}`

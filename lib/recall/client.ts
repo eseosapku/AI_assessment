@@ -5,14 +5,31 @@ import { buildMissedRecallCards } from '@/lib/recall/build-missed-cards'
 import { localAddCards, localDueCards, localReviewCard, localSummary } from '@/lib/recall/local-store'
 import { scheduleReview, type RecallRating } from '@/lib/recall/sm2'
 
+/**
+ * True only for the summary route's own "the Recall tables aren't there" answer
+ * (503 with { fallback: true }), when the browser's own store is the right place
+ * to look. Any other failure is an error, not an empty Recall.
+ */
+export function isLocalFallback(status: number, body: unknown): boolean {
+  return status === 503 && typeof body === 'object' && body !== null && (body as { fallback?: unknown }).fallback === true
+}
+
+/**
+ * The hub's summary. Local storage stands in only when the server says to (the
+ * 503 fallback) or can't be reached at all (offline). Any other failure throws,
+ * so a student with cards never sees "No cards yet" because of a server error.
+ */
 export async function fetchRecallSummary(userId: string): Promise<RecallSummary> {
+  let res: Response
   try {
-    const res = await fetch(`/api/recall/summary?user_id=${encodeURIComponent(userId)}&tz_offset=${-new Date().getTimezoneOffset()}`, { cache: 'no-store' })
-    if (res.ok) return res.json()
+    res = await fetch(`/api/recall/summary?user_id=${encodeURIComponent(userId)}&tz_offset=${-new Date().getTimezoneOffset()}`, { cache: 'no-store' })
   } catch {
-    // local fallback
+    return localSummary(userId)
   }
-  return localSummary(userId)
+  if (res.ok) return await res.json()
+  const body = await res.json().catch(() => null)
+  if (isLocalFallback(res.status, body)) return localSummary(userId)
+  throw new Error(`Recall summary failed (${res.status})`)
 }
 
 export async function fetchDueCards(userId: string): Promise<RecallCardView[]> {

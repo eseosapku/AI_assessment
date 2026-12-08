@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deckName, dueSource, hubDecks, hubKanaContext, hubMinutes, hubState, nextBackLine } from './hub-view'
+import { comingBackPiles, deckName, dueSource, hubDecks, hubKanaContext, hubState, isoDay, nextBackLine, reviewMinutes } from './hub-view'
 import { kanaLine } from './kana-line'
 import type { RecallDeck, RecallForecast, RecallSummary } from './types'
 
@@ -45,12 +45,14 @@ describe('hubState', () => {
   })
 })
 
-describe('hubMinutes', () => {
+describe('reviewMinutes', () => {
   it('counts about 15 seconds a card, never under a minute', () => {
-    expect(hubMinutes(7)).toBe(2)
-    expect(hubMinutes(20)).toBe(5)
-    expect(hubMinutes(60)).toBe(15)
-    expect(hubMinutes(1)).toBe(1)
+    expect(reviewMinutes(7)).toBe(2)
+    expect(reviewMinutes(20)).toBe(5)
+    expect(reviewMinutes(21)).toBe(5)
+    expect(reviewMinutes(60)).toBe(15)
+    expect(reviewMinutes(1)).toBe(1)
+    expect(reviewMinutes(0)).toBe(1)
   })
 })
 
@@ -133,5 +135,41 @@ describe('hubKanaContext', () => {
   it('uses the busy and new lines', () => {
     expect(kanaLine(hubKanaContext(summary({ due_today: 60, total_cards: 228 }), [], now)).text).toBe('60 is a lot. 20 now is still worth it.')
     expect(kanaLine(hubKanaContext(summary({}), [], now)).kind).toBe('new')
+  })
+})
+
+describe('comingBackPiles (the strip’s contract, which the review relies on)', () => {
+  it('puts due-now and later-today cards on one Today pile', () => {
+    const p = comingBackPiles({ today: 7, days: days([2, 3, 2, 4, 0, 1, 2]), later: 9, kept: 24 })
+    expect(p[0]).toMatchObject({ key: 'today', count: 9, label: 'Today', sub: 'and later today' })
+    expect(p[0].spoken).toBe('Today, due now and later today: 9 cards')
+    expect(comingBackPiles({ today: 7, days: days([0, 0, 0, 0, 0, 0, 0]), later: 0, kept: 0 })[0]).toMatchObject({ count: 7, sub: 'due now', spoken: 'Today, due now: 7 cards' })
+  })
+
+  it('keys each day pile by the forecast’s own date, then later and kept', () => {
+    const f = { today: 0, days: days([0, 3, 2, 4, 0, 1, 2]), later: 9, kept: 24 }
+    const p = comingBackPiles(f)
+    expect(p).toHaveLength(9)
+    expect(p.map((x) => x.key)).toEqual(['today', ...f.days.slice(1).map((d) => d.date), 'later', 'kept'])
+    expect(p.map((x) => x.count)).toEqual([0, 3, 2, 4, 0, 1, 2, 9, 24])
+  })
+
+  it('names tomorrow, then the short day and date', () => {
+    const p = comingBackPiles({ today: 0, days: days([0, 3, 2, 4, 0, 1, 2], '2026-12-08'), later: 9, kept: 1 })
+    expect(p[1]).toMatchObject({ label: 'Tomorrow', sub: 'Wed 9', short: 'Wed', spoken: 'Tomorrow, Wednesday 9 December: 3 cards' })
+    expect(p[2]).toMatchObject({ label: 'Thu 10', sub: '', short: 'Thu', spoken: 'Thursday 10 December: 2 cards' })
+    expect(p[7]).toMatchObject({ label: 'Later', short: 'Later', spoken: 'Later, in 1 to 3 weeks: 9 cards' })
+    expect(p[8]).toMatchObject({ label: 'Kept for good', short: 'Kept', spoken: 'Kept for good, back in a month or more: 1 card' })
+  })
+
+  it('fills the days from today when the forecast has none', () => {
+    const now = new Date(2026, 11, 30, 21, 0)
+    const p = comingBackPiles({ today: 2, days: [], later: 0, kept: 0 }, now)
+    expect(p).toHaveLength(9)
+    expect(p[0]).toMatchObject({ key: 'today', count: 2 })
+    expect(p.slice(1, 7).map((x) => x.key)).toEqual(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'])
+    expect(p[1]).toMatchObject({ label: 'Tomorrow', sub: 'Thu 31', count: 0 })
+    expect(p[2].spoken).toBe('Friday 1 January: 0 cards')
+    expect(isoDay(new Date(2027, 0, 5))).toBe('2027-01-05')
   })
 })

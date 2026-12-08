@@ -20,8 +20,11 @@ export function hubState(s: Pick<RecallSummary, 'due_today' | 'total_cards'>): H
   return due >= BUSY_AT ? 'busy' : 'due'
 }
 
-/** About 15 seconds a card, as the mockup counts it: 7 cards are about 2 min, 20 about 5. */
-export const hubMinutes = (cards: number) => Math.max(1, Math.round((Math.max(0, cards) * 15) / 60))
+/**
+ * How long a review takes: about 15 seconds a card (the approved Recall mockup), never "0 minutes".
+ * 7 cards are about 2 min, 20 about 5. Recall and Home both use this one rule.
+ */
+export const reviewMinutes = (cards: number) => Math.max(1, Math.round((Math.max(0, cards) * 15) / 60))
 
 export const cardsWord = (n: number) => (n === 1 ? '1 card' : `${n} cards`)
 
@@ -98,12 +101,74 @@ export function dueSource(decks: readonly RecallDeck[]): string {
   return d.sourceQuiz || / quiz$/.test(name) ? `from your ${name}` : `from ${name}`
 }
 
+const DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const DF = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
-function localDay(iso: string | undefined): Date | null {
+/** A forecast date ("2026-12-09") as that local calendar day, or null. */
+export function localDay(iso: string | undefined): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '')
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null
+}
+
+/** A local calendar day as the forecast writes it ("2026-12-09"). */
+export function isoDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** One pile of Coming back. `key` is its stable data-day value: 'today', the day's ISO date, 'later' or 'kept'. */
+export type ComingBackPile = {
+  key: string
+  count: number
+  /** The day's name on a wide strip ("Tomorrow", "Thu 10"). */
+  label: string
+  /** The small line under it ("Wed 9", "1–3 weeks"), or ''. */
+  sub: string
+  /** The day's name on a phone or a compact strip ("Wed", "Later"). */
+  short: string
+  /** What a screen reader says ("Thursday 10 December: 2 cards"). */
+  spoken: string
+}
+
+/**
+ * The nine piles of Coming back, left to right: Today, the next six days, Later (1 to 3 weeks), Kept for good.
+ * Today is forecast.today (due now) plus days[0] (later today); the day piles are days[1..6], keyed by their own dates
+ * (the student's local calendar), so the review can find a pile by date. Missing days are filled from `now`.
+ */
+export function comingBackPiles(forecast: RecallForecast, now: Date = new Date()): ComingBackPile[] {
+  const days = forecast.days ?? []
+  const n = (v: unknown) => Math.max(0, Number(v) || 0)
+  const today = localDay(days[0]?.date) ?? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const laterToday = n(days[0]?.count)
+  const todayCount = n(forecast.today) + laterToday
+  const piles: ComingBackPile[] = [{
+    key: 'today',
+    count: todayCount,
+    label: 'Today',
+    sub: laterToday ? 'and later today' : 'due now',
+    short: 'Today',
+    spoken: `Today, due now${laterToday ? ' and later today' : ''}: ${cardsWord(todayCount)}`,
+  }]
+  for (let i = 1; i <= 6; i++) {
+    const d = localDay(days[i]?.date) ?? new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
+    const name = `${DN[d.getDay()]} ${d.getDate()}`
+    const full = `${DF[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`
+    const count = n(days[i]?.count)
+    piles.push({
+      key: localDay(days[i]?.date) ? String(days[i].date) : isoDay(d),
+      count,
+      label: i === 1 ? 'Tomorrow' : name,
+      sub: i === 1 ? name : '',
+      short: DN[d.getDay()],
+      spoken: `${i === 1 ? `Tomorrow, ${full}` : full}: ${cardsWord(count)}`,
+    })
+  }
+  const later = n(forecast.later)
+  const kept = n(forecast.kept)
+  piles.push({ key: 'later', count: later, label: 'Later', sub: '1–3 weeks', short: 'Later', spoken: `Later, in 1 to 3 weeks: ${cardsWord(later)}` })
+  piles.push({ key: 'kept', count: kept, label: 'Kept for good', sub: 'a month or more', short: 'Kept', spoken: `Kept for good, back in a month or more: ${cardsWord(kept)}` })
+  return piles
 }
 
 const comeBack = (n: number) => (n === 1 ? 'The next card comes' : `The next ${n} cards come`)

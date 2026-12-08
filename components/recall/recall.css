@@ -126,6 +126,8 @@
 .rc-dtx small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ss-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rc-dn { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ss-accent-soft); color: var(--rc-accent-deep); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
 .rc-dn.rc-z { background: none; color: var(--rc-faint); font-weight: 700; }
+.rc-note { padding: 10px 4px 8px; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--ss-slate); }
+.rc-cta:disabled { cursor: progress; opacity: .75; }
 .rc-how { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 8px 4px; list-style: none; }
 .rc-how li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; font-weight: 600; line-height: 1.45; }
 .rc-how b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ss-accent-soft); color: var(--rc-accent-deep); font-size: 14px; font-weight: 800; }
@@ -263,15 +265,26 @@
     .rc-fold-auto .rc-sl-kept::before { left: -6px; top: 6px; bottom: 6px; }
   }
 }
-/* a folded strip that is narrow too: the piles take the whole row */
+/* a folded strip that is narrow too (a 1280 or 1366 laptop): the heading keeps one short line above the piles, and the
+   piles take the whole row; compact piles get a little smaller so each day's name still fits beside its pile */
 @container rcs (max-width: 700px) {
-  :is(.rc-fold-medium, .rc-fold-compact) .rc-sin { grid-template-columns: minmax(0, 1fr); }
-  :is(.rc-fold-medium, .rc-fold-compact) .rc-sh { display: none; }
+  :is(.rc-fold-medium, .rc-fold-compact) .rc-sin { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  :is(.rc-fold-medium, .rc-fold-compact) .rc-sh .rc-lh { width: auto; white-space: nowrap; }
+  .rc-fold-compact .rc-sin { --mw: 20px; --mh: 12px; }
+  .rc-fold-compact .rc-srow { grid-template-columns: minmax(0, 1.15fr) repeat(7, minmax(0, 1fr)) minmax(0, 1.22fr); }
+  .rc-fold-compact .rc-sl { column-gap: 5px; }
 }
 @media (max-height: 879px) {
   @container rcs (min-width: 521px) and (max-width: 700px) {
-    .rc-fold-auto .rc-sin { grid-template-columns: minmax(0, 1fr); }
-    .rc-fold-auto .rc-sh { display: none; }
+    .rc-fold-auto .rc-sin { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+    .rc-fold-auto .rc-sh .rc-lh { width: auto; white-space: nowrap; }
+  }
+}
+@media (max-height: 760px) {
+  @container rcs (min-width: 521px) and (max-width: 700px) {
+    .rc-fold-auto .rc-sin { --mw: 20px; --mh: 12px; }
+    .rc-fold-auto .rc-srow { grid-template-columns: minmax(0, 1.15fr) repeat(7, minmax(0, 1fr)) minmax(0, 1.22fr); }
+    .rc-fold-auto .rc-sl { column-gap: 5px; }
   }
 }
 

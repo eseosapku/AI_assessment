@@ -174,7 +174,7 @@ describe('waitingFor', () => {
     // Gaps as Gap Maps counts them: 2 + 1 + 3 across three chapters.
     expect(w.map((x) => [x.key, x.n, x.need])).toEqual([['homework', 2, true], ['cards', 21, true], ['gaps', 6, false]])
     expect(w[0].sub).toBe('1 due in the next 2 days')
-    expect(w[1].sub).toBe('About 3 min')
+    expect(w[1].sub).toBe('About 5 min')
     expect(w[1].details).toEqual(['From Electrical circuits', 'From Cells'])
     expect(w[2].sub).toBe('In 3 chapters')
     expect(w[2].details).toEqual(['Plant nutrition', 'Transport in animals'])
@@ -203,7 +203,7 @@ describe('kanaHomeLine', () => {
     const p = pickResume({ paused, homework: [], recallDue: 0, gaps: [], now })
     expect(text(kanaHomeLine(p, { firstName: 'Amara' }))).toBe('You’re partway through *Plant nutrition*. 5 questions to go.')
     const r = pickResume({ paused: null, homework: [], recallDue: 21, gaps: [], now })
-    expect(text(kanaHomeLine(r, { firstName: 'Amara', cards: 21 }))).toBe('*21 cards* are ready. About 3 minutes.')
+    expect(text(kanaHomeLine(r, { firstName: 'Amara', cards: 21 }))).toBe('*21 cards* are ready. About 5 minutes.')
     const h = pickResume({ paused: null, homework: [work('a1', 'Rates of reaction', 15), work('a2', 'Moles', 30)], recallDue: 0, gaps: [], now })
     expect(text(kanaHomeLine(h, { firstName: 'Amara', soonCount: 2 }))).toMatch(/^Busy week! \*Rates of reaction\* is due /)
   })

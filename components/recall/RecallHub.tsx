@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, RotateCw } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import ProductTour from '@/components/studio/ProductTour'
 import { Kana } from '@/components/studylab/kana/Kana'
@@ -11,7 +11,7 @@ import ComingBack from '@/components/recall/ComingBack'
 import { backfillRecall, fetchRecallSummary } from '@/lib/recall/client'
 import { kanaLine } from '@/lib/recall/kana-line'
 import {
-  SHORT_SESSION, cardsWord, dueSource, hubDecks, hubKanaContext, hubMinutes, hubState, nextBackLine,
+  SHORT_SESSION, cardsWord, dueSource, hubDecks, hubKanaContext, hubState, nextBackLine, reviewMinutes,
   type HubDeck, type HubState,
 } from '@/lib/recall/hub-view'
 import type { RecallForecast, RecallSummary } from '@/lib/recall/types'
@@ -55,28 +55,52 @@ function withBold(text: string): ReactNode {
 
 const EMPTY_FORECAST: RecallForecast = { today: 0, days: [], later: 0, kept: 0 }
 
+/** When the summary can't be loaded. */
+const ERROR_POSE: Partial<KanaProps> = { pose: 'concerned' }
+const ERROR_LINE = 'I couldn\u2019t get your cards just now. Let\u2019s try again.'
+
 /**
  * Recall's hub: how many cards are due today and Start review; the decks they
  * came from; the cards kept for good; and Coming back, every card filed under
  * the day it returns. Built from the approved mockup (.superpowers/recall-v4).
- * Four states: due (or busy, with a shorter session), all clear, and new.
+ * Four states: due (or busy, with a shorter session), all clear, and new; and,
+ * when the summary can't be loaded, an error with Try again in the button's place
+ * (never "No cards yet" for a student who has cards).
  */
 export default function RecallHub() {
   const { user } = useAuth()
   const [summary, setSummary] = useState<RecallSummary | null>(null)
+  const [failed, setFailed] = useState(false)
+  /** Try again: a new attempt, and the button says so while it runs. */
+  const [attempt, setAttempt] = useState(0)
+  const [retrying, setRetrying] = useState(false)
 
   useEffect(() => {
     if (!user?.id) return
     let live = true
     ;(async () => {
       await backfillOnce(user.id).catch(() => undefined)
-      const s = await fetchRecallSummary(user.id)
-      if (live) setSummary(s)
+      try {
+        const s = await fetchRecallSummary(user.id)
+        if (!live) return
+        setSummary(s)
+        setFailed(false)
+      } catch {
+        if (live) setFailed(true)
+      } finally {
+        if (live) setRetrying(false)
+      }
     })()
     return () => {
       live = false
     }
-  }, [user?.id])
+  }, [user?.id, attempt])
+
+  const tryAgain = () => {
+    setRetrying(true)
+    setAttempt((n) => n + 1)
+  }
+  const error = failed && !summary
 
   const view = useMemo(() => {
     if (!summary) return null
@@ -88,6 +112,7 @@ export default function RecallHub() {
   }, [summary])
 
   const state = view?.state ?? 'due'
+  const ready = Boolean(view) || error
   const due = Math.max(0, Number(summary?.due_today) || 0)
   const families = view?.decks.map((d) => d.family)
   const source = dueSource(summary?.decks ?? [])
@@ -96,7 +121,7 @@ export default function RecallHub() {
       ? { kicker: 'Recall', title: 'No cards yet', meta: 'Get a question wrong in a quiz and it becomes a card. It comes back here just before you’d forget it.' }
       : state === 'clear'
         ? { kicker: 'Today', title: 'All done', meta: nextBackLine(view?.forecast) }
-        : { kicker: 'Due today', title: cardsWord(due), meta: `About ${hubMinutes(due)} min${source ? ` · ${source}` : ''}` }
+        : { kicker: 'Due today', title: cardsWord(due), meta: `About ${reviewMinutes(due)} min${source ? ` · ${source}` : ''}` }
 
   return (
     <div className="rc">
@@ -104,18 +129,32 @@ export default function RecallHub() {
       <div className="rc-hub">
         <div className="rc-head">
           <span className="rc-perch" aria-hidden="true">
-            <Kana size={88} {...(view ? POSE[state] : POSE.due)} />
+            <Kana size={88} {...(error ? ERROR_POSE : view ? POSE[state] : POSE.due)} />
           </span>
-          <p className="rc-bub" aria-live="polite" data-on={view ? 'true' : 'false'}>
-            {view && withBold(view.line.text)}
+          <p className="rc-bub" aria-live="polite" data-on={ready ? 'true' : 'false'}>
+            {error ? ERROR_LINE : view && withBold(view.line.text)}
           </p>
         </div>
 
         <section className="rc-today" aria-labelledby="rc-t" data-tour="recall-due">
-          {view ? <TodayStack state={state} decks={view.decks} due={due} /> : <span className="rc-stack" aria-hidden="true" />}
+          {view ? (
+            <TodayStack state={state} decks={view.decks} due={due} />
+          ) : error ? (
+            <div className="rc-stack pb-f-craft" aria-hidden="true">
+              <div className="rc-dk rc-d1 rc-empty"><RotateCw strokeWidth={2.6} /></div>
+            </div>
+          ) : (
+            <span className="rc-stack" aria-hidden="true" />
+          )}
           <div className="rc-tx">
             <div className="rc-tx-top">
-              {!view ? (
+              {error ? (
+                <>
+                  <p className="rc-rk">Recall</p>
+                  <h2 id="rc-t" className="rc-t">Couldn&rsquo;t load your cards</h2>
+                  <p className="rc-m">Your cards are safe. Check your connection, then try again.</p>
+                </>
+              ) : !view ? (
                 <>
                   <p className="sr-only" role="status">Loading your cards</p>
                   <p className="rc-rk" aria-hidden="true"><span className="rc-sk" style={{ width: 110, height: '1em' }} /></p>
@@ -132,7 +171,11 @@ export default function RecallHub() {
             </div>
             {/* The button has one place in every state; the short-session link hangs under it. */}
             <div className="rc-go">
-              {!view ? (
+              {error ? (
+                <button type="button" className="rc-cta" onClick={tryAgain} disabled={retrying} aria-disabled={retrying || undefined}>
+                  {retrying ? 'Trying again\u2026' : 'Try again'}<RotateCw aria-hidden="true" />
+                </button>
+              ) : !view ? (
                 <span className="rc-sk" style={{ width: 196, height: 56, borderRadius: 999 }} aria-hidden="true" />
               ) : state === 'new' ? (
                 <Link className="rc-cta" href="/practice">Take your first quiz<ArrowRight aria-hidden="true" /></Link>
@@ -143,7 +186,7 @@ export default function RecallHub() {
                   <Link className="rc-cta" href={REVIEW_HREF}>Start review<ArrowRight aria-hidden="true" /></Link>
                   {state === 'busy' && (
                     <Link className="rc-alt" href={`${REVIEW_HREF}?limit=${SHORT_SESSION}`}>
-                      {`Or just ${SHORT_SESSION} now · about ${hubMinutes(SHORT_SESSION)} min`}
+                      {`Or just ${SHORT_SESSION} now · about ${reviewMinutes(SHORT_SESSION)} min`}
                     </Link>
                   )}
                 </>
@@ -155,8 +198,9 @@ export default function RecallHub() {
         <ComingBack
           forecast={view?.forecast ?? EMPTY_FORECAST}
           families={families}
-          loading={!view}
-          note={state === 'new' ? 'Your cards will line up here by the day they come back.' : undefined}
+          loading={!view && !error}
+          blank={error}
+          note={state === 'new' ? 'Your cards will line up here by the day they come back.' : error ? 'Your cards will line up here once they load.' : undefined}
         />
 
         <aside className="rc-side" aria-label="Your cards">
@@ -165,7 +209,9 @@ export default function RecallHub() {
               <h2 id="rc-dh" className="rc-lh">{state === 'new' ? 'How Recall works' : 'Your decks'}</h2>
               {view && state !== 'new' && <span className="rc-pn">{cardsWord(Math.max(0, Number(summary?.total_cards) || 0))}</span>}
             </div>
-            {!view ? (
+            {error ? (
+              <p className="rc-note">Your decks show here once your cards load.</p>
+            ) : !view ? (
               <div className="rc-decks" aria-hidden="true">
                 {[0, 1, 2, 3].map((i) => <span key={i} className="rc-sk" style={{ height: 46, margin: '4px 0' }} />)}
               </div>
@@ -182,7 +228,7 @@ export default function RecallHub() {
               </ul>
             )}
           </section>
-          <KeptForGood kept={view ? Math.max(0, Number(view.forecast.kept) || 0) : null} decks={view?.decks ?? []} />
+          <KeptForGood kept={view ? Math.max(0, Number(view.forecast.kept) || 0) : null} decks={view?.decks ?? []} failed={error} />
         </aside>
       </div>
       <ProductTour id="recall" />
@@ -250,12 +296,14 @@ function DeckRow({ deck }: { deck: HubDeck }) {
 }
 
 /** Cards right again and again: their count, and a few of the chapters' pictures. */
-function KeptForGood({ kept, decks }: { kept: number | null; decks: HubDeck[] }) {
+function KeptForGood({ kept, decks, failed = false }: { kept: number | null; decks: HubDeck[]; failed?: boolean }) {
   const tiles = decks.filter((d, i) => decks.findIndex((x) => (x.art ?? x.key) === (d.art ?? d.key)) === i).slice(0, 5)
   return (
     <section className="rc-panel rc-kept" aria-labelledby="rc-kh">
       <h2 id="rc-kh" className="rc-rk">Kept for good</h2>
-      {kept === null ? (
+      {failed ? (
+        <p className="rc-kp">Shown once your cards load.</p>
+      ) : kept === null ? (
         <>
           <span className="rc-sk" style={{ width: 120, height: 26, marginTop: 4 }} aria-hidden="true" />
           <span className="rc-sk" style={{ width: '90%', height: 14, marginTop: 6 }} aria-hidden="true" />
