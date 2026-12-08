@@ -4,6 +4,7 @@ import { ViewTransition, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
 import ProductTour from './ProductTour'
+import ClassPrompt from './ClassPrompt'
 import { SideNav, MobileNav } from './SideNav'
 import { TopBar } from './TopBar'
 import { useActiveReferral, useWide } from './Account'
@@ -67,6 +68,9 @@ export default function AppShell({ children, rail }: { children: ReactNode; rail
         {rail && <aside aria-label="Related information" className="hidden overflow-y-auto border-l border-ss-line bg-[color:var(--ss-canvas)]/40 p-5 xl:block">{rail}</aside>}
       </div>
       <MobileNav />
+      {/* Asks a student once for their class and curriculum. It comes before
+          any tour, which waits for it (lib/class-prompt.ts). Never for a teacher. */}
+      {user?.role === 'student' && <ClassPrompt />}
       {/* Runs once, and only inside the signed-in shell where the sidebar it
           points at actually exists. */}
       {showHomeTour(pathname) && <ProductTour />}

@@ -84,6 +84,13 @@ export type ClassPickerProps = {
   onBack?: () => void
   /** Move the focus to the chosen curriculum once the classes are in (the popover does). */
   focusOnLoad?: boolean
+  /**
+   * False: no foot. The caller has its own buttons (the shell's class prompt, where the class shown is
+   * already the saved one, so the foot would only say "This is your class"). Default true.
+   */
+  foot?: boolean
+  /** The class being looked at, and whether it can be chosen (the classes are in and it has books). */
+  onDraft?: (c: ClassChoice, canChoose: boolean) => void
 }
 
 /**
@@ -93,7 +100,7 @@ export type ClassPickerProps = {
  * class itself comes in as props and goes out through the callbacks, so Practice
  * and Settings each keep their own one `useActiveClass`.
  */
-export default function ClassPicker({ mode, country, active, saved, borrowed, onBorrow, onMakeMine, onBack, focusOnLoad = false }: ClassPickerProps) {
+export default function ClassPicker({ mode, country, active, saved, borrowed, onBorrow, onMakeMine, onBack, focusOnLoad = false, foot: showFoot = true, onDraft }: ClassPickerProps) {
   const uid = useId().replace(/:/g, '')
   const start = mode === 'settings' ? saved : active
   const startKey = `${start.className}|${start.curriculum}`
@@ -134,6 +141,11 @@ export default function ClassPicker({ mode, country, active, saved, borrowed, on
   const tabStop = at ?? grades.find((g) => g.has) ?? null
   const foot = footState(mode, draft, active, saved, borrowed)
   const canChoose = !!list && !!at?.has
+  const told = useRef(onDraft)
+  told.current = onDraft
+  useEffect(() => {
+    told.current?.(draft, canChoose)
+  }, [draft, canChoose])
 
   const make = async () => {
     if (saving || !canChoose) return
@@ -236,7 +248,7 @@ export default function ClassPicker({ mode, country, active, saved, borrowed, on
       )}
       {failed && <p className="cz-err" role="alert">{'Couldn’t save your class. Try again.'}</p>}
       <span className="sr-only" role="status">{saving ? 'Saving your class…' : ''}</span>
-      <div className="cz-foot">
+      {showFoot && <div className="cz-foot">
         {foot === 'mine' && <p className="cz-same"><Check aria-hidden="true" />This is your class</p>}
         {foot === 'back' && (
           <>
@@ -261,7 +273,7 @@ export default function ClassPicker({ mode, country, active, saved, borrowed, on
             {mine}
           </>
         )}
-      </div>
+      </div>}
       {mode === 'practice' && foot === 'choose' && <p className="cz-fine">{'“Make it my class” saves it in Settings.'}</p>}
     </div>
   )

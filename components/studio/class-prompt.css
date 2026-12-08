@@ -1,0 +1,71 @@
+/* The shell's class prompt (ClassPrompt.tsx): a calm dialog with Kana's one line and Practice's class picker,
+   then a quiet confirmation. On the app's --ss-* tokens. Nothing under 12px. Only opacity and transform move;
+   under reduced motion (the OS or the app's own setting) only opacity, and nothing loops. */
+
+.cp-box, .cp-toast { --cz-deep: #1F5F8E; --cz-on: #fff; --cz-bad: #B42318; }
+.dark .cp-box, .dark .cp-toast { --cz-deep: #8FD0F2; --cz-on: #06202E; --cz-bad: #FF8A80; }
+
+/* ---------- the dialog ---------- */
+.cp-scrim { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(9, 20, 28, .46); overscroll-behavior: contain; animation: cp-fade .2s ease-out both; }
+.cp-box { position: relative; display: flex; flex-direction: column; width: min(520px, 100%); max-height: calc(100dvh - 24px); border-radius: 24px; background: var(--ss-panel); color: var(--ss-ink); box-shadow: 0 0 0 1.5px var(--ss-line), 0 24px 60px rgba(9, 20, 28, .28); outline: none; animation: cp-in .24s cubic-bezier(.2, .8, .2, 1) both; }
+.cp-box:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: 3px; }
+.cp-out { opacity: 0; pointer-events: none; transition: opacity .16s ease-out; }
+
+/* Kana and her line */
+.cp-head { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 18px 20px 0; }
+.cp-k { display: block; flex: none; width: 64px; height: 60px; margin-bottom: -4px; }
+.cp-k svg { display: block; }
+.cp-bub { position: relative; margin-bottom: 14px; padding: 10px 14px 11px; border-radius: 16px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 4px 14px rgba(22, 32, 42, .06); font-size: 16px; font-weight: 800; line-height: 1.35; letter-spacing: -.005em; }
+.cp-bub::before { content: ''; position: absolute; left: -6px; bottom: 12px; width: 11px; height: 11px; background: inherit; transform: rotate(45deg); border-radius: 2px; box-shadow: -1.5px 1.5px 0 var(--ss-line); }
+.dark .cp-bub { background: #1C232B; }
+.cp-fine { flex: none; padding: 12px 20px 0; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--ss-slate); }
+
+/* the picker: it scrolls on its own when the screen is short; Kana and the buttons stay */
+.cp-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 16px; scrollbar-width: thin; }
+.cp-err { flex: none; padding: 10px 20px 0; }
+
+/* the buttons */
+.cp-foot { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 20px 18px; border-top: 1.5px solid var(--ss-line); }
+/* "Save my class" keeps its size while it saves: both words sit in one cell */
+.cp-save { display: inline-grid; min-width: 150px; }
+.cp-save > span { grid-area: 1 / 1; text-align: center; transition: opacity .12s; }
+.cp-save-b, .cp-save[data-saving] .cp-save-a { opacity: 0; }
+.cp-save[data-saving] .cp-save-b { opacity: 1; }
+
+/* ---------- the confirmation ---------- */
+.cp-toast-at { position: fixed; left: 0; right: 0; bottom: 28px; z-index: 95; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+.cp-toast { display: flex; align-items: center; gap: 10px; max-width: 560px; padding: 11px 16px 11px 13px; border-radius: 14px; background: var(--ss-ink); color: var(--ss-panel); font-size: 13.5px; font-weight: 600; line-height: 1.4; box-shadow: 0 12px 30px rgba(22, 32, 42, .22); animation: cp-up .22s cubic-bezier(.2, .8, .2, 1) both; }
+.cp-toast b { font-weight: 800; }
+.cp-toast-i { flex: none; width: 17px; height: 17px; stroke-width: 3; color: #8FD0F2; }
+.dark .cp-toast-i { color: #075985; }
+.cp-toast.cp-out { transition-duration: .2s; }
+/* phones: above the menu along the bottom */
+@media (max-width: 1023px) {
+  .cp-toast-at { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 640px) {
+  .cp-head { padding: 16px 16px 0; }
+  .cp-k { width: 56px; height: 52px; }
+  .cp-k svg { width: 56px; height: 56px; }
+  .cp-bub { font-size: 15px; }
+  .cp-fine { padding: 10px 16px 0; }
+  .cp-body { padding: 12px 16px 14px; }
+  .cp-err { padding: 10px 16px 0; }
+  .cp-foot { padding: 12px 16px 16px; }
+  .cp-foot .cz-btn { flex: 1; }
+  .cp-save { min-width: 0; }
+}
+
+@keyframes cp-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes cp-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes cp-fade { from { opacity: 0; } }
+
+/* Reduced motion: a fade only. The app's own setting (html[data-a11y-motion]) cuts every animation to nothing
+   in app/globals.css; these win over it so the fade stays, short, and nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .cp-scrim, .cp-box, .cp-toast { animation: cp-fade .14s ease-out both; }
+}
+:root[data-a11y-motion='reduced'] .cp-scrim,
+:root[data-a11y-motion='reduced'] .cp-box,
+:root[data-a11y-motion='reduced'] .cp-toast { animation: cp-fade .14s ease-out both !important; }

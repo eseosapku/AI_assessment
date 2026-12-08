@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   TOURS,
   hasSeenTour,
@@ -10,6 +10,7 @@ import {
   type Placement,
   type TourId,
 } from '@/lib/product-tour'
+import { subscribeClassPrompt, tourOpened, toursHeld } from '@/lib/class-prompt'
 
 const PANEL_W = 348
 const GAP = 18
@@ -55,17 +56,29 @@ export default function ProductTour({ id = 'home', enabled = true }: { id?: Tour
     [steps],
   )
 
+  // The shell's class prompt (components/studio/ClassPrompt.tsx) comes first: while it waits to be
+  // answered, and while its confirmation shows, no tour starts. Released, the tour starts as usual.
+  const held = useSyncExternalStore(subscribeClassPrompt, toursHeld, () => false)
+
   useEffect(() => {
-    if (!enabled || hasSeenTour(id)) return
+    if (!enabled || held || hasSeenTour(id)) return
     // Let the shell paint before measuring anything.
     const t = window.setTimeout(() => {
+      // The hold may have come in since this was scheduled.
+      if (toursHeld()) return
       const first = nextAnchored(0, 1)
       if (first < 0) return // nothing to point at, so say nothing
       setStep(first)
       setOpen(true)
     }, 700)
     return () => window.clearTimeout(t)
-  }, [enabled, id, nextAnchored])
+  }, [enabled, held, id, nextAnchored])
+
+  // Say when a tour is on screen, so the class prompt waits for it to close instead of landing on top.
+  useEffect(() => {
+    if (!open) return
+    return tourOpened()
+  }, [open])
 
   const current = steps[clampStep(step, steps.length)]
 
