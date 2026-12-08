@@ -72,11 +72,20 @@ describe('practice accessibility', () => {
     expect(pcss).not.toMatch(/outline:\s*none/)
     // the popover's drop-in stops with the rest of Practice under the OS setting
     expect(css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))).toContain('.cz-pop, .cz-pop *')
-    // the note waits for the new books, and never sits over the subject chips
+    // the note waits for the new books, and sits under the book's heading: never over the chips, Gaps first or Mix my gaps
     expect(builder).toContain('wait={catalog.loading}')
-    expect(builder).toContain("body.querySelector<HTMLElement>('#pb-panel-syllabus .pb-sbar')")
-    // the class can't change under a quiz being written
+    expect(builder).toContain("panel?.querySelector<HTMLElement>('.pb-th') ?? panel?.querySelector<HTMLElement>('.pb-sbar')")
+    // the class can't change under a quiz being written, and the note (with its Undo) goes when writing starts
     expect(builder).toContain('locked={busy}')
+    expect(builder).toMatch(/useEffect\(\(\) => \{\s*if \(busy\) setClsNote\(null\)/)
+    // a failed "Make it my class" stays in view: nothing closes the picker while it saves
+    expect(builder).toMatch(/const closePicker = useCallback\(\(refocus: boolean\) => \{\s*if \(savingClass\.current\) return/)
+    // Fix round 1: the head fits at 1690-1707: the badge is a number on a laptop (its words for screen readers),
+    // and the class button shrinks before the head wraps
+    const ways = readFileSync('components/practice/Ways.tsx', 'utf8')
+    expect(ways).toContain('{badge.n}<span className="pb-badge-w"> {badge.words}</span>')
+    expect(css).toMatch(/@media \(min-width: 901px\) \{[^}]*\}?\s*\.pb-badge-w \{ position: absolute; width: 1px; height: 1px;/)
+    expect(css).toContain('.pb-cl { margin-left: auto; flex: 1 1 0; min-width: min-content; max-width: max-content; }')
   })
 
   it('never takes an outline away without a ring in its place', () => {

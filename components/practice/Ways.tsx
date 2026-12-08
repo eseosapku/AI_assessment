@@ -20,8 +20,8 @@ export function Tab({ k, way, onSelect, locked = false, badge, ...rest }: {
   way: Way
   onSelect: (k: Way) => void
   locked?: boolean
-  /** A small count after the name: class work still to do. */
-  badge?: string
+  /** A small count after the name: class work still to do. On a laptop only the number shows; the words stay for screen readers. */
+  badge?: { n: number; words: string }
   'data-tour'?: string
 }) {
   const off = locked && way !== k
@@ -39,7 +39,7 @@ export function Tab({ k, way, onSelect, locked = false, badge, ...rest }: {
       {...rest}
     >
       {WAYS.find(([x]) => x === k)?.[1]}
-      {badge && <span className="pb-badge"><span className="sr-only">: </span>{badge}</span>}
+      {badge && <span className="pb-badge"><span className="sr-only">: </span>{badge.n}<span className="pb-badge-w"> {badge.words}</span></span>}
     </button>
   )
 }

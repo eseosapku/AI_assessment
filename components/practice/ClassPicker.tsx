@@ -301,8 +301,13 @@ export function ClassButton({ choice, borrowed, open, locked, onOpen, buttonRef,
     >
       <GraduationCap className="pb-clb-cap" aria-hidden="true" />
       <span className="pb-clb-t" title={label}>
-        <b>{grade}{borrowed && <em className="pb-tq">this quiz</em>}</b>
-        {rest.length > 0 && <span>{rest.join(' · ')}</span>}
+        <b>{grade}</b>
+        {(borrowed || rest.length > 0) && (
+          <span className="pb-clb-c">
+            {borrowed && <em className="pb-tq">this quiz</em>}
+            {rest.join(' · ')}
+          </span>
+        )}
       </span>
       <ChevronDown className="pb-clb-chv" aria-hidden="true" />
     </button>
@@ -349,10 +354,16 @@ export function ClassPopover({ anchor, onClose, ...picker }: Omit<ClassPickerPro
     // Only a change of width closes it: a phone's address bar showing or hiding is not a reason.
     const w0 = window.innerWidth
     const resize = () => { if (window.innerWidth !== w0) close(false) }
+    // Escape on the class button itself closes it too (inside the picker, its own handler does).
+    const key = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape' && anchor.current && anchor.current === document.activeElement) close(true)
+    }
     document.addEventListener('mousedown', down)
+    document.addEventListener('keydown', key)
     window.addEventListener('resize', resize)
     return () => {
       document.removeEventListener('mousedown', down)
+      document.removeEventListener('keydown', key)
       window.removeEventListener('resize', resize)
     }
   }, [anchor, close])

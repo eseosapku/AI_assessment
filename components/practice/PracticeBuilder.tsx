@@ -118,7 +118,11 @@ export default function PracticeBuilder() {
   // The class picker, and the note with Undo after a change. Undo puts back the class shown and the class saved.
   const [picking, setPicking] = useState(false)
   const clsBtn = useRef<HTMLButtonElement>(null)
+  // While "Make it my class" saves, nothing closes the picker (a click outside, Escape, the button):
+  // a failure must stay in view, not vanish with it.
+  const savingClass = useRef(false)
   const closePicker = useCallback((refocus: boolean) => {
+    if (savingClass.current) return
     setPicking(false)
     if (refocus) requestAnimationFrame(() => clsBtn.current?.focus({ preventScroll: true }))
   }, [])
@@ -143,7 +147,12 @@ export default function PracticeBuilder() {
   /** Saves the class on the profile. A failure rejects: the picker says so, and a borrowed class stays borrowed. */
   const onMakeMine = async (c: ClassChoice) => {
     const w = was()
-    await cls.makeMine(c)
+    savingClass.current = true
+    try {
+      await cls.makeMine(c)
+    } finally {
+      savingClass.current = false
+    }
     closePicker(true)
     setClsNote({
       line: classNote('mine', c, saved),
@@ -167,7 +176,12 @@ export default function PracticeBuilder() {
       setUndoing(false)
     }
   }
-  // The note sits at the top of the grid: under the subject chips on the syllabus way, never over them.
+  // Once a quiz is being written the class is settled for it: the note goes, so its Undo can't drop the run.
+  useEffect(() => {
+    if (busy) setClsNote(null)
+  }, [busy])
+  // The note sits at the top of the grid: on the syllabus way under the book's heading (its Gaps first and
+  // Mix my gaps stay usable), so never over the subject chips; under the chips while the books load.
   const bodyRef = useRef<HTMLDivElement>(null)
   const [noteTop, setNoteTop] = useState(6)
   useLayoutEffect(() => {
@@ -175,8 +189,9 @@ export default function PracticeBuilder() {
     const measure = () => {
       const body = bodyRef.current
       if (!body) return
-      const bar = way === 'syllabus' ? body.querySelector<HTMLElement>('#pb-panel-syllabus .pb-sbar') : null
-      setNoteTop(bar ? Math.round(bar.getBoundingClientRect().bottom - body.getBoundingClientRect().top) + 6 : 6)
+      const panel = way === 'syllabus' ? body.querySelector<HTMLElement>('#pb-panel-syllabus') : null
+      const above = panel?.querySelector<HTMLElement>('.pb-th') ?? panel?.querySelector<HTMLElement>('.pb-sbar') ?? null
+      setNoteTop(above ? Math.round(above.getBoundingClientRect().bottom - body.getBoundingClientRect().top) + 6 : 6)
     }
     measure()
     window.addEventListener('resize', measure)
@@ -385,7 +400,7 @@ export default function PracticeBuilder() {
             <Tab k="notes" {...tab} />
             <span className="pb-way-grp" role="presentation" data-tour="practice-modes">
               <Tab k="past" {...tab} />
-              <Tab k="class" {...tab} badge={work.toDo ? `${work.toDo} to do` : undefined} />
+              <Tab k="class" {...tab} badge={work.toDo ? { n: work.toDo, words: 'to do' } : undefined} />
             </span>
           </div>
           <ClassButton
@@ -393,7 +408,7 @@ export default function PracticeBuilder() {
             borrowed={borrowed}
             open={picking}
             locked={busy}
-            onOpen={() => setPicking((o) => !o)}
+            onOpen={() => (picking ? closePicker(false) : setPicking(true))}
             buttonRef={clsBtn}
             country={user?.country}
           />
