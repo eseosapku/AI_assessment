@@ -48,7 +48,8 @@ function span(d: number): string {
   return m === 1 ? 'a month' : `${m} months`
 }
 
-const stripQuiz = (s: string) => s.replace(/\s+quiz\s*$/i, '').trim()
+/** "Mechanics quiz" is "Mechanics", so a line can say "your Mechanics quiz" once. The review card uses it too. */
+export const stripQuiz = (s: string) => s.replace(/\s+quiz\s*$/i, '').trim()
 
 function parseDay(s: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)

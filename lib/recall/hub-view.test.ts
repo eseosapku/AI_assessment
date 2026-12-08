@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { comingBackPiles, deckName, dueSource, hubDecks, hubKanaContext, hubState, isoDay, nextBackLine, reviewMinutes } from './hub-view'
+import { comingBackPiles, daysUntil, deckName, dueSource, hubDecks, hubKanaContext, hubState, isoDay, nextBackLine, pileKeyFor, reviewMinutes } from './hub-view'
+import { bucketForecast } from './forecast'
 import { kanaLine } from './kana-line'
 import type { RecallDeck, RecallForecast, RecallSummary } from './types'
 
@@ -171,5 +172,70 @@ describe('comingBackPiles (the strip’s contract, which the review relies on)',
     expect(p[1]).toMatchObject({ label: 'Tomorrow', sub: 'Thu 31', count: 0 })
     expect(p[2].spoken).toBe('Friday 1 January: 0 cards')
     expect(isoDay(new Date(2027, 0, 5))).toBe('2027-01-05')
+  })
+
+  it('adds the cards filed this session to their piles, and says so', () => {
+    const f = { today: 4, days: days([0, 3, 2, 4, 0, 1, 2]), later: 9, kept: 24 }
+    const p = comingBackPiles(f, new Date(2026, 11, 8, 10), { '2026-12-09': 2, kept: 1, later: 0 })
+    expect(p.map((x) => x.count)).toEqual([4, 5, 2, 4, 0, 1, 2, 9, 25])
+    expect(p[1].spoken).toBe('Tomorrow, Wednesday 9 December: 5 cards')
+    expect(p[8].spoken).toBe('Kept for good, back in a month or more: 25 cards')
+    // A key the strip doesn't have changes nothing.
+    expect(comingBackPiles(f, new Date(2026, 11, 8, 10), { '2027-03-01': 3 }).map((x) => x.count)).toEqual([4, 3, 2, 4, 0, 1, 2, 9, 24])
+  })
+})
+
+describe('pileKeyFor (where a rated card lands: the same buckets as the forecast)', () => {
+  const now = new Date(2026, 11, 8, 15, 30)
+  const at = (dayOffset: number, hour = 9) => new Date(2026, 11, 8 + dayOffset, hour, 0)
+
+  it('due now or earlier is Today; later today is Today too', () => {
+    expect(pileKeyFor(now, 0, now)).toBe('today')
+    expect(pileKeyFor(at(-2), 1, now)).toBe('today')
+    expect(pileKeyFor(at(0, 23), 0, now)).toBe('today')
+  })
+
+  it('tomorrow through six days out is that local date', () => {
+    expect(pileKeyFor(at(1, 0), 1, now)).toBe('2026-12-09')
+    expect(pileKeyFor(at(3), 3, now)).toBe('2026-12-11')
+    expect(pileKeyFor(at(6, 23), 6, now)).toBe('2026-12-14')
+    expect(pileKeyFor(new Date(2026, 11, 31, 20), 1, new Date(2026, 11, 30, 21))).toBe('2026-12-31')
+    expect(pileKeyFor(new Date(2027, 0, 2, 9), 3, new Date(2026, 11, 30, 21))).toBe('2027-01-02')
+  })
+
+  it('seven days or more is Later; an interval of 21 days or more is Kept for good, whatever the date', () => {
+    expect(pileKeyFor(at(7), 7, now)).toBe('later')
+    expect(pileKeyFor(at(20), 20, now)).toBe('later')
+    expect(pileKeyFor(at(21), 21, now)).toBe('kept')
+    expect(pileKeyFor(at(3), 30, now)).toBe('kept')
+    expect(pileKeyFor(at(40).toISOString(), '45', now)).toBe('kept')
+  })
+
+  it('never drifts from bucketForecast + comingBackPiles: every card is counted on the pile it would land on', () => {
+    const cards = [
+      { due_at: at(-3), interval_days: 1 }, { due_at: at(0, 8), interval_days: 0 }, { due_at: at(0, 22), interval_days: 0 },
+      { due_at: at(1, 0), interval_days: 1 }, { due_at: at(1, 23), interval_days: 1 }, { due_at: at(2), interval_days: 2 },
+      { due_at: at(3), interval_days: 3 }, { due_at: at(3, 18), interval_days: 3 }, { due_at: at(5), interval_days: 5 },
+      { due_at: at(6, 23), interval_days: 6 }, { due_at: at(7, 0), interval_days: 7 }, { due_at: at(12), interval_days: 12 },
+      { due_at: at(20), interval_days: 20 }, { due_at: at(4), interval_days: 21 }, { due_at: at(30), interval_days: 30 },
+      { due_at: at(90), interval_days: 88 },
+    ].map((c) => ({ due_at: c.due_at.toISOString(), interval_days: c.interval_days }))
+    const piles = comingBackPiles(bucketForecast(cards, now, -now.getTimezoneOffset()), now)
+    const tally: Record<string, number> = {}
+    for (const c of cards) {
+      const key = pileKeyFor(c.due_at, c.interval_days, now)
+      tally[key] = (tally[key] ?? 0) + 1
+    }
+    expect(Object.keys(tally).every((k) => piles.some((p) => p.key === k))).toBe(true)
+    for (const p of piles) expect([p.key, tally[p.key] ?? 0]).toEqual([p.key, p.count])
+  })
+})
+
+describe('daysUntil', () => {
+  it('counts local calendar days, not 24-hour blocks', () => {
+    const now = new Date(2026, 11, 8, 23, 50)
+    expect(daysUntil(new Date(2026, 11, 9, 0, 10), now)).toBe(1)
+    expect(daysUntil(new Date(2026, 11, 8, 23, 59), now)).toBe(0)
+    expect(daysUntil(new Date(2027, 0, 4, 9), now)).toBe(27)
   })
 })

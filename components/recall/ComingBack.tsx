@@ -18,7 +18,7 @@ export type ComingBackProps = {
   fold?: ComingBackFold
   /** Colour families for the little cards' bands, taken in turn (the decks' subjects). Without them the bands are the accent. */
   families?: readonly FamilyName[]
-  /** Cards filed this session, by data-day key: drawn as a "+2" on the pile. */
+  /** Cards filed this session, by data-day key (the review): counted on the pile, ringed on top of it, and a "+2" badge. */
   added?: Readonly<Record<string, number>>
   /** The line beside the heading. */
   note?: string
@@ -41,7 +41,7 @@ export { comingBackPiles, type ComingBackPile } from '@/lib/recall/hub-view'
  */
 export default function ComingBack({ forecast, highlight, fold = 'auto', families, added, note, loading = false, blank = false }: ComingBackProps) {
   const empty = loading || blank
-  const piles = comingBackPiles(forecast)
+  const piles = comingBackPiles(forecast, undefined, added)
   const fams = families && families.length ? families : null
   const hid = useId()
   return (
@@ -53,8 +53,10 @@ export default function ComingBack({ forecast, highlight, fold = 'auto', familie
         </div>
         <ol className="rc-srow">
           {piles.map((p, i) => {
-            const shown = empty ? 0 : Math.min(p.count, PILE_MAX)
-            const plus = added?.[p.key] ?? 0
+            const plus = Math.max(0, Number(added?.[p.key]) || 0)
+            // While loading, only this session's cards are drawn (the counts are hidden).
+            const shown = Math.min(empty ? plus : p.count, PILE_MAX)
+            const ringed = Math.min(plus, shown)
             const cls = ['rc-sl', i === 0 && 'rc-sl-today', p.key === 'kept' && 'rc-sl-kept', highlight === p.key && 'rc-sl-hl'].filter(Boolean).join(' ')
             return (
               <li key={p.key} className={cls} data-day={p.key}>
@@ -66,7 +68,7 @@ export default function ComingBack({ forecast, highlight, fold = 'auto', familie
                     ? Array.from({ length: shown }, (_, j) => (
                         <i
                           key={j}
-                          className={`rc-mc${fams ? ` pb-f-${fams[(i * 2 + j) % fams.length]}` : ''}`}
+                          className={`rc-mc${fams ? ` pb-f-${fams[(i * 2 + j) % fams.length]}` : ''}${j >= shown - ringed ? ' rc-mc-now' : ''}`}
                           style={{ '--i': j } as CSSProperties}
                         />
                       ))

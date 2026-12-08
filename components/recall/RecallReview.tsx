@@ -1,273 +1,584 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
-import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Eye, EyeOff, HelpCircle } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { X } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
-import { fetchDueCards, submitReview } from '@/lib/recall/client'
-import type { RecallCard } from '@/lib/recall/types'
-import { type RecallRating } from '@/lib/recall/sm2'
-import RecallCardFace from '@/components/recall/RecallCardFace'
-import { canonicalSubject } from '@/lib/canonical-subject'
+import { Kana } from '@/components/studylab/kana/Kana'
+import ComingBack from '@/components/recall/ComingBack'
+import ReviewCard from '@/components/recall/ReviewCard'
+import { flyCard, hopDuration, prefersReducedMotion, settlePile, type HopHandle } from '@/components/recall/hop'
+import {
+  filedCounts, reviewCount, reviewMachine, startReview, wentSummary, type ReviewPhase,
+} from '@/components/recall/review-machine'
+import { fetchDueCards, fetchRecallSummary, submitReview } from '@/lib/recall/client'
+import { cardsWord, comingBackPiles, daysUntil, localDay, nextBackLine, pileKeyFor } from '@/lib/recall/hub-view'
+import { kanaLine, type KanaLine } from '@/lib/recall/kana-line'
+import { ratingPreview, type RatingPreview } from '@/lib/recall/rating-preview'
+import { scheduleReview } from '@/lib/recall/sm2'
+import type { RecallCardView, RecallForecast, RecallRatingValue } from '@/lib/recall/types'
+import { familyFor, type FamilyName } from '@/lib/studylab/subjectFamily'
+import type { KanaProps } from '@/lib/studylab/kana/poses'
+import '@/components/practice/practice.css'
+import './recall.css'
 
-const RATING_META: {
-  rating: RecallRating
-  label: string
-  desc: string
-  tone: string
-  badge: string
-}[] = [
-  {
-    rating: 1,
-    label: 'I forgot',
-    desc: "Didn't remember",
-    tone: 'bg-red-50 hover:bg-red-100 border-red-200 text-red-900',
-    badge: 'bg-red-200/80 text-red-900',
-  },
-  {
-    rating: 2,
-    label: 'Almost',
-    desc: 'Took effort',
-    tone: 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-950',
-    badge: 'bg-amber-200/80 text-amber-950',
-  },
-  {
-    rating: 3,
-    label: 'Got it',
-    desc: 'Remembered',
-    tone: 'bg-ss-accent-soft hover:brightness-95 border-[color:var(--ss-accent)]/30 text-ss-ink',
-    badge: 'bg-ss-accent-soft text-ss-accent',
-  },
-  {
-    rating: 4,
-    label: 'Too easy',
-    desc: 'Already knew it',
-    tone: 'bg-gradient-to-br from-ss-accent to-ss-accent-deep hover:brightness-95 border-ss-accent text-white',
-    badge: 'bg-white/25 text-white',
-  },
-]
+const EMPTY_FORECAST: RecallForecast = { today: 0, days: [], later: 0, kept: 0 }
+/** Kana says where the card went, then this long after it lands, something about the next card. */
+const SWITCH_MS = 1400
+/** Leaving waits this long at most for the last ratings to save. */
+const SAVE_WAIT_MS = 4000
 
-export default function RecallReview() {
+/* ---------- Kana ---------- */
+const TALK: Partial<KanaProps> = { pose: 'open', look: { x: -0.6, y: 0.45 } }
+const READ: Partial<KanaProps> = { pose: 'open', look: { x: 0.55, y: 0.85 } }
+/* Upright, so the pointing wing stops at the bubble's edge instead of crossing its first word. */
+const POINT: Partial<KanaProps> = { pose: 'point', tilt: 0 }
+const HAPPY: Partial<KanaProps> = { pose: 'happy', blush: true, wingT: 0.8, wingL: 0.8 }
+const LANDED_KINDS = ['landed', 'landed-b', 'tomorrow', 'tomorrow-b', 'today']
+const HAPPY_KINDS = ['kept-now', 'done', 'done-kept']
+const TALK_KINDS = ['honest', 'again', 'last', 'answer', 'answer-plain', 'forgot', 'forgot-end', 'hub', 'hub-plain', 'clear']
+
+/** Her look for each kind of line: reading the card with you, talking to you, pointing at the pile, or pleased. */
+function poseFor(kind: string): Partial<KanaProps> {
+  if (HAPPY_KINDS.includes(kind)) return HAPPY
+  if (LANDED_KINDS.includes(kind)) return POINT
+  if (TALK_KINDS.includes(kind)) return TALK
+  return READ
+}
+
+const WHERE = /(\d+ cards?|later today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?:\d+|a) (?:days?|weeks?|months?)|\d+)/i
+
+/** Where the card went, in bold ("Back on <b>Friday</b>."); and the count in a done line, as in the mockup. */
+function withStrong(line: KanaLine): ReactNode {
+  const re = HAPPY_KINDS.includes(line.kind) ? /\d+(?: cards?)?/ : LANDED_KINDS.includes(line.kind) ? WHERE : null
+  const m = re?.exec(line.text)
+  if (!m) return line.text
+  return <>{line.text.slice(0, m.index)}<b>{m[0]}</b>{line.text.slice(m.index + m[0].length)}</>
+}
+
+/* ---------- small helpers ---------- */
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+/** A pile's name on the done screen: Tomorrow, Friday, Later, Kept for good. */
+function placeName(key: string, now: Date): string {
+  if (key === 'today') return 'Later today'
+  if (key === 'later') return 'Later'
+  if (key === 'kept') return 'Kept for good'
+  const d = localDay(key)
+  if (!d) return key
+  return daysUntil(d, now) === 1 ? 'Tomorrow' : DAY_NAMES[d.getDay()]
+}
+
+/** "In 3 days, Fri" said in full: "comes back in 3 days, on Friday". */
+function spokenWhen(p: RatingPreview, now: Date): string {
+  const days = daysUntil(p.day, now)
+  if (days <= 0) return 'comes back later today'
+  if (days === 1) return 'comes back tomorrow'
+  if (days < 7) return `comes back in ${days} days, on ${DAY_NAMES[p.day.getDay()]}`
+  return `comes back ${p.when.replace(/^In ~/, 'in about ').replace(/^In /, 'in ')}`
+}
+
+/** The hop's little arc on each button: higher for a longer wait (the mockup's RC_HOP). */
+const HOP_PATH: Record<RecallRatingValue, [string, number, number]> = {
+  1: ['M6 18 Q9.5 10 13 18', 6, 11],
+  2: ['M5 18 Q11.5 4 18 18', 5, 16],
+  3: ['M4 18 Q14 -2 24 18', 4, 22],
+  4: ['M3 18 Q16.5 -10 30 18', 3, 28],
+}
+function HopIcon({ rating }: { rating: RecallRatingValue }) {
+  const [d, cx, rx] = HOP_PATH[rating]
+  return (
+    <svg className="rv-hop" viewBox="0 0 34 22" aria-hidden="true" focusable="false">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="1.5 3.2" />
+      <circle cx={cx} cy="18" r="2.2" fill="currentColor" />
+      <rect x={rx} y="16" width="6" height="4" rx="1" fill="currentColor" />
+    </svg>
+  )
+}
+
+/** Due cards in order, each once (the same card can't be reviewed twice in one go). */
+function uniqueCards(all: readonly RecallCardView[]): RecallCardView[] {
+  const seen = new Set<string>()
+  const out: RecallCardView[] = []
+  for (const c of all) {
+    if (!c?.id || seen.has(c.id)) continue
+    seen.add(c.id)
+    out.push(c)
+  }
+  return out
+}
+
+/* ---------- the page ---------- */
+
+/**
+ * Recall's review: one card at a time. Show answer, then one of four buttons, each saying when the card comes back;
+ * the card hops into that day's pile in Coming back, and Kana says where it went. I forgot puts it back on Today.
+ * `limit` (from ?limit=20, the hub's "Or just 20 now") makes a shorter session; the rest stay due.
+ * Built from the approved mockup (.superpowers/recall-v4, #recall/review).
+ */
+export default function RecallReview({ limit = null }: { limit?: number | null }) {
   const { user } = useAuth()
-  const [queue, setQueue] = useState<RecallCard[]>([])
-  const [index, setIndex] = useState(0)
-  const [flipped, setFlipped] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [done, setDone] = useState(false)
-  const [reviewed, setReviewed] = useState(0)
-  const [showHelp, setShowHelp] = useState(false)
-
-  const load = useCallback(async () => {
-    if (!user?.id) return
-    setLoading(true)
-    const cards = await fetchDueCards(user.id)
-    setQueue(cards)
-    setIndex(0)
-    setFlipped(false)
-    setDone(cards.length === 0)
-    setLoading(false)
-  }, [user?.id])
+  const [loaded, setLoaded] = useState<{ cards: RecallCardView[]; rest: RecallCardView[] } | null>(null)
+  const [forecast, setForecast] = useState<RecallForecast | null>(null)
+  const [forecastFailed, setForecastFailed] = useState(false)
 
   useEffect(() => {
-    load()
-  }, [load])
-
-  const card = queue[index]
-  const ratingBusy = useRef(false)
-  const [saving, setSaving] = useState(false)
-
-  const rate = async (rating: RecallRating) => {
-    if (!user?.id || !card || ratingBusy.current) return
-    ratingBusy.current = true
-    setSaving(true)
-    try {
-      await submitReview(user.id, card, rating)
-      setReviewed((r) => r + 1)
-      setFlipped(false)
-      if (index + 1 >= queue.length) {
-        setDone(true)
-      } else {
-        setIndex((i) => i + 1)
-      }
-    } finally {
-      ratingBusy.current = false
-      setSaving(false)
-    }
-  }
-
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-ss-accent border-t-transparent" />
-      </div>
+    if (!user?.id) return
+    let live = true
+    fetchDueCards(user.id).then(
+      (all) => {
+        if (!live) return
+        const cards = uniqueCards(all)
+        const n = limit ? Math.min(limit, cards.length) : cards.length
+        setLoaded({ cards: cards.slice(0, n), rest: cards.slice(n) })
+      },
+      () => { if (live) setLoaded({ cards: [], rest: [] }) },
     )
-  }
-
-  if (done) {
-    return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-          <p className="font-display text-3xl font-black text-ss-ink">
-            {reviewed > 0 ? 'Session complete' : 'Nothing due'}
-          </p>
-          <p className="mt-2 text-sm font-semibold text-ss-slate">
-            {reviewed > 0
-              ? `You reviewed ${reviewed} card${reviewed !== 1 ? 's' : ''}. They will come back on schedule.`
-              : 'Check back later or add cards from a quiz result.'}
-          </p>
-          <Link
-            href="/recall"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-ss-accent px-6 py-3 text-sm font-black text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Recall
-          </Link>
-        </motion.div>
-      </div>
+    fetchRecallSummary(user.id).then(
+      (s) => { if (live) setForecast(s.forecast ?? EMPTY_FORECAST) },
+      () => { if (live) setForecastFailed(true) },
     )
-  }
+    return () => { live = false }
+  }, [user?.id, limit])
 
+  if (!user?.id || !loaded) return <ReviewLoading />
+  if (!loaded.cards.length) return <NothingDue forecast={forecast} forecastFailed={forecastFailed} />
+  return <ReviewSession userId={user.id} cards={loaded.cards} rest={loaded.rest} forecast={forecast} forecastFailed={forecastFailed} />
+}
+
+/** The page's frame: Kana, the count and Stop on top; the card; the one box for the buttons; Coming back. */
+function Frame({ kana, count, stop, stage, act, strip, actRef }: {
+  kana: ReactNode
+  count: ReactNode
+  stop: ReactNode
+  stage: ReactNode
+  act: ReactNode
+  strip: ReactNode
+  actRef?: Ref<HTMLDivElement>
+}) {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
-      <div className="mb-6 flex items-center justify-between">
-        <Link
-          href="/recall"
-          className="inline-flex items-center gap-1 text-sm font-bold text-ss-slate hover:text-ss-ink"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Recall
-        </Link>
-        <p className="text-xs font-black tabular-nums text-ss-slate">
-          {index + 1} / {queue.length}
-        </p>
+    <div className="rc rv">
+      <h1 className="sr-only">Recall review</h1>
+      <div className="rv-top">
+        {kana}
+        <div className="rv-count">{count}</div>
+        <div className="rv-stopc">{stop}</div>
       </div>
-
-      <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-ss-chip">
-        <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-ss-accent to-ss-accent-bright"
-          animate={{ width: `${((index + (flipped ? 0.5 : 0)) / queue.length) * 100}%` }}
-        />
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={card.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="mt-2"
-        >
-          <div className="perspective-[1200px]">
-            <motion.button
-              type="button"
-              onClick={() => setFlipped((f) => !f)}
-              animate={{ rotateY: flipped ? 180 : 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              style={{ transformStyle: 'preserve-3d' }}
-              // Grid rather than absolute faces: both faces share one cell, so
-              // the card grows to fit the taller of the two. As absolutely
-              // positioned children of a fixed-height box, a long answer spilled
-              // straight over the controls below it.
-              className="relative grid min-h-[17rem] w-full sm:min-h-[19rem]"
-            >
-              <div
-                className="col-start-1 row-start-1 flex flex-col rounded-[1.75rem] border border-ss-line bg-ss-panel p-6 text-left shadow-studio sm:p-8"
-                style={{ backfaceVisibility: 'hidden' }}
-              >
-                {card.subject && (
-                  <span className="mb-3 inline-block w-fit rounded-full bg-ss-chip px-2.5 py-0.5 text-[12px] font-black uppercase tracking-widest text-ss-accent">
-                    {canonicalSubject(card.subject)}
-                  </span>
-                )}
-                <p className="text-[12px] font-bold uppercase tracking-widest text-ss-slate">Question</p>
-                <div className="mt-4 flex flex-1 items-center">
-                  <RecallCardFace card={card} side="front" />
-                </div>
-                <p className="mt-4 text-center text-[12px] font-semibold text-[color:var(--ss-slate)]/80">Tap card to reveal answer</p>
-              </div>
-
-              <div
-                className="col-start-1 row-start-1 flex flex-col rounded-[1.75rem] border border-ss-line bg-gradient-to-br from-ss-panel to-ss-accent-soft p-6 text-left shadow-studio sm:p-8"
-                style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
-              >
-                {card.subject && (
-                  <span className="mb-3 inline-block w-fit rounded-full bg-ss-accent-soft px-2.5 py-0.5 text-[12px] font-black uppercase tracking-widest text-ss-accent">
-                    {canonicalSubject(card.subject)}
-                  </span>
-                )}
-                <p className="text-[12px] font-bold uppercase tracking-widest text-ss-accent">Answer</p>
-                <div className="mt-4 flex flex-1 items-center">
-                  <RecallCardFace card={card} side="back" />
-                </div>
-              </div>
-            </motion.button>
-          </div>
-
-          <div className="mt-4 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setFlipped((f) => !f)}
-              className="inline-flex items-center gap-2 rounded-full bg-ss-accent px-5 py-2.5 text-xs font-black text-white shadow-md transition hover:brightness-95"
-            >
-              {flipped ? (
-                <>
-                  <EyeOff className="h-3.5 w-3.5" />
-                  Show question
-                </>
-              ) : (
-                <>
-                  <Eye className="h-3.5 w-3.5" />
-                  Reveal answer
-                </>
-              )}
-            </button>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {flipped && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-10">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div>
-              <p className="font-display text-lg font-black text-ss-ink">How well did you remember?</p>
-              <p className="mt-1 text-xs font-semibold text-ss-slate">
-                Your choice sets when this card comes back.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowHelp((h) => !h)}
-              className="shrink-0 rounded-full p-2 text-ss-slate hover:bg-ss-chip hover:text-ss-ink"
-              aria-label="How scheduling works"
-            >
-              <HelpCircle className="h-4 w-4" />
-            </button>
-          </div>
-
-          {showHelp && (
-            <div className="mb-5 rounded-xl border border-ss-accent bg-ss-accent-soft px-4 py-3 text-xs font-semibold text-ss-ink">
-              Cards you struggle with return sooner. Cards you know well are pushed further out — so you review right
-              before you forget.
-            </div>
-          )}
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {RATING_META.map((r) => (
-              <button
-                key={r.rating}
-                type="button"
-                onClick={() => rate(r.rating)}
-                disabled={saving}
-                className={`flex flex-col gap-1 rounded-2xl border-2 p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${r.tone}`}
-              >
-                <p className="text-sm font-black">{r.label}</p>
-                <p className="text-[12px] font-semibold opacity-80">{r.desc}</p>
-              </button>
-            ))}
-          </div>
-        </motion.div>
-      )}
+      <div className="rv-stage">{stage}</div>
+      <div className="rv-act" ref={actRef}>{act}</div>
+      {strip}
     </div>
   )
 }
+
+function KanaSays({ line, ready = true }: { line: KanaLine | null; ready?: boolean }) {
+  return (
+    <div className="rc-head">
+      <span className="rc-perch" aria-hidden="true">
+        <Kana size={88} {...(line ? poseFor(line.kind) : READ)} />
+      </span>
+      <p className="rc-bub" aria-live="polite" data-on={ready && line ? 'true' : 'false'}>
+        {line && <span key={`${line.kind}:${line.text}`} className="rv-say">{withStrong(line)}</span>}
+      </p>
+    </div>
+  )
+}
+
+function Count({ at, total, progress }: { at: number; total: number; progress: number }) {
+  return (
+    <>
+      <b>{at} <span>of {total}</span></b>
+      <span className="rv-bar" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress)).toFixed(3)})` }} /></span>
+    </>
+  )
+}
+
+function ReviewLoading() {
+  return (
+    <Frame
+      kana={<KanaSays line={null} ready={false} />}
+      count={<><p className="sr-only" role="status">Loading your cards</p><span className="rc-sk" style={{ width: 64, height: 18 }} aria-hidden="true" /><span className="rv-bar" aria-hidden="true" /></>}
+      stop={null}
+      stage={<div className="rv-wrap"><div className="rv-card rv-card-sk" aria-hidden="true"><span className="rc-sk" style={{ width: '40%', height: 42 }} /><span className="rc-sk" style={{ width: '70%', height: 28, alignSelf: 'center' }} /><span /></div></div>}
+      act={<span className="rc-sk" style={{ width: '100%', height: '100%', borderRadius: 999 }} aria-hidden="true" />}
+      strip={<div className="rv-strip"><ComingBack forecast={EMPTY_FORECAST} loading /></div>}
+    />
+  )
+}
+
+function useLeave() {
+  const router = useRouter()
+  const [leaving, setLeaving] = useState(false)
+  const leave = async (before?: () => Promise<unknown>) => {
+    if (leaving) return
+    setLeaving(true)
+    if (before) await Promise.race([before(), new Promise((r) => setTimeout(r, SAVE_WAIT_MS))])
+    router.push('/recall')
+  }
+  return { leaving, leave }
+}
+
+/** Opened with nothing due (or the cards couldn't be loaded): say so, and go back. */
+function NothingDue({ forecast, forecastFailed }: { forecast: RecallForecast | null; forecastFailed: boolean }) {
+  const { leave } = useLeave()
+  const line = kanaLine({ moment: 'hub', due: 0, keptTotal: 0, first: false, now: new Date() })
+  return (
+    <Frame
+      kana={<KanaSays line={line} />}
+      count={null}
+      stop={<button type="button" className="rv-stop" onClick={() => leave()}><X aria-hidden="true" />Close</button>}
+      stage={
+        <div className="rv-wrap">
+          <section className="rv-done rv-enter" aria-labelledby="rv-dh">
+            <p className="rc-rk">Today</p>
+            <h2 id="rv-dh">Nothing due</h2>
+            <p className="rv-dm">{nextBackLine(forecast)}</p>
+          </section>
+        </div>
+      }
+      act={<button type="button" className="rc-cta" onClick={() => leave()}>Back to Recall</button>}
+      strip={<div className="rv-strip"><ComingBack forecast={forecast ?? EMPTY_FORECAST} loading={!forecast && !forecastFailed} blank={!forecast && forecastFailed} /></div>}
+    />
+  )
+}
+
+/* ---------- the session ---------- */
+
+function ReviewSession({ userId, cards: initial, rest, forecast, forecastFailed }: {
+  userId: string
+  cards: RecallCardView[]
+  /** Due cards beyond ?limit: still due, still on Today. */
+  rest: RecallCardView[]
+  forecast: RecallForecast | null
+  forecastFailed: boolean
+}) {
+  const { leaving, leave } = useLeave()
+  const [cards, setCards] = useState<Record<string, RecallCardView>>(() => Object.fromEntries(initial.map((c) => [c.id, c])))
+  const [s, dispatch] = useReducer(reviewMachine, initial, (list) => startReview(list.map((c) => c.id)))
+
+  // One clock per card on screen: its four buttons, where it lands and Kana's lines all read the same `now`.
+  const [clock, setClock] = useState(() => ({ turn: 0, now: new Date() }))
+  if (clock.turn !== s.rated) setClock({ turn: s.rated, now: new Date() })
+  const now = clock.now
+
+  const base = forecast ?? EMPTY_FORECAST
+  const added = useMemo(() => filedCounts(s), [s])
+  const keptNow = (added.kept ?? 0)
+  const keptBase = Math.max(0, Number(base.kept) || 0)
+  const families = useMemo<FamilyName[]>(() => [...new Set(initial.map((c) => familyFor(c.subject).name))], [initial])
+
+  const over = s.phase === 'done' ? !s.stopped : s.phase === 'hopping' && s.queue.length === 0
+  const current = !over && s.queue.length ? cards[s.queue[0]] ?? null : null
+  const previews = useMemo(() => (current ? ratingPreview(current, now) : []), [current, now])
+  const { at, total } = reviewCount(s)
+
+  /* ---------- Kana: one line, never the same kind twice in a row ---------- */
+  const questionLine = (q: readonly string[], map: Record<string, RecallCardView>, again: readonly string[], lastKind: string | undefined, first: boolean, at: Date): KanaLine => {
+    const card = map[q[0]]
+    const ch = card?.chapter?.trim().toLowerCase()
+    const later = [...q.slice(1).map((id) => map[id]), ...rest]
+    return kanaLine({
+      moment: 'question', card, first, lastKind, now: at,
+      again: again.includes(q[0]),
+      // "Last card, then you're done for today" only when nothing else is due today.
+      remaining: q.length - 1 + rest.length,
+      chapterLeft: ch ? later.filter((c) => c?.chapter?.trim().toLowerCase() === ch).length : undefined,
+      due: q.length + rest.length,
+      keptTotal: keptBase,
+    })
+  }
+  const [line, setLine] = useState<KanaLine>(() => questionLine(s.queue, cards, [], undefined, true, now))
+  const switchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  /* ---------- refs the document listeners and timers read ---------- */
+  const phaseRef = useRef<ReviewPhase>(s.phase)
+  const latest = useRef({ s, cards, now, line, keptNow })
+  useEffect(() => {
+    phaseRef.current = s.phase
+    latest.current = { s, cards, now, line, keptNow }
+  })
+  const hop = useRef<HopHandle | null>(null)
+  const cardRef = useRef<HTMLElement | null>(null)
+  const answerRef = useRef<HTMLDivElement | null>(null)
+  const actRef = useRef<HTMLDivElement | null>(null)
+  const stripRef = useRef<HTMLDivElement | null>(null)
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const refocus = useRef<'answer' | 'act' | null>(null)
+  const [enterDelay, setEnterDelay] = useState(0)
+  const [settle, setSettle] = useState<{ key: string; n: number } | null>(null)
+
+  /* ---------- saving: in order (a forgotten card is saved twice), and waited for before leaving ---------- */
+  const saving = useRef<Promise<unknown>>(Promise.resolve())
+  const save = (card: RecallCardView, rating: RecallRatingValue) => {
+    saving.current = saving.current.then(() => submitReview(userId, card, rating)).catch(() => undefined)
+  }
+
+  const doneLine = (lastKind: string | undefined): KanaLine => {
+    const L = latest.current
+    const counts = filedCounts(L.s)
+    // Tomorrow's whole pile, this session's cards included, as the strip counts it.
+    const tomorrow = comingBackPiles(base, L.now, counts)[1]?.count ?? 0
+    const k = counts.kept ?? 0
+    return kanaLine({ moment: 'done', keptNow: k, keptTotal: keptBase + k, tomorrow, due: 0, first: false, lastKind, now: L.now })
+  }
+
+  /** After the hop: a moment to read where it went, then the next card's line (or Done). */
+  const switchLater = (turn: number) => {
+    clearTimeout(switchTimer.current)
+    switchTimer.current = setTimeout(() => {
+      const L = latest.current
+      if (L.s.rated !== turn) return
+      if (L.s.phase === 'question') setLine(questionLine(L.s.queue, L.cards, L.s.again, L.line.kind, false, L.now))
+      else if (L.s.phase === 'done' && !L.s.stopped) setLine(doneLine(L.line.kind))
+    }, SWITCH_MS)
+  }
+
+  const show = () => {
+    if (phaseRef.current !== 'question' || !current) return
+    phaseRef.current = 'answer'
+    clearTimeout(switchTimer.current)
+    refocus.current = actRef.current?.contains(document.activeElement) ? 'answer' : null
+    dispatch({ type: 'SHOW' })
+    setLine(kanaLine({ moment: 'answer', due: total, keptTotal: keptBase + keptNow, first: false, lastKind: line.kind, now }))
+  }
+
+  const rate = (rating: RecallRatingValue) => {
+    if (phaseRef.current !== 'answer' || !current) return
+    const p = previews.find((x) => x.rating === rating)
+    if (!p) return
+    phaseRef.current = 'hopping'
+    clearTimeout(switchTimer.current)
+    const next = scheduleReview(current, rating, now)
+    const key = rating === 1 ? 'today' : pileKeyFor(next.due_at, next.interval_days, now)
+    const days = daysUntil(p.day, now)
+    const reduced = prefersReducedMotion()
+    const turn = s.rated + 1
+    refocus.current = actRef.current?.contains(document.activeElement) ? 'act' : null
+
+    save(current, rating)
+    if (rating === 1) {
+      // Its second go shows the buttons for a card just forgotten.
+      setCards((m) => ({ ...m, [current.id]: { ...current, ...next, last_rating: 1, lastRating: 1, last_reviewed_at: now.toISOString(), timesSeen: Math.max(1, current.timesSeen) } }))
+    }
+    const kept = key === 'kept'
+    setLine(kanaLine({
+      moment: 'rated', card: current, rating, landed: kept ? 'kept' : p.when, landedDays: days, landedDay: p.day,
+      keptTotal: keptBase + keptNow + (kept ? 1 : 0), due: total, first: false, lastKind: line.kind, now,
+    }))
+    setEnterDelay(reduced ? 0 : Math.round(hopDuration(days) * 0.58))
+
+    const onLand = () => {
+      hop.current = null
+      dispatch({ type: 'LANDED' })
+      setSettle({ key, n: turn })
+      switchLater(turn)
+    }
+    const cardEl = cardRef.current
+    const pile = stripRef.current?.querySelector<HTMLElement>(`li[data-day="${key}"] .rc-pile`) ?? null
+    dispatch({ type: 'RATE', rating, key })
+    if (!cardEl) { onLand(); return }
+    hop.current = flyCard({ card: cardEl, pile, days, reduced, onLand })
+  }
+
+  /** Any press or key while a card is in the air lands it at once (and the next card with it). */
+  const skip = () => {
+    hop.current?.finish()
+    stageRef.current?.getAnimations({ subtree: true }).forEach((a) => a.finish())
+  }
+
+  const actions = useRef({ show, rate, skip })
+  useEffect(() => { actions.current = { show, rate, skip } })
+
+  // Document listeners, for the whole session. A press during the hop only lands it: the click that follows is
+  // swallowed, so a fast double press can't reveal or rate the next card. Stop still works mid-hop.
+  useEffect(() => {
+    let swallowUntil = 0
+    const onDown = (e: PointerEvent) => {
+      if (!hop.current) return
+      const onStop = (e.target as Element | null)?.closest?.('.rv-stop')
+      if (!onStop) swallowUntil = performance.now() + 800
+      actions.current.skip()
+    }
+    const onClick = (e: MouseEvent) => {
+      if (performance.now() > swallowUntil) return
+      swallowUntil = 0
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('[aria-modal="true"]')) return
+      if (hop.current) {
+        if ([' ', 'Enter', '1', '2', '3', '4'].includes(e.key)) e.preventDefault()
+        actions.current.skip()
+        return
+      }
+      const phase = phaseRef.current
+      if (phase === 'question' && (e.key === ' ' || e.key === 'Enter')) {
+        // A focused button or link acts for itself (Show answer, Stop, Enlarge).
+        if (t?.closest?.('button, a, [role="button"]')) return
+        e.preventDefault()
+        actions.current.show()
+      } else if (phase === 'answer' && /^[1-4]$/.test(e.key) && !e.repeat) {
+        e.preventDefault()
+        actions.current.rate(Number(e.key) as RecallRatingValue)
+      }
+    }
+    document.addEventListener('pointerdown', onDown, true)
+    document.addEventListener('click', onClick, true)
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true)
+      document.removeEventListener('click', onClick, true)
+      document.removeEventListener('keydown', onKey, true)
+    }
+  }, [])
+
+  // Leaving the page mid-hop: the copy goes with it. Kana's timer too.
+  useEffect(() => () => {
+    hop.current?.cancel()
+    clearTimeout(switchTimer.current)
+  }, [])
+
+  // Focus follows the keyboard: Show answer -> the answer; a rating -> the box's new button.
+  useEffect(() => {
+    const r = refocus.current
+    if (!r) return
+    refocus.current = null
+    if (r === 'answer') answerRef.current?.focus({ preventScroll: true })
+    else actRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
+  }, [s.phase, s.rated])
+
+  // The landing: the pile's top card drops in and its count ticks up.
+  useEffect(() => {
+    if (!settle) return
+    const li = stripRef.current?.querySelector(`li[data-day="${settle.key}"]`) ?? null
+    settlePile(li, prefersReducedMotion())
+  }, [settle])
+
+  const stop = () => {
+    if (leaving) return
+    hop.current?.cancel()
+    hop.current = null
+    clearTimeout(switchTimer.current)
+    phaseRef.current = 'done'
+    dispatch({ type: 'STOP' })
+    leave(() => saving.current)
+  }
+
+  /* ---------- what's on screen ---------- */
+  const inAirToday = s.phase === 'hopping' && s.flying?.key === 'today' ? 1 : 0
+  const onScreen = current ? 1 : 0
+  // Today, during a review: the cards still in your hand (not the one on screen), the rest of today's, and later today.
+  const stripForecast: RecallForecast = { ...base, today: Math.max(0, s.queue.length - onScreen - inAirToday + rest.length) }
+  const left = current ? s.queue.length - 1 : 0
+  const revealed = s.phase === 'answer'
+  const stopped = s.phase === 'done' && s.stopped
+
+  const went = over ? wentSummary(s) : null
+  const stage = (
+    <div className="rv-wrap" ref={stageRef}>
+      {left > 1 && <span className="rv-under rv-u2" aria-hidden="true" />}
+      {left > 0 && <span className="rv-under" aria-hidden="true" />}
+      {over && went ? (
+        <DoneSummary went={went} rest={rest.length} now={now} enterDelay={s.rated > 0 ? enterDelay : null} />
+      ) : current ? (
+        <ReviewCard
+          key={`${current.id}:${s.rated}`}
+          card={current}
+          label={`Card ${at} of ${total}`}
+          revealed={revealed}
+          again={s.again.includes(current.id)}
+          now={now}
+          enterDelay={s.rated > 0 ? enterDelay : 0}
+          cardRef={cardRef}
+          answerRef={answerRef}
+        />
+      ) : null}
+    </div>
+  )
+
+  const act = over ? (
+    <button type="button" className="rc-cta" onClick={() => leave(() => saving.current)} disabled={leaving}>Back to Recall</button>
+  ) : revealed ? (
+    <div className="rv-rate" role="group" aria-label="How did you do? Your pick sets the day it comes back.">
+      {previews.map((p) => {
+        const [long, short] = [p.when, p.when.split(' \u00b7 ')[0]]
+        return (
+          <button key={p.rating} type="button" className="rv-rb" onClick={() => rate(p.rating)} aria-label={`${p.label}: ${spokenWhen(p, now)}`} aria-keyshortcuts={String(p.rating)}>
+            <HopIcon rating={p.rating} />
+            <span className="rv-rw">
+              <b>{p.label}</b>
+              <small><span className="rv-wl">{long}</span><span className="rv-ws">{short}</span></small>
+            </span>
+            <span className="rv-k" aria-hidden="true">{p.rating}</span>
+          </button>
+        )
+      })}
+    </div>
+  ) : (
+    <button type="button" className="rc-cta" onClick={show} disabled={stopped || leaving} aria-keyshortcuts="Space">Show answer</button>
+  )
+
+  return (
+    <Frame
+      kana={<KanaSays line={line} />}
+      count={<Count at={at} total={total} progress={total ? s.rated / total : 1} />}
+      stop={
+        <button type="button" className="rv-stop" onClick={over ? () => leave(() => saving.current) : stop} disabled={leaving} aria-busy={leaving || undefined}>
+          <X aria-hidden="true" />{over ? 'Close' : 'Stop'}
+        </button>
+      }
+      stage={<div className="rv-stage-in" inert={stopped || leaving || undefined}>{stage}</div>}
+      act={act}
+      actRef={actRef}
+      strip={
+        <div className="rv-strip" ref={stripRef}>
+          <ComingBack
+            forecast={stripForecast}
+            families={families}
+            added={added}
+            highlight={s.phase === 'hopping' ? s.flying?.key : undefined}
+            loading={!forecast && !forecastFailed}
+            blank={!forecast && forecastFailed}
+          />
+        </div>
+      }
+    />
+  )
+}
+
+/** The end: how many cards, and where they went, a chip per pile. */
+function DoneSummary({ went, rest, now, enterDelay }: { went: ReturnType<typeof wentSummary>; rest: number; now: Date; enterDelay: number | null }) {
+  const round = rest > 0
+  return (
+    <section
+      className={`rv-done${enterDelay !== null ? ' rv-enter' : ''}`}
+      style={enterDelay ? ({ '--rv-delay': `${enterDelay}ms` } as CSSProperties) : undefined}
+      aria-labelledby="rv-dh"
+    >
+      <p className="rc-rk">{round ? 'Round done' : 'Done for today'}</p>
+      <h2 id="rv-dh">{went.cards === 1 ? '1 card, filed' : `${went.cards} cards, all filed`}</h2>
+      <p className="rv-dm">
+        Each one comes back just before you&rsquo;d forget it.{round ? ` ${rest} more ${rest === 1 ? 'is' : 'are'} still due today.` : ''}
+      </p>
+      {went.piles.length > 0 && (
+        <ul className="rv-went">
+          {went.piles.map((p) => (
+            <li key={p.key}>
+              <span className="rv-mini" aria-hidden="true" />
+              <span><b>{placeName(p.key, now)}</b><small>{cardsWord(p.count)}</small></span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {went.again > 0 && (
+        <p className="rv-dn">
+          {went.again === 1 ? 'The one you forgot came round again.' : `The ${went.again} you forgot came round again.`}
+        </p>
+      )}
+    </section>
+  )
+}
+

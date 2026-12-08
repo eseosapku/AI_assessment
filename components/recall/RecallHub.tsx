@@ -28,8 +28,8 @@ const REVIEW_HREF = '/recall/review'
  * request: the route checks "not carded yet" and then inserts, so two at once
  * would each card the same quiz.
  */
-const backfills = new Map<string, Promise<unknown>>()
-function backfillOnce(userId: string): Promise<unknown> {
+const backfills = new Map<string, Promise<{ decksAdded: number; cardsAdded: number }>>()
+function backfillOnce(userId: string): Promise<{ decksAdded: number; cardsAdded: number }> {
   let p = backfills.get(userId)
   if (!p) {
     p = backfillRecall(userId).finally(() => backfills.delete(userId))
@@ -75,22 +75,33 @@ export default function RecallHub() {
   const [attempt, setAttempt] = useState(0)
   const [retrying, setRetrying] = useState(false)
 
+  // The summary loads straight away; backfill runs beside it (it can wait up to 30 s on its lock) and, only if it
+  // carded something new, the summary loads once more. A slow first answer never overwrites a newer one.
   useEffect(() => {
     if (!user?.id) return
+    const userId = user.id
     let live = true
-    ;(async () => {
-      await backfillOnce(user.id).catch(() => undefined)
+    let asked = 0
+    let shown = 0
+    const load = async () => {
+      const mine = ++asked
       try {
-        const s = await fetchRecallSummary(user.id)
-        if (!live) return
+        const s = await fetchRecallSummary(userId)
+        if (!live || mine < shown) return
+        shown = mine
         setSummary(s)
         setFailed(false)
       } catch {
-        if (live) setFailed(true)
+        if (live && mine === asked) setFailed(true)
       } finally {
-        if (live) setRetrying(false)
+        if (live && mine === asked) setRetrying(false)
       }
-    })()
+    }
+    void load()
+    backfillOnce(userId).then(
+      (r) => { if (live && (r.cardsAdded > 0 || r.decksAdded > 0)) void load() },
+      () => undefined,
+    )
     return () => {
       live = false
     }

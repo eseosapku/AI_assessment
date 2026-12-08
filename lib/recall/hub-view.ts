@@ -117,6 +117,26 @@ export function isoDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+/** Whole local calendar days from `now` to `day` (0 = later today, 1 = tomorrow), however late in the day it is. */
+export function daysUntil(day: Date, now: Date): number {
+  return Math.round((Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000)
+}
+
+/**
+ * The Coming back pile a card is counted on, by its due date and interval: the same buckets as bucketForecast
+ * (lib/recall/forecast.ts) read through comingBackPiles, so a rated card hops into the pile the hub will count it on.
+ * Due now or earlier, or later today: 'today'. An interval of 21 days or more: 'kept'. Tomorrow to six days out:
+ * that local date ("2026-12-11"). Further: 'later'.
+ */
+export function pileKeyFor(due: Date | string, intervalDays: number | string, now: Date): string {
+  const d = due instanceof Date ? due : new Date(due)
+  if (!Number.isFinite(d.getTime()) || d.getTime() <= now.getTime()) return 'today'
+  if (Number(intervalDays) >= 21) return 'kept'
+  const off = daysUntil(d, now)
+  if (off <= 0) return 'today'
+  return off <= 6 ? isoDay(d) : 'later'
+}
+
 /** One pile of Coming back. `key` is its stable data-day value: 'today', the day's ISO date, 'later' or 'kept'. */
 export type ComingBackPile = {
   key: string
@@ -135,13 +155,15 @@ export type ComingBackPile = {
  * The nine piles of Coming back, left to right: Today, the next six days, Later (1 to 3 weeks), Kept for good.
  * Today is forecast.today (due now) plus days[0] (later today); the day piles are days[1..6], keyed by their own dates
  * (the student's local calendar), so the review can find a pile by date. Missing days are filled from `now`.
+ * `added` (the review): cards filed this session, by pile key, counted on their piles too.
  */
-export function comingBackPiles(forecast: RecallForecast, now: Date = new Date()): ComingBackPile[] {
+export function comingBackPiles(forecast: RecallForecast, now: Date = new Date(), added?: Readonly<Record<string, number>>): ComingBackPile[] {
   const days = forecast.days ?? []
   const n = (v: unknown) => Math.max(0, Number(v) || 0)
+  const plus = (key: string) => n(added?.[key])
   const today = localDay(days[0]?.date) ?? new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const laterToday = n(days[0]?.count)
-  const todayCount = n(forecast.today) + laterToday
+  const todayCount = n(forecast.today) + laterToday + plus('today')
   const piles: ComingBackPile[] = [{
     key: 'today',
     count: todayCount,
@@ -154,9 +176,10 @@ export function comingBackPiles(forecast: RecallForecast, now: Date = new Date()
     const d = localDay(days[i]?.date) ?? new Date(today.getFullYear(), today.getMonth(), today.getDate() + i)
     const name = `${DN[d.getDay()]} ${d.getDate()}`
     const full = `${DF[d.getDay()]} ${d.getDate()} ${MONTH[d.getMonth()]}`
-    const count = n(days[i]?.count)
+    const key = localDay(days[i]?.date) ? String(days[i].date) : isoDay(d)
+    const count = n(days[i]?.count) + plus(key)
     piles.push({
-      key: localDay(days[i]?.date) ? String(days[i].date) : isoDay(d),
+      key,
       count,
       label: i === 1 ? 'Tomorrow' : name,
       sub: i === 1 ? name : '',
@@ -164,8 +187,8 @@ export function comingBackPiles(forecast: RecallForecast, now: Date = new Date()
       spoken: `${i === 1 ? `Tomorrow, ${full}` : full}: ${cardsWord(count)}`,
     })
   }
-  const later = n(forecast.later)
-  const kept = n(forecast.kept)
+  const later = n(forecast.later) + plus('later')
+  const kept = n(forecast.kept) + plus('kept')
   piles.push({ key: 'later', count: later, label: 'Later', sub: '1–3 weeks', short: 'Later', spoken: `Later, in 1 to 3 weeks: ${cardsWord(later)}` })
   piles.push({ key: 'kept', count: kept, label: 'Kept for good', sub: 'a month or more', short: 'Kept', spoken: `Kept for good, back in a month or more: ${cardsWord(kept)}` })
   return piles
