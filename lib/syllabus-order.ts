@@ -16,6 +16,8 @@ export function compareSyllabusNames(a: string, b: string): number {
   const [ga, na, sa] = syllabusSortKey(a)
   const [gb, nb, sb] = syllabusSortKey(b)
   if (ga !== gb) return ga - gb
+  // Unnumbered names keep their input (book) order: the stable sort leaves them alone.
+  if (ga === 1) return 0
   if (na !== nb) return na - nb
   return sa.localeCompare(sb)
 }

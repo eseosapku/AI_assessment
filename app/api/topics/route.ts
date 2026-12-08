@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
         }
 
         const result = await db.query(
-            'SELECT topic_id, textbook_id, topic FROM topics WHERE textbook_id = $1',
+            'SELECT topic_id, textbook_id, topic FROM topics WHERE textbook_id = $1 ORDER BY topic_id',
             [textbookId]
         )
 
