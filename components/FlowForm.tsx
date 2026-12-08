@@ -1,5 +1,4 @@
 'use client'
-import { fetchAssessment } from '@/lib/assessment-request'
 
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight, Check, Loader2, Send, Sparkles, ArrowLeft } from 'lucide-react'
@@ -14,10 +13,8 @@ import {
 } from '@/lib/generation-progress'
 import { useRouter } from 'next/navigation'
 import { useAuth } from './AuthProvider'
-import { createAiJob, triggerAiJobExecution, waitForAiJob } from '@/lib/client-ai-jobs'
-import { completeShortQuiz } from '@/lib/quiz-top-up'
+import { runGeneration, PaymentRequiredError } from '@/lib/practice/generate'
 import { useSubscription } from '@/components/SubscriptionProvider'
-import { isPaymentRequiredResponse } from '@/lib/subscription'
 import { subjectFromTextbookName, filterAliasTextbooks, withDisplaySubjectNames } from '@/lib/textbook-subject'
 import { subjectArt } from '@/lib/studio/subjectArt'
 import { CURRICULUM_REGISTRY, curriculaForCountry } from '@/lib/curriculum-registry'
@@ -167,7 +164,6 @@ const QUESTION_TYPES = [
 ]
 
 const AI_MODEL = { id: 'amazon.nova-lite-v1:0', label: 'Nova Lite', badge: 'AWS' }
-const USE_ASYNC_AI_JOBS = process.env.NEXT_PUBLIC_USE_ASYNC_AI_JOBS === 'true'
 
 // Shared pill button: highlighted when selected, clean when not
 function OptionButton({
@@ -1030,39 +1026,18 @@ export default function FlowForm({ onClose, initialSourceMode = 'curriculum' }: 
           : {}),
       }
       let data: any = null
-
-      if (USE_ASYNC_AI_JOBS) {
-        const job = await createAiJob('generate_assessment', requestPayload)
-        await triggerAiJobExecution(job.id)
-        data = await waitForAiJob<any>(job.id, {
-          timeoutMs: 20 * 60_000,
-          pollIntervalMs: 2500,
-          signal: controller.signal,
-        })
-      } else {
-        const response = await fetchAssessment('/api/generate-assessment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(requestPayload),
-          signal: controller.signal,
-        })
-        const text = await response.text()
-        if (!text) throw new Error('Server returned an empty response. Please try again.')
-        data = JSON.parse(text)
-        if (!response.ok) {
-          if (isPaymentRequiredResponse(response.status, data)) {
-            setError('')
-            setShowSubscribeCta(true)
-            await refresh()
-            handlePaymentRequired('assessment')
-            return
-          }
-          throw new Error(data.error || 'Failed to generate assessment')
+      try {
+        data = await runGeneration(requestPayload, { signal: controller.signal, onTopUp: setToppingUp })
+      } catch (e) {
+        if (e instanceof PaymentRequiredError) {
+          setError('')
+          setShowSubscribeCta(true)
+          await refresh()
+          handlePaymentRequired('assessment')
+          return
         }
+        throw e
       }
-
-      // A quiz that came back short is topped up before it opens (lib/quiz-top-up.ts).
-      data = await completeShortQuiz(data, requestPayload, { signal: controller.signal, onTopUp: setToppingUp })
       if (controller.signal.aborted) return
 
       await refresh()
