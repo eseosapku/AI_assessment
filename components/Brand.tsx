@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import Image from 'next/image'
 
 /**
@@ -9,10 +10,13 @@ import Image from 'next/image'
  */
 
 export function SquareMark({ className = 'w-9 h-9' }: { className?: string }) {
+  // Its own gradient id per mark. With one shared id, a second mark (the phone's top row) painted
+  // with the first one's gradient, which sits in the hidden sidebar on a phone, so it drew nothing.
+  const grad = `ss-mark-grad-${useId().replace(/:/g, '')}`
   return (
     <span className={`relative inline-flex shrink-0 items-center justify-center ${className}`}>
       <svg viewBox="0 0 40 40" fill="none" className="h-full w-full">
-        <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="url(#ss-mark-grad)" />
+        <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill={`url(#${grad})`} />
         <rect
           x="1.5"
           y="1.5"
@@ -30,7 +34,7 @@ export function SquareMark({ className = 'w-9 h-9' }: { className?: string }) {
           <rect x="21.5" y="21.5" width="8" height="8" rx="2.4" fillOpacity="0.96" />
         </g>
         <defs>
-          <linearGradient id="ss-mark-grad" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+          <linearGradient id={grad} x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
             <stop stopColor="#2ACBF2" />
             <stop offset="1" stopColor="#0C86CE" />
           </linearGradient>

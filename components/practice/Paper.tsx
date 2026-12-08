@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import { forwardRef, useRef, ViewTransition, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { AlertCircle, ArrowRight, Check, ChevronDown, Lock, Plus, X } from 'lucide-react'
 import { familyFor } from '@/lib/studylab/subjectFamily'
 import { partsLine, type Answers, type Difficulty, type PaperLine, type PaperSettings, type Style, type Timer } from '@/lib/practice/paper'
@@ -37,6 +37,13 @@ export type PaperView = {
 }
 
 const COUNT_STYLE: Record<Style, string> = { practice: 'Test Style (Textbooks)', exam: 'Exam Style (Past Papers)' }
+
+/**
+ * Whether the paper is the phone's bar right now. `phone` comes from an effect, so it is still false on
+ * the render a move from Home commits; the page only ever renders in the browser (the studio layout waits
+ * for sign-in), so the query can be read here.
+ */
+const barNow = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches
 
 /** `inert` as a boolean: the app router renders with Next's own React 19, but the installed React 18 types do not list it. */
 const inert = (on: boolean) => (on ? ({ inert: true } as unknown as HTMLAttributes<HTMLElement>) : {})
@@ -138,84 +145,90 @@ const Paper = forwardRef<HTMLDivElement, {
   const shut = inert(p.phone && !p.open)
 
   return (
-    <div ref={ref} className={`pb-paper${p.open ? ' pb-open' : ''}`} data-phase={phase}>
-      <div className="pb-sheet pb-sheet-b" aria-hidden="true" />
-      <article className="pb-sheet pb-sheet-f" aria-label="Your quiz paper">
-        <div className="pb-sh-top" {...shut}>
-          <span className="pb-sh-kind">{view.kind}</span>
-          <span className={`pb-stat${phase === 'writing' ? ' pb-is-w' : phase === 'ready' || (phase === 'idle' && view.status && view.ok) ? ' pb-is-r' : ''}`}>
-            {phase === 'writing' ? 'Writing' : phase === 'ready' ? <><Check aria-hidden="true" />Ready {'·'} {plural(p.summary?.marks ?? 0, 'mark')}</> : view.status ?? (view.ok ? 'Draft' : 'Empty')}
-          </span>
-        </div>
-        <h2 className={`pb-sh-title${view.ghost ? ' pb-ghost' : ''}`} {...shut}>{view.title}</h2>
-        <p className="pb-sh-meta" {...shut}>{view.meta}</p>
-        <div className="pb-sh-body" {...shut}>
-          {view.body !== undefined ? view.body : view.lines.length ? (
-            <Lines lines={view.lines} max={p.maxLines} onUnpick={p.onUnpick} locked={phase === 'writing' || !!view.fixedLines} />
-          ) : (
-            <div className="pb-slot"><Plus aria-hidden="true" />{view.empty}</div>
-          )}
-        </div>
-        <div className="pb-sh-opts" {...shut}>
-          {phase === 'idle' && p.error && (
-            <p className="pb-op-err" role="alert"><AlertCircle aria-hidden="true" /><span><b>That didn{'’'}t work.</b> {p.error}</span></p>
-          )}
-          {phase === 'idle' && view.note}
-          {phase === 'idle' && view.note === undefined && (
-            <>
-              <Seg k="style" label="Style" hint={STYLE_HINT[s.style]} items={(['practice', 'exam'] as Style[]).map((v) => [v, STYLE_NAME[v]])} value={s.style} onChange={p.onStyle} />
-              <Seg k="count" label="Questions" hint={countHint(s.style, s.count)} items={questionCountChoices(COUNT_STYLE[s.style]).map((n) => [n, String(n)])} value={s.count} onChange={(count) => p.onSet({ count })} />
-              {exam ? (
-                <div className="pb-op">
-                  <p className="pb-op-h"><span>Answers</span></p>
-                  <p className="pb-op-off"><Lock aria-hidden="true" />Exam style sets these, as the real paper does.</p>
-                </div>
-              ) : (
-                <Seg k="answers" label="Answers" hint={ANSWER_HINT[s.answers]} wrap items={(Object.keys(ANSWER_NAME) as Answers[]).map((v) => [v, ANSWER_NAME[v]])} value={s.answers} onChange={(answers) => p.onSet({ answers })} />
-              )}
-              <Seg k="diff" label="Difficulty" hint={DIFF_HINT[s.difficulty]} items={(Object.keys(DIFF_NAME) as Difficulty[]).map((v) => [v, DIFF_NAME[v]])} value={s.difficulty} onChange={(difficulty) => p.onSet({ difficulty })} />
-              <Seg<Timer> k="timer" label="Timer" hint={timerHint(s.timer)} items={TIMERS.map((t) => [t, timerName(t)])} value={s.timer} onChange={(timer) => p.onSet({ timer })} />
-            </>
-          )}
-          {phase === 'writing' && (
-            <div className="pb-wp pb-in">
-              <p className="pb-wp-h">Writing your questions</p>
-              <div className="pb-wp-bar" aria-hidden="true"><span className="pb-wp-fill" style={{ transform: `scaleX(${Math.max(0.02, p.progressPct / 100)})` }} /></div>
-              <p className="pb-wp-s">{settingsWords(s)}<br />{p.progressMessage}</p>
-            </div>
-          )}
-          {phase === 'ready' && p.summary && (
-            <div className="pb-wp pb-in" role="status">
-              <p className="pb-wp-h"><Check aria-hidden="true" />Your paper is ready</p>
-              <dl className="pb-wp-sum">
-                <div><dt>Questions</dt><dd>{p.summary.questions}{p.summary.parts ? ' with parts' : ''}</dd></div>
-                <div><dt>Marks</dt><dd>{p.summary.marks}</dd></div>
-                <div><dt>{s.timer === 'ai' ? 'Time, about' : 'Time'}</dt><dd>{p.summary.minutes ? `${p.summary.minutes} min` : '—'}</dd></div>
-              </dl>
-              <p className="pb-wp-s">{settingsWords(s)}</p>
-              <button type="button" className="pb-lnk pb-sm" onClick={p.onReopts}>Change the settings</button>
-            </div>
-          )}
-        </div>
-        <p className="sr-only" aria-live="polite">{p.announce}</p>
-        <div className="pb-sh-foot">
-          {p.phone ? (
-            <button type="button" className="pb-sh-sum" aria-expanded={p.open} aria-label={p.open ? 'Hide your paper' : 'Show your paper'} onClick={p.onToggle}>
-              <span>{sum}</span><ChevronDown className="pb-chv" aria-hidden="true" />
+    // Home's Create card is this paper too (components/studio/home/CreateCard.tsx, same name), so the
+    // move from Home carries it here. `default="none"`: nothing on Practice itself animates it. Not on a
+    // phone: there the paper is a bar pinned above the phone menu, mostly off screen, and carried across
+    // it would cover the menu for the length of the move. Without a pair, Home's card moves with the page.
+    <ViewTransition name="quiz-paper" share={p.phone || barNow() ? 'none' : 'quiz-paper'} default="none">
+      <div ref={ref} className={`pb-paper${p.open ? ' pb-open' : ''}`} data-phase={phase}>
+        <div className="pb-sheet pb-sheet-b" aria-hidden="true" />
+        <article className="pb-sheet pb-sheet-f" aria-label="Your quiz paper">
+          <div className="pb-sh-top" {...shut}>
+            <span className="pb-sh-kind">{view.kind}</span>
+            <span className={`pb-stat${phase === 'writing' ? ' pb-is-w' : phase === 'ready' || (phase === 'idle' && view.status && view.ok) ? ' pb-is-r' : ''}`}>
+              {phase === 'writing' ? 'Writing' : phase === 'ready' ? <><Check aria-hidden="true" />Ready {'·'} {plural(p.summary?.marks ?? 0, 'mark')}</> : view.status ?? (view.ok ? 'Draft' : 'Empty')}
+            </span>
+          </div>
+          <h2 className={`pb-sh-title${view.ghost ? ' pb-ghost' : ''}`} {...shut}>{view.title}</h2>
+          <p className="pb-sh-meta" {...shut}>{view.meta}</p>
+          <div className="pb-sh-body" {...shut}>
+            {view.body !== undefined ? view.body : view.lines.length ? (
+              <Lines lines={view.lines} max={p.maxLines} onUnpick={p.onUnpick} locked={phase === 'writing' || !!view.fixedLines} />
+            ) : (
+              <div className="pb-slot"><Plus aria-hidden="true" />{view.empty}</div>
+            )}
+          </div>
+          <div className="pb-sh-opts" {...shut}>
+            {phase === 'idle' && p.error && (
+              <p className="pb-op-err" role="alert"><AlertCircle aria-hidden="true" /><span><b>That didn{'’'}t work.</b> {p.error}</span></p>
+            )}
+            {phase === 'idle' && view.note}
+            {phase === 'idle' && view.note === undefined && (
+              <>
+                <Seg k="style" label="Style" hint={STYLE_HINT[s.style]} items={(['practice', 'exam'] as Style[]).map((v) => [v, STYLE_NAME[v]])} value={s.style} onChange={p.onStyle} />
+                <Seg k="count" label="Questions" hint={countHint(s.style, s.count)} items={questionCountChoices(COUNT_STYLE[s.style]).map((n) => [n, String(n)])} value={s.count} onChange={(count) => p.onSet({ count })} />
+                {exam ? (
+                  <div className="pb-op">
+                    <p className="pb-op-h"><span>Answers</span></p>
+                    <p className="pb-op-off"><Lock aria-hidden="true" />Exam style sets these, as the real paper does.</p>
+                  </div>
+                ) : (
+                  <Seg k="answers" label="Answers" hint={ANSWER_HINT[s.answers]} wrap items={(Object.keys(ANSWER_NAME) as Answers[]).map((v) => [v, ANSWER_NAME[v]])} value={s.answers} onChange={(answers) => p.onSet({ answers })} />
+                )}
+                <Seg k="diff" label="Difficulty" hint={DIFF_HINT[s.difficulty]} items={(Object.keys(DIFF_NAME) as Difficulty[]).map((v) => [v, DIFF_NAME[v]])} value={s.difficulty} onChange={(difficulty) => p.onSet({ difficulty })} />
+                <Seg<Timer> k="timer" label="Timer" hint={timerHint(s.timer)} items={TIMERS.map((t) => [t, timerName(t)])} value={s.timer} onChange={(timer) => p.onSet({ timer })} />
+              </>
+            )}
+            {phase === 'writing' && (
+              <div className="pb-wp pb-in">
+                <p className="pb-wp-h">Writing your questions</p>
+                <div className="pb-wp-bar" aria-hidden="true"><span className="pb-wp-fill" style={{ transform: `scaleX(${Math.max(0.02, p.progressPct / 100)})` }} /></div>
+                <p className="pb-wp-s">{settingsWords(s)}<br />{p.progressMessage}</p>
+              </div>
+            )}
+            {phase === 'ready' && p.summary && (
+              <div className="pb-wp pb-in" role="status">
+                <p className="pb-wp-h"><Check aria-hidden="true" />Your paper is ready</p>
+                <dl className="pb-wp-sum">
+                  <div><dt>Questions</dt><dd>{p.summary.questions}{p.summary.parts ? ' with parts' : ''}</dd></div>
+                  <div><dt>Marks</dt><dd>{p.summary.marks}</dd></div>
+                  <div><dt>{s.timer === 'ai' ? 'Time, about' : 'Time'}</dt><dd>{p.summary.minutes ? `${p.summary.minutes} min` : '—'}</dd></div>
+                </dl>
+                <p className="pb-wp-s">{settingsWords(s)}</p>
+                <button type="button" className="pb-lnk pb-sm" onClick={p.onReopts}>Change the settings</button>
+              </div>
+            )}
+          </div>
+          <p className="sr-only" aria-live="polite">{p.announce}</p>
+          <div className="pb-sh-foot">
+            {p.phone ? (
+              <button type="button" className="pb-sh-sum" aria-expanded={p.open} aria-label={p.open ? 'Hide your paper' : 'Show your paper'} onClick={p.onToggle}>
+                <span>{sum}</span><ChevronDown className="pb-chv" aria-hidden="true" />
+              </button>
+            ) : (
+              <p className="pb-sh-sum"><span>{sum}</span></p>
+            )}
+            <button type="button" className="pb-go" data-st={st} data-off={st === 'off' && view.begin ? 'begin' : undefined} aria-disabled={st === 'busy' || st === 'off'} aria-label={goLabel} onClick={p.onGo}>
+              <span className="pb-go-l pb-l-create" aria-hidden="true">Create</span>
+              <span className="pb-go-l pb-l-busy" aria-hidden="true">Writing{'…'}</span>
+              <span className="pb-go-l pb-l-start" aria-hidden="true">Start quiz<ArrowRight /></span>
+              <span className="pb-go-l pb-l-begin" aria-hidden="true">Start<ArrowRight /></span>
+              <span className="pb-go-l pb-l-continue" aria-hidden="true">Continue<ArrowRight /></span>
             </button>
-          ) : (
-            <p className="pb-sh-sum"><span>{sum}</span></p>
-          )}
-          <button type="button" className="pb-go" data-st={st} data-off={st === 'off' && view.begin ? 'begin' : undefined} aria-disabled={st === 'busy' || st === 'off'} aria-label={goLabel} onClick={p.onGo}>
-            <span className="pb-go-l pb-l-create" aria-hidden="true">Create</span>
-            <span className="pb-go-l pb-l-busy" aria-hidden="true">Writing{'…'}</span>
-            <span className="pb-go-l pb-l-start" aria-hidden="true">Start quiz<ArrowRight /></span>
-            <span className="pb-go-l pb-l-begin" aria-hidden="true">Start<ArrowRight /></span>
-            <span className="pb-go-l pb-l-continue" aria-hidden="true">Continue<ArrowRight /></span>
-          </button>
-        </div>
-      </article>
-    </div>
+          </div>
+        </article>
+      </div>
+    </ViewTransition>
   )
 })
 

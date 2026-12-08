@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Bell, CalendarClock, Check, Flame, GraduationCap } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import { useNotifications } from '@/lib/hooks/useNotifications'
@@ -22,7 +22,7 @@ export default function NotificationBell() {
   const { items, readIds, unreadCount, markOne, markAllRead } = useNotifications(user)
   const [open, setOpen] = useState(false)
   usePopoverBehavior({ open, onClose: () => setOpen(false) })
-  const [pos, setPos] = useState<{ top: number; right: number } | null>(null)
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left?: number; right?: number } | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -31,10 +31,25 @@ export default function NotificationBell() {
     window.addEventListener(CLOSE_NOTIFICATIONS_EVENT, close)
     return () => window.removeEventListener(CLOSE_NOTIFICATIONS_EVENT, close)
   }, [])
+  // The bell lives in the frame (the sidebar's foot, or the phone's top row), which
+  // stays put across pages: a page change, Back included, closes the list.
+  const pathname = usePathname()
+  useEffect(() => setOpen(false), [pathname])
 
   const place = () => {
     const r = btnRef.current?.getBoundingClientRect()
-    if (r) setPos({ top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) })
+    if (!r) return
+    // In the sidebar's foot (a computer) the bell sits low on the left: the list
+    // opens beside the sidebar, its foot level with the bell. In the phone's top
+    // row it hangs below the bell, from the right.
+    if (r.top > window.innerHeight / 2) {
+      const left = r.right + 12 + 340 <= window.innerWidth ? r.right + 12 : 12
+      setPos({ bottom: Math.max(12, window.innerHeight - r.bottom), left })
+    } else {
+      // Kept on screen: on a phone the bell is not the last thing in its row.
+      const width = Math.min(340, window.innerWidth - 24)
+      setPos({ top: r.bottom + 8, right: Math.min(Math.max(12, window.innerWidth - r.right), window.innerWidth - 12 - width) })
+    }
   }
 
   const toggle = () => {
@@ -87,7 +102,7 @@ export default function NotificationBell() {
               role="dialog"
               aria-label="Notifications"
               className="fixed z-[61] w-[340px] max-w-[calc(100vw-24px)] overflow-hidden rounded-[18px] border border-ss-line bg-ss-panel shadow-[0_24px_60px_-20px_rgba(20,60,90,.5)]"
-              style={{ top: pos.top, right: pos.right }}
+              style={pos}
             >
               <div className="flex items-center justify-between border-b border-ss-line px-4 py-3">
                 <p className="text-[14px] font-extrabold text-ss-ink">Notifications</p>

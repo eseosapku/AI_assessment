@@ -1,24 +1,41 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { ViewTransition, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
-import ProfileSidebar from '@/components/ProfileSidebar'
 import ProductTour from './ProductTour'
 import { SideNav, MobileNav } from './SideNav'
 import { TopBar } from './TopBar'
+import { useActiveReferral, useWide } from './Account'
 import { showHomeTour } from '@/lib/product-tour'
-import { closeNotifications } from '@/lib/studio/menu-events'
+
+/**
+ * Page moves. Only the page content moves: the frame (sidebar, the phone's top
+ * row and menu) sits outside this boundary and never moves. A navigation typed
+ * 'nav-down' or 'nav-up' (lib/nav-direction.ts; the menu links and
+ * instrumentation-client.ts add the type) crossfades the content with a small
+ * slide that way, styled in app/globals.css. Everything else, including every
+ * in-page transition, is 'none': nothing animates and nothing waits.
+ *
+ * The boundary sits in the layout, which persists across navigations, so the
+ * page swap reaches it as an update, not as an enter and an exit (the Next
+ * view-transitions guide). It wraps <main> itself, the scrolling column, so the
+ * snapshot is one viewport-sized picture however long the page is. Back and
+ * Forward can't move through React; lib/studio/history-moves.ts plays theirs on
+ * the same column, by its id.
+ */
+const PAGE_MOVE = { 'nav-down': 'nav-down', 'nav-up': 'nav-up', default: 'none' }
 
 export default function AppShell({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
   const { user } = useAuth()
   const pathname = usePathname()
-  const [profileOpen, setProfileOpen] = useState(false)
   const firstName = user?.name?.split(' ')[0] ?? 'You'
+  const wide = useWide()
+  const referral = useActiveReferral(user?.id)
 
   return (
     // Fixed-height frame: the shell never scrolls; only the main column does, so
-    // the sidebar + top bar stay put.
+    // the sidebar (and the phone's top row) stay put.
     <div className="relative h-[100dvh] overflow-hidden bg-ss-canvas p-3 sm:p-6">
       {/* First stop for a keyboard user, so the sidebar is not re-traversed on
           every page. */}
@@ -35,22 +52,21 @@ export default function AppShell({ children, rail }: { children: ReactNode; rail
           rail ? 'xl:grid-cols-[248px_1fr_320px]' : ''
         }`}
       >
-        <SideNav />
+        <SideNav referral={referral} bell={wide} />
         {/* The column is a plain div, not <main>. A <header> nested inside
             <main> is not a banner landmark — the implicit role is scoped away —
-            so putting the top bar inside it would have left the shell with no
-            banner at all, however the tag was written. Header and main are
-            siblings here, which is what makes both landmarks real. */}
+            so the phone's top row sits beside <main>, not in it. On a computer
+            there is no top bar (owner, 2026-12-08): the page starts at the top,
+            and the account and the bell are in the sidebar's foot. */}
         <div className="flex min-w-0 flex-col overflow-hidden">
-          <div className="shrink-0 px-5 pt-5 sm:px-6 sm:pt-6">
-            <TopBar firstName={firstName} onProfile={() => { closeNotifications(); setProfileOpen(true) }} />
-          </div>
-          <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto px-5 pb-24 outline-none sm:px-6 sm:pb-8 lg:pb-6">{children}</main>
+          <TopBar userId={user?.id} name={user?.name} firstName={firstName} referral={referral} bell={!wide} />
+          <ViewTransition update={PAGE_MOVE} default="none">
+            <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto px-5 pb-24 pt-2 outline-none sm:px-6 sm:pb-8 lg:pb-6 lg:pt-6">{children}</main>
+          </ViewTransition>
         </div>
         {rail && <aside aria-label="Related information" className="hidden overflow-y-auto border-l border-ss-line bg-[color:var(--ss-canvas)]/40 p-5 xl:block">{rail}</aside>}
       </div>
       <MobileNav />
-      <ProfileSidebar isOpen={profileOpen} onClose={() => setProfileOpen(false)} />
       {/* Runs once, and only inside the signed-in shell where the sidebar it
           points at actually exists. */}
       {showHomeTour(pathname) && <ProductTour />}

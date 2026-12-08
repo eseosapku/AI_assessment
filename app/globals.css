@@ -1873,3 +1873,105 @@
 .dark .ss-tour-hole {
   box-shadow: 0 0 0 2px var(--ss-accent-bright), 0 0 16px 4px color-mix(in srgb, var(--ss-accent-bright) 50%, transparent), 0 0 0 9999px rgba(0, 0, 0, 0.7);
 }
+
+/* ── Page moves ───────────────────────────────────────────────────────────
+ * React's <ViewTransition> (components/studio/AppShell.tsx) gives the page
+ * content the class nav-down or nav-up when a navigation goes down or up the
+ * menu (lib/nav-direction.ts). The old content fades out drifting 6px the way
+ * the menu was travelled; the new content fades in from 8px back. The frame
+ * outside the boundary does not move. Transform and opacity only; nothing loops.
+ * The quiz paper (Home's Create card, Practice's paper) shares one name, so it
+ * carries from one page to the other as the content moves around it. */
+::view-transition {
+  /* Clicks during a move reach the live page (the Next view-transitions guide). */
+  pointer-events: none;
+}
+::view-transition-group(root),
+::view-transition-group(.nav-down),
+::view-transition-group(.nav-up),
+::view-transition-group(.quiz-paper) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+::view-transition-old(.nav-down),
+::view-transition-old(.nav-up) {
+  animation: 220ms cubic-bezier(.2, .8, .2, 1) both ss-move-out;
+}
+::view-transition-new(.nav-down),
+::view-transition-new(.nav-up) {
+  animation: 220ms cubic-bezier(.2, .8, .2, 1) both ss-move-in;
+}
+/* The phone menu sits over the bottom of the content column, so the moving
+   content would cover it. It is named (components/studio/SideNav.tsx) and held
+   still on top, as the Next guide anchors a header; the lit item switches at once. */
+::view-transition-group(ss-phone-nav) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(ss-phone-nav) {
+  display: none;
+}
+::view-transition-new(ss-phone-nav) {
+  animation: none;
+}
+/* Down the menu, the page rises into place; up the menu, it settles down. */
+::view-transition-old(.nav-down) { --ss-move-out: -6px; }
+::view-transition-new(.nav-down) { --ss-move-in: 8px; }
+::view-transition-old(.nav-up) { --ss-move-out: 6px; }
+::view-transition-new(.nav-up) { --ss-move-in: -8px; }
+
+@keyframes ss-move-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(var(--ss-move-out, 0px)); }
+}
+@keyframes ss-move-in {
+  from { opacity: 0; transform: translateY(var(--ss-move-in, 0px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ss-fade-out {
+  to { opacity: 0; }
+}
+@keyframes ss-fade-in {
+  from { opacity: 0; }
+}
+
+/* Reduced motion, from the OS or from Settings (lib/a11y-preferences.ts):
+   opacity only, 120ms. The paper does not travel; it fades where it lands. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-group(.nav-down),
+  ::view-transition-group(.nav-up),
+  ::view-transition-group(.quiz-paper) {
+    animation: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-old(.nav-down),
+  ::view-transition-old(.nav-up),
+  ::view-transition-old(.quiz-paper) {
+    animation: 120ms ease-out both ss-fade-out;
+  }
+  ::view-transition-new(root),
+  ::view-transition-new(.nav-down),
+  ::view-transition-new(.nav-up),
+  ::view-transition-new(.quiz-paper) {
+    animation: 120ms ease-out both ss-fade-in;
+  }
+}
+:root[data-a11y-motion='reduced']::view-transition-group(root),
+:root[data-a11y-motion='reduced']::view-transition-group(.nav-down),
+:root[data-a11y-motion='reduced']::view-transition-group(.nav-up),
+:root[data-a11y-motion='reduced']::view-transition-group(.quiz-paper) {
+  animation: none;
+}
+:root[data-a11y-motion='reduced']::view-transition-old(root),
+:root[data-a11y-motion='reduced']::view-transition-old(.nav-down),
+:root[data-a11y-motion='reduced']::view-transition-old(.nav-up),
+:root[data-a11y-motion='reduced']::view-transition-old(.quiz-paper) {
+  animation: 120ms ease-out both ss-fade-out;
+}
+:root[data-a11y-motion='reduced']::view-transition-new(root),
+:root[data-a11y-motion='reduced']::view-transition-new(.nav-down),
+:root[data-a11y-motion='reduced']::view-transition-new(.nav-up),
+:root[data-a11y-motion='reduced']::view-transition-new(.quiz-paper) {
+  animation: 120ms ease-out both ss-fade-in;
+}
