@@ -57,8 +57,9 @@ export function useActiveClass() {
   }, [])
 
   const makeMine = useCallback(
-    async (c: ClassChoice) => {
-      await updateProfile({ className: normalizeClassName(c.className), curriculum: c.curriculum })
+    async (c: ClassChoice, opts?: { signal?: AbortSignal }) => {
+      const payload = { className: normalizeClassName(c.className), curriculum: c.curriculum }
+      await (opts ? updateProfile(payload, opts) : updateProfile(payload))
       clearBorrow()
     },
     [updateProfile, clearBorrow],

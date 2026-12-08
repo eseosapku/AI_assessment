@@ -40,7 +40,8 @@ interface AuthContextType {
   loginWithGoogle: (idToken: string) => Promise<void>
   signup: (name: string, email: string | null, studentId: string | null, password: string, className: string, role: 'student' | 'teacher', country?: CountryCode, extra?: SignupExtras) => Promise<void>
   completeProfile: (payload: CompleteProfilePayload) => Promise<void>
-  updateProfile: (payload: UpdateProfilePayload) => Promise<void>
+  /** `signal` lets a caller give up on a stalled save (the class prompt's timeout): the request is cancelled and this rejects. */
+  updateProfile: (payload: UpdateProfilePayload, opts?: { signal?: AbortSignal }) => Promise<void>
   /** Answer the one-time gender question. Declining counts as answering. */
   recordGender: (gender: Gender) => Promise<void>
   logout: () => void
@@ -191,7 +192,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push(path)
   }
 
-  const updateProfile = async (payload: UpdateProfilePayload) => {
+  const updateProfile = async (payload: UpdateProfilePayload, opts?: { signal?: AbortSignal }) => {
     if (!user?.id) {
       throw new Error('You must be logged in to update your profile.')
     }
@@ -199,7 +200,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const response = await fetch(apiUrl('/api/auth/update-profile'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: user.id, ...payload })
+      body: JSON.stringify({ userId: user.id, ...payload }),
+      signal: opts?.signal,
     })
 
     const data = await response.json().catch(() => ({}))

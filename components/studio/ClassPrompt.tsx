@@ -21,6 +21,8 @@ const ARRIVE_MS = 450
 const LEAVE_MS = 170
 /** How long the quiet "is your class now" stays. */
 const CONFIRM_MS = 4200
+/** A save that hasn't answered by now is cancelled and counts as failed, so a stalled phone connection can't hold the dialog. */
+const SAVE_TIMEOUT_MS = 15000
 
 const LINE = 'Pick your class so I can show your books.'
 const FAIL = 'Couldn’t save your class. Try again.'
@@ -113,7 +115,8 @@ export default function ClassPrompt() {
     // Belt and braces: if the profile somehow comes back without a curriculum, this session is still left alone.
     writeSnooze(snoozeUntil(Date.now()))
     setConfirm({ id: Date.now(), choice, out: false })
-    setPhase('leaving')
+    // A save that lands after "Not now" only confirms: the dialog, already gone, doesn't come back to leave again.
+    setPhase((p) => (p === 'open' ? 'leaving' : p))
   }, [])
 
   const label = confirm ? `${classLabel(confirm.choice)} is your class now.` : ''
@@ -173,16 +176,17 @@ function PromptDialog({ leaving, cls, country, onLater, onSaved }: {
     }
   }, [back])
 
-  // Modal: the focus can't wander behind it, and Escape is "Not now" wherever the focus is.
-  const latest = useRef({ leaving, saving, onLater })
-  latest.current = { leaving, saving, onLater }
+  // Modal: the focus can't wander behind it, and Escape is "Not now" wherever the focus is, even
+  // while a save is on its way (a slow save mustn't trap anyone; if it lands, it is confirmed).
+  const latest = useRef({ leaving, onLater })
+  latest.current = { leaving, onLater }
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape' || latest.current.leaving) return
       // The page's own Escape (Practice's sheets) is not for this.
       e.preventDefault()
       e.stopPropagation()
-      if (!latest.current.saving) latest.current.onLater()
+      latest.current.onLater()
     }
     const focusIn = (e: FocusEvent) => {
       const box = boxRef.current
@@ -219,16 +223,26 @@ function PromptDialog({ leaving, cls, country, onLater, onSaved }: {
     }
   }
 
+  /**
+   * Saved through `makeMine`, cancelled after SAVE_TIMEOUT_MS: a hang becomes the failure path. An
+   * AbortController and a timer rather than AbortSignal.timeout, which older Safari doesn't have.
+   * If "Not now" is pressed meanwhile, the save goes on; a late success still confirms (`onSaved`
+   * belongs to the shell's ClassPrompt, which stays mounted).
+   */
   const save = async () => {
     if (saving || leaving || !draft.ok) return
+    const choice = draft.choice
     setSaving(true)
     setFailed(false)
+    const stop = new AbortController()
+    const timer = window.setTimeout(() => stop.abort(), SAVE_TIMEOUT_MS)
     try {
-      await cls.makeMine(draft.choice)
-      onSaved(draft.choice)
+      await cls.makeMine(choice, { signal: stop.signal })
+      onSaved(choice)
     } catch {
       setFailed(true)
     } finally {
+      window.clearTimeout(timer)
       setSaving(false)
     }
   }
@@ -249,7 +263,10 @@ function PromptDialog({ leaving, cls, country, onLater, onSaved }: {
           <span className="cp-k" aria-hidden="true"><Kana pose="wave" size={64} /></span>
           <p className="cp-bub" id="cp-line">{LINE}</p>
         </div>
-        <p className="cp-fine" id="cp-fine">It decides the books in Practice, Gap Maps and Recall. You can change it in Settings.</p>
+        {/* Names the class it suggests, so a student whose stored class is out of date notices before Save. */}
+        <p className="cp-fine" id="cp-fine">
+          We have you in <b>{classLabel(cls.saved)}</b>. Right? It decides the books in Practice, Gap Maps and Recall. You can change it in Settings.
+        </p>
         <div className="cp-body">
           <ClassPicker
             mode="settings"
@@ -265,7 +282,8 @@ function PromptDialog({ leaving, cls, country, onLater, onSaved }: {
         </div>
         {failed && <p className="cz-err cp-err" role="alert">{FAIL}</p>}
         <div className="cp-foot">
-          <button type="button" className="cz-btn cz-s" disabled={saving} onClick={onLater}>Not now</button>
+          {/* Never disabled: a save that hangs must not leave the student without a way out. */}
+          <button type="button" className="cz-btn cz-s" onClick={onLater}>Not now</button>
           <button
             type="button"
             className="cz-btn cz-p cp-save"
