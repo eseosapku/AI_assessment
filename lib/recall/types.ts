@@ -16,7 +16,33 @@ export type RecallCard = RecallCardInput & {
   repetitions: number
   due_at: string
   last_reviewed_at?: string | null
+  /** 1 I forgot, 2 Almost, 3 Got it, 4 Too easy. Null until reviewed, or when the column is missing. */
+  last_rating?: number | null
   created_at: string
+}
+
+export type RecallRatingValue = 1 | 2 | 3 | 4
+
+/** What the Recall screens get for each card. Source fields are null when the card has no chapter link. */
+export type RecallCardView = RecallCard & {
+  art: string | null
+  chapter: string | null
+  sourceQuiz: string | null
+  sourceDate: string | null
+  lastRating: RecallRatingValue | null
+  /** repetitions, or 1 when the card has been reviewed but its streak was reset. */
+  timesSeen: number
+}
+
+export type RecallForecast = {
+  /** Due now or earlier. */
+  today: number
+  /** The next 6 calendar days (UTC dates), one entry each, zero days included. */
+  days: { date: string; count: number }[]
+  /** Due in 7 to 20 days. */
+  later: number
+  /** Interval of 21 days or more. */
+  kept: number
 }
 
 export type RecallDeck = {
@@ -27,11 +53,16 @@ export type RecallDeck = {
   card_count?: number
   due_count?: number
   created_at: string
+  art?: string | null
+  chapter?: string | null
+  sourceQuiz?: string | null
+  sourceDate?: string | null
 }
 
 export type RecallSummary = {
   due_today: number
   total_cards: number
   decks: RecallDeck[]
+  forecast: RecallForecast
   storage: 'database' | 'local'
 }

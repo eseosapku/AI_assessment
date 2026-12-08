@@ -35,13 +35,27 @@ export async function POST(request: NextRequest) {
       rating,
     )
 
-    const updated = await db.query(
-      `UPDATE recall_cards
-       SET ease_factor = $1, interval_days = $2, repetitions = $3, due_at = $4, last_reviewed_at = NOW()
-       WHERE id = $5 AND user_id = $6
-       RETURNING *`,
-      [next.ease_factor, next.interval_days, next.repetitions, next.due_at, cardId, userId],
-    )
+    const base = [next.ease_factor, next.interval_days, next.repetitions, next.due_at, cardId, userId]
+    let updated
+    try {
+      updated = await db.query(
+        `UPDATE recall_cards
+         SET ease_factor = $1, interval_days = $2, repetitions = $3, due_at = $4, last_reviewed_at = NOW(), last_rating = $7
+         WHERE id = $5 AND user_id = $6
+         RETURNING *`,
+        [...base, rating],
+      )
+    } catch (error) {
+      // 42703: recall_cards.last_rating is missing on an older database. Save the review without it.
+      if ((error as { code?: string })?.code !== '42703') throw error
+      updated = await db.query(
+        `UPDATE recall_cards
+         SET ease_factor = $1, interval_days = $2, repetitions = $3, due_at = $4, last_reviewed_at = NOW()
+         WHERE id = $5 AND user_id = $6
+         RETURNING *`,
+        base,
+      )
+    }
 
     return NextResponse.json({ card: updated.rows[0] })
   } catch (error: any) {

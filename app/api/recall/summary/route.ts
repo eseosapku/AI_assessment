@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { bucketForecast } from '@/lib/recall/forecast'
+import { NO_SOURCE } from '@/lib/recall/card-view'
+import { deckSources } from '@/lib/recall/sources'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -18,6 +21,10 @@ export async function GET(request: NextRequest) {
       `SELECT COUNT(*)::int AS c FROM recall_cards WHERE user_id = $1`,
       [userId],
     )
+    const cardsRes = await db.query(
+      `SELECT due_at, interval_days FROM recall_cards WHERE user_id = $1`,
+      [userId],
+    )
     const decksRes = await db.query(
       `SELECT d.id, d.user_id, d.title, d.subject, d.created_at,
               COUNT(c.id)::int AS card_count,
@@ -30,10 +37,14 @@ export async function GET(request: NextRequest) {
       [userId],
     )
 
+    const sources = await deckSources(userId, decksRes.rows.map((d: { id: string }) => d.id))
+    const decks = decksRes.rows.map((d: any) => ({ ...d, ...(sources[String(d.id)] ?? NO_SOURCE) }))
+
     return NextResponse.json({
       due_today: dueRes.rows[0]?.c ?? 0,
       total_cards: totalRes.rows[0]?.c ?? 0,
-      decks: decksRes.rows,
+      decks,
+      forecast: bucketForecast(cardsRes.rows),
       storage: 'database',
     })
   } catch (error: any) {

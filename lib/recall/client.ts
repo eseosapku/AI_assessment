@@ -1,6 +1,6 @@
 'use client'
 
-import type { RecallCard, RecallSummary } from '@/lib/recall/types'
+import type { RecallCard, RecallCardView, RecallSummary } from '@/lib/recall/types'
 import { buildMissedRecallCards } from '@/lib/recall/build-missed-cards'
 import { localAddCards, localDueCards, localReviewCard, localSummary } from '@/lib/recall/local-store'
 import { scheduleReview, type RecallRating } from '@/lib/recall/sm2'
@@ -15,12 +15,12 @@ export async function fetchRecallSummary(userId: string): Promise<RecallSummary>
   return localSummary(userId)
 }
 
-export async function fetchDueCards(userId: string): Promise<RecallCard[]> {
+export async function fetchDueCards(userId: string): Promise<RecallCardView[]> {
   try {
     const res = await fetch(`/api/recall/due?user_id=${encodeURIComponent(userId)}`, { cache: 'no-store' })
     if (res.ok) {
       const json = await res.json()
-      return json.cards ?? []
+      return json.data ?? json.cards ?? []
     }
   } catch {
     // local fallback
@@ -50,7 +50,7 @@ export async function submitReview(userId: string, card: RecallCard, rating: Rec
     // local fallback
   }
 
-  localReviewCard(userId, card.id, next)
+  localReviewCard(userId, card.id, next, rating)
 }
 
 export async function importResultToRecall(userId: string, resultId: string) {

@@ -1,5 +1,7 @@
+import { toCardView } from './card-view'
+import { bucketForecast } from './forecast'
 import { initialCardState } from './sm2'
-import type { RecallCard, RecallCardInput, RecallDeck, RecallSummary } from './types'
+import type { RecallCard, RecallCardView, RecallCardInput, RecallDeck, RecallSummary } from './types'
 
 const KEY = 'ss_recall_v1'
 
@@ -44,16 +46,18 @@ export function localSummary(userId: string): RecallSummary {
     due_today: due.length,
     total_cards: userCards.length,
     decks,
+    forecast: bucketForecast(userCards),
     storage: 'local',
   }
 }
 
-export function localDueCards(userId: string, limit = 1000): RecallCard[] {
+export function localDueCards(userId: string, limit = 1000): RecallCardView[] {
   const now = Date.now()
   return load()
     .cards.filter(c => c.user_id === userId && new Date(c.due_at).getTime() <= now)
     .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime())
     .slice(0, limit)
+    .map((c) => toCardView(c))
 }
 
 export function localAddCards(
@@ -97,11 +101,11 @@ export function localAddCards(
   return { deck, added }
 }
 
-export function localReviewCard(userId: string, cardId: string, next: Pick<RecallCard, 'ease_factor' | 'interval_days' | 'repetitions' | 'due_at'>) {
+export function localReviewCard(userId: string, cardId: string, next: Pick<RecallCard, 'ease_factor' | 'interval_days' | 'repetitions' | 'due_at'>, rating?: 1 | 2 | 3 | 4) {
   const store = load()
   const card = store.cards.find(c => c.id === cardId && c.user_id === userId)
   if (!card) return null
-  Object.assign(card, next, { last_reviewed_at: new Date().toISOString() })
+  Object.assign(card, next, { last_reviewed_at: new Date().toISOString() }, rating ? { last_rating: rating } : {})
   save(store)
   return card
 }
