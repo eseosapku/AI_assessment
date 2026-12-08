@@ -82,7 +82,7 @@ function questionLines(ctx: KanaContext): Candidate[] {
   const gets = scheduleReview(c, 3, ctx.now).interval_days
   const chapter = c.sourceQuiz ?? c.chapter
   if (ctx.again) L.push(['again', "Here's the one you forgot. Second go."])
-  if (ctx.remaining === 0) L.push(['last', 'Last card, then you\'re done for today.'.replace('\'', "'")])
+  if (ctx.remaining === 0) L.push(['last', "Last card, then you're done for today."])
   if (seen > 0 && gets >= 21) L.push(['kept', `Right ${seen} ${seen === 1 ? 'time' : 'times'} so far. Get it again and it's kept for good.`])
   if (c.lastRating === 2) L.push(['almost', "Last time you said Almost. Let's see."])
   if (chapter && ctx.chapterLeft === 0) L.push(['chapter', `That's the last ${chapter} card for today.`])
@@ -128,7 +128,7 @@ export function kanaLine(ctx: KanaContext): KanaLine {
     case 'clear':
       return pick([['clear', 'Nothing due today. Come back tomorrow.']], lastKind)
     case 'new':
-      return pick([['new', 'Get a question wrong in a quiz and I\'ll turn it into a card.'.replace('\'', "'")]], lastKind)
+      return pick([['new', "Get a question wrong in a quiz and I'll turn it into a card."]], lastKind)
     case 'hub':
     default: {
       if (!due) return pick([['clear', 'Nothing due today.']], lastKind)

@@ -55,7 +55,7 @@ describe('kanaLine', () => {
     const streak = kanaLine({ ...base, moment: 'question', card: card({ timesSeen: 2, repetitions: 2, interval_days: 6 }) })
     expect(streak.text).toMatch(/^Third time this one's back\. Get it and it waits 2 weeks\.$/)
     const almost = kanaLine({ ...base, moment: 'question', card: card({ lastRating: 2 }) })
-    expect(almost.text).toBe('Last time you said Almost. Let\'s see.'.replace('\'', "'"))
+    expect(almost.text).toBe("Last time you said Almost. Let's see.")
     const seen = kanaLine({ ...base, moment: 'question', card: card({ timesSeen: 1, repetitions: 1, interval_days: 3 }) })
     expect(seen.text).toBe('You got this 3 days ago. Still there?')
   })
