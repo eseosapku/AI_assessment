@@ -66,6 +66,12 @@ describe('routerMove', () => {
     expect(routerMove('/practice', 'replace', '/practice')).toBe('none')
   })
 
+  it('gives none, never an error, for an address it cannot read', () => {
+    expect(() => routerMove('http://[bad', 'push', '/dashboard')).not.toThrow()
+    expect(routerMove('http://[bad', 'push', '/dashboard')).toBe('none')
+    expect(routerMove('//:99999', 'push', '/dashboard')).toBe('none')
+  })
+
   it('leaves Back and Forward a plain swap', () => {
     expect(routerMove('http://localhost:3000/dashboard', 'traverse', '/dashboard')).toBe('none')
     expect(routerMove('http://localhost:3000/practice', 'traverse', '/practice')).toBe('none')

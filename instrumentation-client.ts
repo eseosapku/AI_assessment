@@ -15,6 +15,11 @@ import { addTransitionType } from 'react'
 import { routerMove, type RouterMove } from './lib/nav-direction'
 
 export function onRouterTransitionStart(url: string, navigationType: RouterMove) {
-  const dir = routerMove(url, navigationType, location.pathname)
-  if (dir !== 'none') addTransitionType(dir)
+  // Runs inside the router's navigation: whatever goes wrong here costs the move, never the navigation.
+  try {
+    const dir = routerMove(url, navigationType, location.pathname)
+    if (dir !== 'none') addTransitionType(dir)
+  } catch {
+    // No move.
+  }
 }

@@ -55,5 +55,10 @@ export type RouterMove = 'push' | 'replace' | 'traverse'
  */
 export function routerMove(url: string, move: RouterMove, addressBarPath: string): NavDirection {
   if (move === 'traverse') return 'none'
-  return navDirection(addressBarPath, new URL(url, 'http://ss.local').pathname)
+  try {
+    return navDirection(addressBarPath, new URL(url, 'http://ss.local').pathname)
+  } catch {
+    // An address that can't be read gets no move; the navigation itself is the router's business.
+    return 'none'
+  }
 }

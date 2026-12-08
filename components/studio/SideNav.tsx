@@ -73,7 +73,6 @@ export function SideNav({ referral, bell }: {
             <Link
               key={item.href}
               href={item.href}
-             
               // Explicit tour anchor. Matching on the wrapper element instead
               // meant a purely structural change elsewhere silently unhooked
               // every coach mark, which is exactly what happened.
@@ -93,7 +92,6 @@ export function SideNav({ referral, bell }: {
         {referral && <ReferralLink withLabel />}
         <Link
           href="/settings"
-         
           className={`flex items-center gap-3 rounded-[13px] px-3 py-[11px] text-[14.5px] font-semibold transition-colors ${
             pathname === '/settings' ? 'bg-ss-chip text-ss-ink' : 'text-ss-slate hover:bg-ss-chip'
           }`}
