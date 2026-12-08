@@ -7,8 +7,10 @@ import { Row, Section } from './parts'
 
 /** Subscription: the real state from useSubscription; Subscribe opens the app's own subscribe window. */
 export default function SubscriptionSection() {
-  const { snapshot, loading, openPaywall } = useSubscription()
-  const p = planLine(snapshot, loading)
+  const { snapshot, ready, openPaywall } = useSubscription()
+  // Until this student's own plan is in, the placeholder reads as subscribed: say it is being checked instead.
+  // A later refresh (after any profile save) keeps the last real answer on screen.
+  const p = planLine(snapshot, !ready)
   return (
     <Section k="plan">
       <Row label={p.title} help={<span role={p.state === 'checking' ? 'status' : undefined}>{p.help}</span>}>

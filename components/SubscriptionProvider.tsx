@@ -11,6 +11,8 @@ type PaywallReason = 'assessment' | 'study' | null
 type SubscriptionContextValue = {
   snapshot: SubscriptionSnapshot
   loading: boolean
+  /** The snapshot is this user's own (fetched, or its fallback). Before that it is the placeholder, which reads as subscribed. */
+  ready: boolean
   refresh: () => Promise<SubscriptionSnapshot | null>
   openPaywall: (reason?: 'assessment' | 'study') => void
   closePaywall: () => void
@@ -24,6 +26,7 @@ const defaultSnapshot = buildSubscriptionSnapshot(null)
 const SubscriptionContext = createContext<SubscriptionContextValue>({
   snapshot: defaultSnapshot,
   loading: false,
+  ready: true,
   refresh: async () => null,
   openPaywall: () => {},
   closePaywall: () => {},
@@ -40,14 +43,18 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const { user } = useAuth()
   const [snapshot, setSnapshot] = useState<SubscriptionSnapshot>(defaultSnapshot)
   const [loading, setLoading] = useState(false)
+  // Whose snapshot this is: null until the first answer (or fallback) for the signed-in user.
+  const [checkedFor, setCheckedFor] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [modalReason, setModalReason] = useState<PaywallReason>(null)
 
   const refresh = useCallback(async (): Promise<SubscriptionSnapshot | null> => {
     if (!user?.id) {
       setSnapshot(defaultSnapshot)
+      setCheckedFor(null)
       return null
     }
+    const id = user.id
     setLoading(true)
     try {
       const res = await fetch(`/api/subscription/status?user_id=${encodeURIComponent(user.id)}`)
@@ -65,6 +72,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       return fallback
     } finally {
       setLoading(false)
+      setCheckedFor(id)
     }
   }, [user])
 
@@ -93,6 +101,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     () => ({
       snapshot,
       loading,
+      ready: !!user?.id && checkedFor === user.id,
       refresh,
       openPaywall,
       closePaywall,
@@ -100,7 +109,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
       canStartStudyPlan: snapshot.canStartStudyPlan,
       handlePaymentRequired,
     }),
-    [snapshot, loading, refresh, openPaywall, closePaywall, handlePaymentRequired],
+    [snapshot, loading, user?.id, checkedFor, refresh, openPaywall, closePaywall, handlePaymentRequired],
   )
 
   return (

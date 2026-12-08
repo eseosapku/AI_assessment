@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildSubscriptionSnapshot } from '@/lib/subscription'
 import {
   SECTIONS, SIGN_OUT, visibleSections, emailMode, hasPassword, passwordCheck, planLine, yearName, classInCountry,
-  isChosen, toggleSubject, focusOptions, profileUndo,
+  isChosen, toggleSubject, focusOptions, profileUndo, chainUndo, countryStep,
 } from './model'
 
 describe('sections', () => {
@@ -110,6 +110,48 @@ describe('focus', () => {
   it('offers national exams only where they are live', () => {
     expect(focusOptions('NG').map((f) => f.id)).toEqual(['grades', 'exams', 'explore'])
     expect(focusOptions('RW').map((f) => f.id)).toEqual(['grades', 'explore'])
+  })
+})
+
+describe('Undo goes back to where the changes started', () => {
+  const start = { class: 'SS1', curriculum: null, country: 'NG' }
+  it('keeps the first state over several country hops', () => {
+    const first = chainUndo(null, start, true)
+    expect(first).toEqual({ className: 'SS1', curriculum: null, country: 'NG' })
+    // NG -> RW -> KE: the second hop starts from Rwanda, but Undo still goes back to Nigeria.
+    const second = chainUndo(first, { class: 'Grade 10', curriculum: 0, country: 'RW' }, true)
+    expect(second).toEqual({ className: 'SS1', curriculum: null, country: 'NG' })
+  })
+  it('keeps the first class over several class changes', () => {
+    const first = chainUndo(null, start, false)
+    expect(chainUndo(first, { class: 'SS2', curriculum: 2, country: 'NG' }, false)).toEqual({ className: 'SS1', curriculum: null })
+  })
+  it('adds the starting country when a class change is followed by a country hop', () => {
+    const first = chainUndo(null, start, false)
+    expect(chainUndo(first, { class: 'SS2', curriculum: 2, country: 'NG' }, true)).toEqual({ className: 'SS1', curriculum: null, country: 'NG' })
+  })
+  it('starts afresh once the last Undo has gone', () => {
+    expect(chainUndo(null, { class: 'Grade 10', curriculum: 0, country: 'RW' }, true)).toEqual({ className: 'Grade 10', curriculum: 0, country: 'RW' })
+  })
+})
+
+describe('the country list: keys move, only a choice saves', () => {
+  const opts = [{ code: 'INT', name: 'International / Other' }, { code: 'NG', name: 'Nigeria' }, { code: 'KE', name: 'Kenya' }, { code: 'RW', name: 'Rwanda' }]
+  it('arrows, Home and End only move', () => {
+    expect(countryStep(opts, 'NG', 'ArrowDown')).toBe('KE')
+    expect(countryStep(opts, 'NG', 'ArrowUp')).toBe('INT')
+    expect(countryStep(opts, 'INT', 'ArrowUp')).toBe('RW')
+    expect(countryStep(opts, 'KE', 'Home')).toBe('INT')
+    expect(countryStep(opts, 'KE', 'End')).toBe('RW')
+  })
+  it('a letter moves to the next name starting with it', () => {
+    expect(countryStep(opts, 'INT', 'r')).toBe('RW')
+    expect(countryStep(opts, 'NG', 'k')).toBe('KE')
+    expect(countryStep(opts, 'NG', 'z')).toBe(null)
+  })
+  it('Enter and Space are not moves (they choose, in the list itself)', () => {
+    expect(countryStep(opts, 'NG', 'Enter')).toBe(null)
+    expect(countryStep(opts, 'NG', ' ')).toBe(null)
   })
 })
 

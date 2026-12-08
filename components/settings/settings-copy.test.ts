@@ -76,6 +76,35 @@ describe('student Settings: the words', () => {
     expect(cls).not.toContain('Just for this quiz')
   })
 
+  it('chooses the country from a list that saves only on a choice, with an Undo back to the start', () => {
+    const cls = read(`${DIR}/ClassSection.tsx`)
+    expect(cls).not.toMatch(/<select[\s\S]{0,80}id="st-country"/)
+    expect(cls).not.toMatch(/id="st-country"[\s\S]{0,200}onChange/)
+    expect(cls).toContain('<CountryPicker')
+    expect(cls.match(/chainUndo\(/g)?.length).toBeGreaterThanOrEqual(2)
+    const pick = read(`${DIR}/CountryPicker.tsx`)
+    expect(pick).toContain('role="listbox"')
+    expect(pick).toContain('countryStep(')
+    // The keys only move the focus; onChoose is called from choose() alone.
+    expect(pick.match(/onChoose\(/g)?.length).toBe(1)
+  })
+
+  it('never shows the placeholder plan as Active: it waits for this student’s own', () => {
+    const sub = read(`${DIR}/SubscriptionSection.tsx`)
+    expect(sub).toContain('planLine(snapshot, !ready)')
+    expect(read('components/SubscriptionProvider.tsx')).toMatch(/ready: !!user\?\.id && checkedFor === user\.id/)
+  })
+
+  it('moves the focus to the upload control after Remove', () => {
+    expect(read(`${DIR}/ProfileSection.tsx`)).toMatch(/removeAvatar[\s\S]{0,300}pickRef\.current\?\.focus/)
+  })
+
+  it('keeps the fine print at AA, and darker under higher contrast', () => {
+    const css = read(`${DIR}/settings.css`)
+    expect(css).toContain('--st-faint: #5F6B76')
+    expect(css).toMatch(/:root\[data-a11y-contrast='high'\] \.st \{[^}]*--st-faint[^}]*--st-deep[^}]*--st-bar/)
+  })
+
   it('gives name and password their own Save in one fixed spot', () => {
     for (const f of ['ProfileSection', 'PasswordSection']) {
       const s = read(`${DIR}/${f}.tsx`)

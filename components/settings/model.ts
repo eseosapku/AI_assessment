@@ -131,6 +131,43 @@ export function profileUndo(
   }
 }
 
+export type UndoSnap = ReturnType<typeof profileUndo>
+
+/**
+ * The Undo for a change. While an earlier change's Undo is still offered, it keeps that first state, so Undo
+ * goes all the way back however many changes came between (a country there and back is not the same class:
+ * NG Cambridge comes back NG NERDC). A change that moves the country adds the country it started in.
+ */
+export function chainUndo(
+  open: UndoSnap | null,
+  before: { class?: string | null; curriculum?: number | null; country?: string | null },
+  movesCountry: boolean,
+): UndoSnap {
+  if (!open) return profileUndo(before, movesCountry)
+  if (movesCountry && !open.country && before.country) return { ...open, country: before.country }
+  return open
+}
+
+/**
+ * Keys in the country list: where the focus goes next. Arrows, Home, End, and a letter for the next name
+ * starting with it. Nothing is chosen by a key that moves; Enter, Space or a tap choose (null here).
+ */
+export function countryStep(opts: { code: string; name: string }[], at: string, key: string): string | null {
+  if (!opts.length) return null
+  const i = Math.max(0, opts.findIndex((o) => o.code === at))
+  if (key === 'ArrowDown' || key === 'ArrowRight') return opts[(i + 1) % opts.length].code
+  if (key === 'ArrowUp' || key === 'ArrowLeft') return opts[(i - 1 + opts.length) % opts.length].code
+  if (key === 'Home') return opts[0].code
+  if (key === 'End') return opts[opts.length - 1].code
+  if (/^[a-z]$/i.test(key)) {
+    for (let k = 1; k <= opts.length; k++) {
+      const o = opts[(i + k) % opts.length]
+      if (o.name.toLowerCase().startsWith(key.toLowerCase())) return o.code
+    }
+  }
+  return null
+}
+
 // ── subjects ────────────────────────────────────────────────────────────────
 
 const low = (s: string) => s.trim().toLowerCase()

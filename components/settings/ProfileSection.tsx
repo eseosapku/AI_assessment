@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Camera } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import Avatar, { useAvatar } from '@/components/studio/Avatar'
@@ -21,6 +21,7 @@ export default function ProfileSection() {
   const src = useAvatar(user?.id)
   const custom = src !== DEFAULT_AVATAR
   const [photo, setPhoto] = useState<{ busy: boolean; error: string }>({ busy: false, error: '' })
+  const pickRef = useRef<HTMLInputElement>(null)
   const pickPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     e.target.value = ''
@@ -43,6 +44,8 @@ export default function ProfileSection() {
     try {
       await removeAvatar(user.id)
       setPhoto({ busy: false, error: '' })
+      // "Remove" goes with the photo: the focus moves to the upload control, not off the page.
+      pickRef.current?.focus({ preventScroll: true })
       flash.show()
     } catch (err) {
       setPhoto({ busy: false, error: (err as Error)?.message || 'Couldn’t remove your photo.' })
@@ -84,7 +87,7 @@ export default function ProfileSection() {
             <label className="st-btn st-btn-s" data-busy={photo.busy || undefined}>
               <Camera aria-hidden="true" />
               {photo.busy ? 'Saving…' : custom ? 'Change' : 'Upload photo'}
-              <input type="file" accept="image/*" className="sr-only" aria-busy={photo.busy || undefined} onChange={pickPhoto} />
+              <input ref={pickRef} type="file" accept="image/*" className="sr-only" aria-busy={photo.busy || undefined} onChange={pickPhoto} />
             </label>
             {custom && (
               <button type="button" className="st-lnk" aria-disabled={photo.busy || undefined} onClick={dropPhoto}>

@@ -8,14 +8,15 @@ import { bookCount, sameClass, sameName, type CountryClass } from '@/components/
 import { plural, subjectsOf, type Line, type Subject } from '@/components/practice/model'
 import type { CatalogBook } from '@/lib/hooks/usePracticeCatalog'
 import type { useActiveClass } from '@/lib/hooks/useActiveClass'
-import { COUNTRIES, COUNTRY_GROUP_LABELS, COUNTRY_LIST, normalizeCountry, type CountryCode } from '@/lib/countries'
+import { COUNTRIES, normalizeCountry, type CountryCode } from '@/lib/countries'
 import { classLabel, type ClassChoice } from '@/lib/student-class'
 import { getUniversityCourseNames, getUniversityYearLabel, getUniversityYearsForCourse } from '@/lib/university-curriculum'
-import { classInCountry, isChosen, profileUndo, toggleSubject } from './model'
+import { chainUndo, classInCountry, isChosen, toggleSubject, type UndoSnap } from './model'
+import CountryPicker from './CountryPicker'
 import { Row, Section, SubjectSquares, useFlash, type Flash } from './parts'
 
 type ActiveClass = ReturnType<typeof useActiveClass>
-type Undo = ReturnType<typeof profileUndo>
+type Undo = UndoSnap
 /** The note under the picker after a change: what changed, and Undo. */
 type Note = { id: number; line: Line; undo: Undo; borrow: ClassChoice | null; busy: boolean }
 
@@ -85,8 +86,9 @@ function SchoolClass({ cls, flash }: { cls: ActiveClass; flash: Flash }) {
 
   /** "Make it my class": saved through makeMine, with Undo. A rejection is the picker's to show. */
   const onMakeMine = async (c: ClassChoice) => {
-    const undo = profileUndo(before())
-    const borrow = cls.borrowed && !sameClass(cls.active, cls.saved) ? cls.active : null
+    // While an Undo is still offered, it keeps going back to where the changes started.
+    const undo = chainUndo(note?.undo ?? null, before(), false)
+    const borrow = note ? note.borrow : cls.borrowed && !sameClass(cls.active, cls.saved) ? cls.active : null
     await cls.makeMine(c)
     focusUndo.current = true
     setNote({ id: Date.now(), line: [{ b: classLabel(c) }, ' is your class now.'], undo, borrow, busy: false })
@@ -113,8 +115,8 @@ function SchoolClass({ cls, flash }: { cls: ActiveClass; flash: Flash }) {
   const [countryErr, setCountryErr] = useState('')
   const changeCountry = async (next: CountryCode) => {
     if (next === country || moving) return
-    const undoTo = profileUndo(before(), true)
-    const borrow = cls.borrowed ? cls.active : null
+    const undoTo = chainUndo(note?.undo ?? null, before(), true)
+    const borrow = note ? note.borrow : cls.borrowed ? cls.active : null
     setMoving(next)
     setCountryErr('')
     try {
@@ -149,22 +151,9 @@ function SchoolClass({ cls, flash }: { cls: ActiveClass; flash: Flash }) {
             <span className="st-tmp">Practice is showing {classLabel(cls.active)} for one quiz</span>
           )}
         </div>
-        <Row label="Country" htmlFor="st-country" help={countryErr ? <span className="st-bad-t" role="alert">{countryErr}</span> : 'Decides which curricula you see.'}>
-          <select
-            id="st-country"
-            className="st-in st-sel"
-            value={moving ?? country}
-            // Not disabled while it saves: that would drop the focus. A second change waits for the first.
-            aria-busy={!!moving || undefined}
-            onChange={(e) => void changeCountry(e.target.value as CountryCode)}
-          >
-            <optgroup label={COUNTRY_GROUP_LABELS.international}>
-              {COUNTRY_LIST.filter((c) => c.group === 'international').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-            </optgroup>
-            <optgroup label={COUNTRY_GROUP_LABELS.africa}>
-              {COUNTRY_LIST.filter((c) => c.group === 'africa').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-            </optgroup>
-          </select>
+        <Row label="Country" help={countryErr ? <span className="st-bad-t" role="alert">{countryErr}</span> : 'Decides which curricula you see.'}>
+          {/* A list that saves only on a choice: a native select would save on every arrow press. */}
+          <CountryPicker value={country} pending={moving} onChoose={(c) => void changeCountry(c)} />
         </Row>
         <div className="st-cz">
           <ClassPicker mode="settings" country={country} active={saved} saved={saved} borrowed={false} onMakeMine={onMakeMine} />

@@ -2,10 +2,14 @@
    Ported from the approved mockup (.superpowers/settings-v1/settings.css) onto the app's --ss-* tokens, every class under .st-.
    Nothing under 12px; only transform and opacity move; both reduced-motion settings stop them. */
 
-.st { --st-deep: #1F5F8E; --st-on: #fff; --st-bar: #B5DCF3; --st-faint: #6E7983; --st-good-w: #E3F5EC; --st-bad: #B42318;
+.st { --st-deep: #1F5F8E; --st-on: #fff; --st-bar: #B5DCF3; --st-faint: #5F6B76; --st-good-w: #E3F5EC; --st-bad: #B42318;
   --st-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(22, 32, 42, .06); }
 .dark .st { --st-deep: #8FD0F2; --st-on: #06202E; --st-bar: rgba(43, 180, 238, .34); --st-faint: #8794A0; --st-good-w: rgba(93, 211, 158, .13); --st-bad: #FF8A80;
   --st-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(0, 0, 0, .25); }
+/* higher contrast (the app's own setting): the page's own greys and blues go darker (lighter in dark), as the mockup did.
+   --st-faint 6.2:1 and --st-deep 11:1 on their backgrounds; the bar (a line, not text) 3.9:1. */
+:root[data-a11y-contrast='high'] .st { --st-faint: #56626E; --st-deep: #05384E; --st-bar: #4A86B0; }
+:root[data-a11y-contrast='high'].dark .st, :root[data-a11y-contrast='high'] .dark .st { --st-faint: #A3B0BB; --st-deep: #BFE6FA; --st-bar: rgba(127, 212, 255, .6); }
 
 .st { display: grid; grid-template-columns: 232px minmax(0, 760px); column-gap: 40px; justify-content: start; padding: 6px 0 60px; color: var(--ss-ink); }
 .st button { text-align: left; }
@@ -142,6 +146,29 @@ label.st-btn:focus-within { outline: 2.5px solid var(--ss-accent); outline-offse
 .dark .st-f-time { --st-sa: #A3BFFA; --st-ss: #22264A; --st-si: #DCE4FD; }
 .dark .st-f-craft { --st-sa: #A0AEC0; --st-ss: #252B35; --st-si: #E2E8F0; }
 
+/* the country: a button that opens a list; only a choice saves */
+.st-cwrap { position: relative; }
+.st-cbtn { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; width: 240px; min-height: 42px; padding: 0 12px 0 13px; border-radius: 11px; background: var(--ss-chip); box-shadow: inset 0 0 0 1.5px var(--ss-line); font-size: 14.5px; font-weight: 600; color: var(--ss-ink); }
+.st .st-cbtn { text-align: left; }
+.st-cbtn svg { width: 16px; height: 16px; flex: none; color: var(--ss-slate); transition: transform .2s; }
+.st-cbtn:hover { box-shadow: inset 0 0 0 1.5px var(--ss-accent); }
+.st-cbtn[aria-expanded=true] { background: var(--ss-panel); box-shadow: inset 0 0 0 2px var(--ss-accent); }
+.st-cbtn[aria-expanded=true] svg { transform: rotate(180deg); }
+.st-cbtn[aria-busy=true] { cursor: progress; }
+.st-cbtn:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: 2px; }
+.st-clist { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: 280px; max-height: 340px; overflow: auto; padding: 6px; border-radius: 14px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 16px 36px rgba(22, 32, 42, .18); scrollbar-width: thin; }
+.dark .st-clist { box-shadow: 0 0 0 1.5px var(--ss-line), 0 16px 36px rgba(0, 0, 0, .5); }
+/* brought into view clear of the page's edges; on phones and tablets, clear of the fixed bottom bar too */
+.st-clist { scroll-margin: 12px 0; }
+@media (max-width: 1023px) { .st-clist { scroll-margin-bottom: 104px; } }
+.st-cl-h { display: block; padding: 8px 10px 4px; font-size: 12px; font-weight: 800; color: var(--ss-slate); }
+.st-co { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 10px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ss-ink); cursor: pointer; }
+.st-co:hover { background: var(--ss-chip); }
+.st-co[aria-selected=true] { background: var(--ss-accent-soft); color: var(--st-deep); font-weight: 800; }
+.st-co svg { width: 15px; height: 15px; flex: none; stroke-width: 3; }
+.st-co:focus { outline: none; }
+.st-co:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: -2px; }
+
 /* ---------- light or dark: a two-way choice ---------- */
 .st-seg { display: flex; gap: 2px; min-width: 220px; padding: 3px; border-radius: 12px; background: var(--ss-chip); box-shadow: inset 0 0 0 1px var(--ss-line); }
 .st-seg button { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--ss-slate); text-align: center; white-space: nowrap; transition: background-color .15s, color .15s; }
@@ -225,6 +252,8 @@ label.st-btn:focus-within { outline: 2.5px solid var(--ss-accent); outline-offse
   .st-c { flex-wrap: wrap; }
   .st-tog { flex-direction: row; align-items: center; }
   .st-in, .st-sel { width: 100%; }
+  .st-cwrap, .st-cbtn { width: 100%; }
+  .st-clist { left: 0; right: 0; width: auto; }
   .st-seg { width: 100%; }
   .st-foot { padding: 12px 16px; }
   .st-foot .st-btn-p { width: auto; min-width: 140px; }
