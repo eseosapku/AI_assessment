@@ -59,14 +59,17 @@ export function partsLine(line: PaperLine): string {
   return `${line.parts.length} of ${line.partCount} parts`
 }
 
-export function addChapter(p: Paper, line: PaperLine): { paper: Paper; replacedSubject: string | null } {
+export function addChapter(
+  p: Paper,
+  line: PaperLine,
+): { paper: Paper; replaced: { subject: string; bookId: number } | null } {
   const current = p.lines[0]
-  if (current && current.subject !== line.subject) {
-    return { paper: { ...p, lines: [line] }, replacedSubject: current.subject }
+  if (current && current.bookId !== line.bookId) {
+    return { paper: { ...p, lines: [line] }, replaced: { subject: current.subject, bookId: current.bookId } }
   }
   const at = p.lines.findIndex(l => l.chapterId === line.chapterId)
   const lines = at >= 0 ? p.lines.map((l, i) => (i === at ? line : l)) : [...p.lines, line]
-  return { paper: { ...p, lines }, replacedSubject: null }
+  return { paper: { ...p, lines }, replaced: null }
 }
 
 export function buildPayload(
@@ -75,6 +78,7 @@ export function buildPayload(
 ): Record<string, unknown> {
   const { settings, lines } = p
   const first = lines[0]
+  if (!first) throw new Error('Paper is empty')
   const className = ctx.classChoice.className
   const subtopicIds: number[] = []
   for (const l of lines) {
@@ -86,11 +90,11 @@ export function buildPayload(
     difficultyLevel: settings.difficulty,
     count: settings.count,
     customTime: settings.timer === 'ai' ? null : settings.timer,
-    textbook_id: first?.bookId ?? null,
+    textbook_id: first.bookId,
     topic_ids: lines.map(l => l.chapterId),
     subtopic_ids: subtopicIds,
     topics: lines.map(l => l.chapterName),
-    subject: first?.subject ?? '',
+    subject: first.subject,
     curriculum: ctx.curriculumSlug,
     class_name: className,
     className,

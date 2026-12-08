@@ -40,24 +40,29 @@ describe('partsLine', () => {
 describe('addChapter', () => {
   it('replaces lines for a different subject', () => {
     const r = addChapter(paper([line()]), line({ subject: 'Physics', chapterId: 5 }))
-    expect(r.replacedSubject).toBe('Biology')
+    expect(r.replaced).toEqual({ subject: 'Biology', bookId: 7 })
     expect(r.paper.lines).toHaveLength(1)
     expect(r.paper.lines[0].subject).toBe('Physics')
   })
+  it('replaces lines for the same subject from a different book', () => {
+    const r = addChapter(paper([line()]), line({ bookId: 8, chapterId: 30 }))
+    expect(r.replaced).toEqual({ subject: 'Biology', bookId: 7 })
+    expect(r.paper.lines.map(l => l.chapterId)).toEqual([30])
+  })
   it('replaces a duplicate chapter, never duplicates', () => {
     const r = addChapter(paper([line(), line({ chapterId: 22, chapterName: 'Genes' })]), line({ parts: [{ id: 1, name: 'a' }] }))
-    expect(r.replacedSubject).toBeNull()
+    expect(r.replaced).toBeNull()
     expect(r.paper.lines).toHaveLength(2)
     expect(r.paper.lines.find(l => l.chapterId === 21)!.parts).toEqual([{ id: 1, name: 'a' }])
   })
   it('appends another chapter of the same subject', () => {
     const r = addChapter(paper([line()]), line({ chapterId: 22 }))
-    expect(r.replacedSubject).toBeNull()
+    expect(r.replaced).toBeNull()
     expect(r.paper.lines).toHaveLength(2)
   })
   it('adds to an empty paper', () => {
     const r = addChapter(paper([]), line())
-    expect(r.replacedSubject).toBeNull()
+    expect(r.replaced).toBeNull()
     expect(r.paper.lines).toHaveLength(1)
   })
 })
@@ -70,6 +75,9 @@ describe('buildPayload', () => {
       subject: 'Biology', curriculum: 'cambridge', class_name: 'Grade 9', className: 'Grade 9',
       grade: 9, user_id: 'u1', aiModel: 'm1',
     })
+  })
+  it('refuses an empty paper', () => {
+    expect(() => buildPayload(paper([]), ctx)).toThrow('Paper is empty')
   })
   it('omits questionType in exam', () => {
     const p = buildPayload(paper([line()], withStyle(DEFAULT_SETTINGS, 'exam')), ctx)
