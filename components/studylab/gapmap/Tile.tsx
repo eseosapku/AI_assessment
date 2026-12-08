@@ -14,7 +14,7 @@ export function glazeClass(subject: string, own?: boolean): string {
 }
 
 /** The logo's four squares on the subject colour: the tile with no picture. */
-function LogoSquares() {
+export function LogoSquares() {
   return (
     <svg className="gm-logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
       <g fill="var(--subject)">
@@ -28,10 +28,10 @@ function LogoSquares() {
 }
 
 /** The chapter's picture, or the plain tile when it has none or the file will not load. Never a broken image. */
-function Art({ art }: { art: string | null }) {
+export function Art({ art }: { art: string | null }) {
   const [failed, setFailed] = useState(false)
   // eslint-disable-next-line @next/next/no-img-element
-  return art && !failed ? <img src={figureSrc(art)} alt="" loading="lazy" draggable={false} onError={() => setFailed(true)} /> : <LogoSquares />
+  return art && !failed ? <img src={figureSrc(art)} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailed(true)} /> : <LogoSquares />
 }
 
 /** The broken corner of a gap or shaky tile: the clay showing along the break, and a hairline crack. */
@@ -40,24 +40,30 @@ const CHIP: Record<'gap' | 'shaky', { edge: string; crack: string }> = {
   shaky: { edge: '74,0 78,4 77,8 84,10 87,17 93,18 100,25', crack: 'M84 10 L80 15 L81 20 L76 24' },
 }
 
+/** The chipped corner itself, drawn over the face; `className` sizes it (Gap Maps' is `gm-chip`). */
+export function TileChip({ state, className = 'gm-chip' }: { state: ChapterState; className?: string }) {
+  const chip = state === 'gap' ? CHIP.gap : state === 'shaky' ? CHIP.shaky : null
+  if (!chip) return null
+  return (
+    <svg className={className} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <polyline points={chip.edge} fill="none" stroke="#8A5F35" strokeWidth="6.4" strokeLinejoin="round" strokeLinecap="round" />
+      <polyline points={chip.edge} fill="none" stroke="#EBCBA2" strokeWidth="4.6" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={chip.crack} fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".7" transform="translate(.4 .5)" />
+      <path d={chip.crack} fill="none" stroke="#5A3F22" strokeWidth=".9" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /**
  * A glazed chapter tile: its picture on the subject's glaze, a clay edge, and a
  * chipped corner while it has a gap or is shaky. The caller sizes it with `--t`.
  */
 export function TileBody({ chapter, subject, state, className = '' }: { chapter: RackChapter; subject: string; state: ChapterState; className?: string }) {
-  const chip = state === 'gap' ? CHIP.gap : state === 'shaky' ? CHIP.shaky : null
   return (
     <span className={`gm-tile ss-lesson ${glazeClass(subject, chapter.ownTopic)} s-${state} ${className}`} style={subjectStyle(subject)}>
       <span className="gm-face">
         <Art art={chapter.art} />
-        {chip && (
-          <svg className="gm-chip" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <polyline points={chip.edge} fill="none" stroke="#8A5F35" strokeWidth="6.4" strokeLinejoin="round" strokeLinecap="round" />
-            <polyline points={chip.edge} fill="none" stroke="#EBCBA2" strokeWidth="4.6" strokeLinejoin="round" strokeLinecap="round" />
-            <path d={chip.crack} fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".7" transform="translate(.4 .5)" />
-            <path d={chip.crack} fill="none" stroke="#5A3F22" strokeWidth=".9" strokeLinejoin="round" strokeLinecap="round" />
-          </svg>
-        )}
+        <TileChip state={state} />
       </span>
     </span>
   )

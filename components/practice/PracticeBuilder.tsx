@@ -1,0 +1,324 @@
+'use client'
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { BookOpen } from 'lucide-react'
+import { useAuth } from '@/components/AuthProvider'
+import ProductTour from '@/components/studio/ProductTour'
+import { Kana } from '@/components/studylab/kana/Kana'
+import { useActiveClass } from '@/lib/hooks/useActiveClass'
+import { usePracticeCatalog, type CatalogBook, type CatalogChapter } from '@/lib/hooks/usePracticeCatalog'
+import { classLabel } from '@/lib/student-class'
+import { buildPayload } from '@/lib/practice/paper'
+import { slugForTextbookCurriculum } from '@/lib/curriculum-registry'
+import { normalizeCountry } from '@/lib/countries'
+import ChapterGrid from './ChapterGrid'
+import Paper, { type PaperView } from './Paper'
+import SubjectBar from './SubjectBar'
+import { fly } from './fly'
+import { SoonPanels, Tab, WAYS, type Way } from './Ways'
+import { usePracticePaper } from './usePracticePaper'
+import { useQuizWriter } from './useQuizWriter'
+import { findChapters, kanaLine, mixBook, mixPicks, paperMeta, subjectKey, subjectsOf, summarise, topSubjects } from './model'
+import './practice.css'
+
+/** The same model FlowForm writes with. */
+const AI_MODEL = 'amazon.nova-lite-v1:0'
+function useMedia(query: string): boolean {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const sync = () => setOn(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [query])
+  return on
+}
+
+export default function PracticeBuilder() {
+  const { user } = useAuth()
+  const router = useRouter()
+  const params = useSearchParams()
+  // One instance owns the class; children get it as props (Task 2's note).
+  const { active } = useActiveClass()
+  const catalog = usePracticeCatalog(active, user?.id)
+  const writer = useQuizWriter()
+  const [nudge, setNudge] = useState(false)
+  const onChange = useCallback(() => {
+    if (writer.phase !== 'idle') writer.reset()
+    writer.setError(null)
+    setNudge(false)
+  }, [writer])
+  const pp = usePracticePaper(onChange)
+
+  // Task 7 opens the other ways; until then ?way= lands on the syllabus.
+  const [way, setWay] = useState<Way>('syllabus')
+  const [viewBookId, setViewBookId] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const phone = useMedia('(max-width: 900px)')
+  const tall = useMedia('(min-height: 920px)')
+  const paperRef = useRef<HTMLDivElement>(null)
+  const flyFrom = useRef<{ el: HTMLElement; id: number } | null>(null)
+
+  const books = catalog.books
+  const subjects = useMemo(() => subjectsOf(books), [books])
+  const profileSubjects = Array.isArray(user?.subjects) ? user.subjects : []
+  const top = useMemo(() => topSubjects(subjects, profileSubjects), [subjects, profileSubjects.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
+  const subjectOfBook = useCallback((id: number) => subjects.find((s) => s.books.some((b) => b.id === id)) ?? null, [subjects])
+  const lines = pp.paper.lines
+  const paperBook = lines[0] ? books.find((b) => b.id === lines[0].bookId) ?? null : null
+  const firstSubject = subjects.find((s) => s.key === top[0]) ?? subjects[0] ?? null
+  const viewBook = books.find((b) => b.id === viewBookId) ?? paperBook ?? firstSubject?.books[0] ?? null
+  const viewSubject = viewBook ? subjectOfBook(viewBook.id) : null
+  const hits = useMemo(() => findChapters(books, query), [books, query])
+
+  // A new class brings new books: nothing from the old ones stays in view or on the paper.
+  const classKey = `${active.className}|${active.curriculum}`
+  const lastClass = useRef(classKey)
+  useEffect(() => {
+    if (lastClass.current === classKey) return
+    lastClass.current = classKey
+    setViewBookId(null)
+    setQuery('')
+    pp.clear()
+  }, [classKey, pp])
+
+  // Home's links: ?chapter=<topicId>&textbook=<bookId> puts that chapter on the paper with its parts open;
+  // ?mix=<subject> puts up to five of that subject's gaps on it. Applied once: a chapter as soon as the
+  // books are in, a mix once the Gap Maps states are in too (it needs them to know the gaps).
+  const applied = useRef(false)
+  useEffect(() => {
+    if (applied.current || catalog.loading || !books.length) return
+    const chapterId = Number(params.get('chapter'))
+    const textbookId = Number(params.get('textbook'))
+    const mix = params.get('mix')
+    if (!chapterId && !mix) return
+    if (!chapterId && catalog.statesLoading) return
+    applied.current = true
+    if (chapterId) {
+      const has = (b: CatalogBook) => b.chapters.some((c) => c.id === chapterId)
+      const book = books.find((b) => b.id === textbookId && has(b)) ?? books.find(has)
+      const chapter = book?.chapters.find((c) => c.id === chapterId)
+      if (book && chapter) {
+        setViewBookId(book.id)
+        pp.pick(book, chapter, true)
+      }
+    } else if (mix) {
+      const s = subjects.find((x) => x.key === subjectKey(mix))
+      const book = s ? mixBook(s) : null
+      if (book) {
+        setViewBookId(book.id)
+        pp.replaceWith(book, mixPicks(book))
+      }
+    }
+    router.replace('/practice', { scroll: false })
+  }, [catalog.loading, catalog.statesLoading, books, subjects, params, pp, router])
+
+  // The fly runs once the new line is on the paper.
+  useLayoutEffect(() => {
+    const f = flyFrom.current
+    flyFrom.current = null
+    if (f) fly(f.el, paperRef.current, f.id)
+  }, [lines])
+
+  const onPick = (book: CatalogBook, chapter: CatalogChapter, el: HTMLElement) => {
+    const searching = query.trim().length > 0
+    if (pp.pick(book, chapter, !searching) === 'added') flyFrom.current = { el, id: chapter.id }
+  }
+  const onSubject = (key: string) => {
+    const s = subjects.find((x) => x.key === key)
+    if (!s) return
+    setViewBookId((s.books.find((b) => b.id === paperBook?.id) ?? s.books[0]).id)
+    setQuery('')
+    pp.setOpenId(null)
+  }
+  const onMix = () => {
+    if (!viewBook) return
+    const picks = mixPicks(viewBook)
+    pp.replaceWith(viewBook, picks)
+    const first = picks[0] && document.querySelector<HTMLElement>(`.pb-tc[data-chapter="${picks[0].id}"]`)
+    if (first) flyFrom.current = { el: first, id: picks[0].id }
+  }
+
+  const view: PaperView = way === 'syllabus'
+    ? {
+        kind: pp.note ?? 'Practice quiz',
+        title: (paperBook ?? viewBook)?.subject ?? 'Your quiz',
+        ghost: !paperBook && !viewBook,
+        meta: (() => {
+          const b = paperBook ?? viewBook
+          return b ? paperMeta(active.className, b, (subjectOfBook(b.id)?.books.length ?? 1) > 1) : classLabel(active)
+        })(),
+        lines,
+        empty: 'Tap a chapter to put it on your paper',
+        ok: lines.length > 0,
+      }
+    : { kind: 'Practice quiz', title: 'Your quiz', ghost: true, meta: classLabel(active), lines: [], empty: 'This way in opens soon', ok: false }
+
+  const summary = writer.phase === 'ready' ? summarise(writer.data, pp.paper.settings) : null
+  const say = kanaLine({
+    way,
+    phase: writer.phase,
+    lines,
+    open: lines.find((l) => l.chapterId === pp.openId) ?? null,
+    note: pp.note,
+    nudge,
+    error: writer.error,
+    firstName: user?.name?.split(' ')[0] ?? 'there',
+    hasResults: catalog.hasResults,
+    typicalSeconds: writer.typical,
+    marks: summary?.marks ?? 0,
+    noBooks: !catalog.loading && !books.length,
+  })
+
+  const onGo = () => {
+    if (writer.phase === 'writing') return
+    if (writer.phase === 'ready') {
+      sessionStorage.setItem('currentAssessment', JSON.stringify(writer.data))
+      router.push('/assessment')
+      return
+    }
+    if (!view.ok || !user?.id) {
+      setNudge(true)
+      return
+    }
+    const payload = buildPayload(pp.paper, {
+      userId: user.id,
+      classChoice: active,
+      curriculumSlug: slugForTextbookCurriculum(active.curriculum, normalizeCountry(user.country)),
+      aiModel: AI_MODEL,
+    })
+    void writer.write(payload)
+  }
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape') return
+    if (pp.openId !== null && way === 'syllabus') {
+      const id = pp.openId
+      pp.setOpenId(null)
+      document.querySelector<HTMLElement>(`.pb-tc[data-chapter="${id}"]`)?.focus()
+    } else if (sheetOpen) setSheetOpen(false)
+  }
+  const onWaysKey = (e: KeyboardEvent) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const i = WAYS.findIndex(([k]) => k === way)
+    const next = WAYS[(i + step + WAYS.length) % WAYS.length][0]
+    setWay(next)
+    requestAnimationFrame(() => document.getElementById(`pb-tab-${next}`)?.focus())
+  }
+
+  if (user?.role === 'teacher') return null
+  const [clsName, ...clsRest] = classLabel(active).split(' · ')
+
+  return (
+    <div className="pb" data-way={way} onKeyDown={onKeyDown}>
+      <h1 className="sr-only">Practice</h1>
+      <div className="pb-l">
+        <header className="pb-ph">
+          <p className="pb-ph-h" aria-hidden="true">Practice</p>
+          <div className="pb-ways" role="tablist" aria-label="Ways to make a quiz" onKeyDown={onWaysKey}>
+            <Tab k="syllabus" way={way} onSelect={setWay} />
+            <Tab k="type" way={way} onSelect={setWay} data-tour="practice-custom" />
+            <Tab k="notes" way={way} onSelect={setWay} />
+            <span className="pb-way-grp" role="presentation" data-tour="practice-modes">
+              <Tab k="past" way={way} onSelect={setWay} />
+              <Tab k="class" way={way} onSelect={setWay} />
+            </span>
+          </div>
+          <p className="pb-cl"><span>{clsName}</span>{clsRest.length > 0 && <small>{clsRest.join(' · ')}</small>}</p>
+        </header>
+        <div className="pb-body">
+          <div
+            id="pb-panel-syllabus"
+            role="tabpanel"
+            aria-labelledby="pb-tab-syllabus"
+            className="pb-syl"
+            data-tour="practice-build"
+            hidden={way !== 'syllabus'}
+          >
+            {catalog.loading ? (
+              <p className="pb-loading" role="status">Loading your books{'…'}</p>
+            ) : catalog.error || !viewBook || !viewSubject ? (
+              <div className="pb-soon">
+                <div>
+                  <BookOpen aria-hidden="true" />
+                  <h2>{catalog.error ? 'Your books did not load' : `No books for ${classLabel(active)} yet`}</h2>
+                  <p>{catalog.error ? 'Check your connection and open Practice again.' : 'Type a topic will make a quiz on anything, soon.'}</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <SubjectBar
+                  subjects={subjects}
+                  top={top}
+                  current={viewSubject.key}
+                  paperSubject={paperBook ? subjectKey(paperBook.subject) : null}
+                  onSubject={onSubject}
+                  query={query}
+                  onQuery={(q) => { setQuery(q); pp.setOpenId(null) }}
+                  bookCount={books.length}
+                />
+                <ChapterGrid
+                  subject={viewSubject}
+                  book={viewBook}
+                  onBook={(id) => { setViewBookId(id); pp.setOpenId(null) }}
+                  query={query}
+                  hits={hits}
+                  onClearQuery={() => setQuery('')}
+                  onTypeTopic={() => setWay('type')}
+                  sort={sort}
+                  onSort={() => setSort((x) => !x)}
+                  onMix={onMix}
+                  lines={lines}
+                  openId={pp.openId}
+                  parts={pp.parts}
+                  onPick={onPick}
+                  onPart={pp.part}
+                  onUnpick={pp.unpick}
+                  onDone={() => pp.setOpenId(null)}
+                />
+              </>
+            )}
+          </div>
+          <SoonPanels way={way} onSyllabus={() => setWay('syllabus')} />
+        </div>
+      </div>
+      <aside className="pb-r pb-paperbar" aria-label="Your paper">
+        <div className="pb-say">
+          <p className="pb-bub" aria-live="polite">
+            {say.line.map((part, i) => (typeof part === 'string' ? <span key={i}>{part}</span> : <b key={i}>{part.b}</b>))}
+          </p>
+          <span className="pb-perch" aria-hidden="true"><Kana pose={say.pose} size={58} /></span>
+        </div>
+        <Paper
+          ref={paperRef}
+          view={view}
+          settings={pp.paper.settings}
+          onStyle={pp.setStyle}
+          onSet={pp.set}
+          phase={writer.phase}
+          progressPct={writer.progress.pct}
+          progressMessage={writer.progress.message}
+          announce={writer.announce}
+          typicalSeconds={writer.typical}
+          summary={summary}
+          error={writer.error}
+          maxLines={tall ? 3 : 2}
+          phone={phone}
+          open={sheetOpen}
+          onToggle={() => setSheetOpen((o) => !o)}
+          onUnpick={pp.unpick}
+          onGo={onGo}
+          onReopts={writer.reset}
+          syllabus={way === 'syllabus'}
+        />
+      </aside>
+      <ProductTour id="practice" />
+    </div>
+  )
+}
