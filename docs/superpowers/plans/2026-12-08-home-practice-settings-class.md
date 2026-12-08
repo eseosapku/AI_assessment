@@ -387,6 +387,7 @@
 
 **Files:**
 - Create: `types/react-view-transition.d.ts`, declaring `ViewTransition` on `'react'` (the repo pins `@types/react` 18.3).
+- Modify: `components/studio/SideNav.tsx` and `components/studio/MobileNav.tsx`. **Add Recall to the student menu** between Gap Maps and Progress (owner, 2026-12-08: "it has to be added to the sidebar as well"). Use the mockup's envelope icon. The phone nav moves from `grid-cols-6` to `grid-cols-7`; update `components/issue-23-mobile-nav-labels.test.ts`.
 - Modify: `components/studio/AppShell.tsx` (wrap `<main>` children in `<ViewTransition>`), `components/studio/SideNav.tsx` (`<Link transitionTypes={[dir]}>`, where dir is 'nav-down' or 'nav-up' by menu index), `app/globals.css` (the `::view-transition-*` rules), `components/studio/home/CreateCard.tsx` and `components/practice/Paper.tsx` (`<ViewTransition name="quiz-paper">`).
 - Test: `lib/nav-direction.test.ts` for `navDirection(from: string, to: string): 'nav-down' | 'nav-up' | 'none'`.
 
@@ -407,6 +408,31 @@
   - With CDP CPU throttling at 4x, record the longest frame.
   - Back and Forward replay the move.
 - [ ] **Step 5: Commit** with `feat(shell): calm page moves; the quiz paper carries from Home to Practice`.
+
+### Task 13b: Ask every student for their class and curriculum (owner, 2026-12-08)
+
+Owner, verbatim: "make sure users are prompted to choose their class and curriculum so the changes take effect on their accounts and theyre not confused". All 973 existing users have `users.curriculum = NULL`.
+
+**Files:**
+- Create: `components/studio/ClassPrompt.tsx` and `lib/class-prompt.ts`, plus `lib/class-prompt.test.ts`.
+- Modify: `components/studio/AppShell.tsx` (mount it for students only).
+
+**Interfaces:**
+- Consumes: `ClassPicker` in `mode="settings"` (Task 8), `useActiveClass` (`saved`, `makeMine`) and `defaultClassFor` (Task 2).
+- Produces: `shouldPromptForClass(user: { role?: string; curriculum?: number | null } | null, snoozedUntil: number | null, now: number): boolean`. It returns true for a student with `curriculum == null` who isn't snoozed.
+
+**Behaviour:**
+- Once per session, a friendly overlay appears in the Kana first-visit style: Kana plus one line, "Pick your class so I can show your books." The class is preselected from `defaultClassFor`, so confirming is one tap.
+- "Save my class" calls `makeMine` and closes the overlay.
+- "Not now" snoozes it until the next session (sessionStorage).
+- It shows before any product tour and never on top of one.
+- It never shows for teachers, or once `curriculum` is set.
+
+**Steps:**
+- [ ] Write a failing test for `shouldPromptForClass`. It's true for a student with null curriculum, false for a teacher, false when the curriculum is set, and false while snoozed.
+- [ ] Run it and see it fail. Implement. Run it and see it pass.
+- [ ] Check in the browser as the test student. Use stubbed saves, or set the profile back afterwards. Screenshots go to `t13b-*.png`.
+- [ ] Commit with `feat(class): ask each student once for their class and curriculum`.
 
 ### Task 14: Whole-branch check
 
