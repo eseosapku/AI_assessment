@@ -34,10 +34,15 @@ export type RecallCardView = RecallCard & {
   timesSeen: number
 }
 
+/**
+ * Contract (dates are the student's local calendar days):
+ * - today: cards due now or earlier. Equals the summary's due_today.
+ * - days[0]: today's local date, holding cards due LATER today (not yet due).
+ * - days[1..6]: the next 6 local dates.
+ * - The "Today" pile in the UI = today + days[0].count.
+ */
 export type RecallForecast = {
-  /** Due now or earlier. */
   today: number
-  /** The student's today and the next 6 local dates (7 entries). Today's entry counts cards due later today. */
   days: { date: string; count: number }[]
   /** Due in 7 to 20 days. */
   later: number
