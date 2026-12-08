@@ -1,0 +1,320 @@
+/* Recall v4, "Coming back": the hub and the strip. Ported from the approved mockup (.superpowers/recall-v4/recall.css,
+   studysquare-v6-recall-live.html #recall), every class under .rc-. Colours are the app's --ss-* tokens; a chapter's
+   colours come from Practice's .pb-f-* families (practice.css), whose --pb-sa / --pb-ss / --pb-si / --te stand in for
+   the mockup's --sa / --ss / --si / --te. Nothing smaller than 12px; only transform and opacity move, and nothing loops.
+   The review screen's styles (Task R4) go in this file too. */
+
+/* ---------- tokens: on the page and on the strip, so the strip can stand anywhere (the review uses it too) ---------- */
+.rc, .rc-strip {
+  --rc-faint: #6E7983; --rc-accent-ink: #fff; --rc-accent-deep: #1F5F8E; --rc-accent-bar: #B5DCF3; --rc-rule: #B9D3E6;
+  --rc-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(22, 32, 42, .06);
+  --rc-due: #C2410C; --rc-mini: #fff;
+}
+.dark .rc, .dark .rc-strip {
+  --rc-faint: #8794A0; --rc-accent-ink: #06202E; --rc-accent-deep: #8FD0F2; --rc-accent-bar: rgba(43, 180, 238, .34); --rc-rule: #3D6A8A;
+  --rc-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(0, 0, 0, .25);
+  --rc-due: #FB923C; --rc-mini: #232B34;
+}
+.rc { --rc-side: clamp(320px, 25vw, 390px); --rc-gap: 24px; min-width: 0; color: var(--ss-ink); }
+.rc a { color: inherit; text-decoration: none; }
+.rc-sk { display: block; background: var(--ss-chip); border-radius: 12px; }
+
+/* ---------- Kana and her one line (as on Home) ---------- */
+.rc-head { display: flex; align-items: flex-end; gap: 6px; min-height: 66px; padding: 2px 0 10px; min-width: 0; }
+/* The rig draws Kana in a 440 x 410 box with room for her wings; the mockup framed her body (260 x 380 from 70,30).
+   --k is the mockup's width, and the drawing is scaled and shifted so the same body fills the perch. */
+.rc-perch { --k: 52px; flex: none; display: block; position: relative; z-index: 1; width: var(--k); height: calc(var(--k) * 64 / 52); margin-bottom: -8px; }
+.rc-perch svg { position: absolute; left: calc(var(--k) * -90 / 260); top: calc(var(--k) * -30 / 260); display: block; width: calc(var(--k) * 440 / 260); height: calc(var(--k) * 410 / 260); max-width: none; }
+.rc-bub { position: relative; min-width: 0; margin-bottom: 14px; padding: 9px 15px 10px; border-radius: 16px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 4px 14px rgba(22, 32, 42, .05); font-size: 14.5px; font-weight: 600; line-height: 1.4; transition: opacity .2s; }
+.rc-bub::before { content: ''; position: absolute; left: -6px; bottom: 12px; width: 12px; height: 12px; background: inherit; transform: rotate(45deg); border-radius: 2px; box-shadow: -1.5px 1.5px 0 var(--ss-line); }
+.rc-bub b { font-weight: 800; }
+.rc-bub[data-on='false'] { opacity: 0; }
+.dark .rc-bub { background: #1C232B; }
+
+.rc-lh { margin: 0 0 12px 2px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.rc-rk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ss-slate); }
+.rc-rk.rc-due { color: var(--rc-due); }
+
+/* ---------- the primary button, as on Home. It sits in the same place in every state. ---------- */
+.rc-cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 28px; border-radius: 999px; background: var(--ss-accent); color: var(--rc-accent-ink); font-size: 17px; font-weight: 800; white-space: nowrap; box-shadow: 0 3px 0 rgba(6, 46, 78, .45); transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); }
+.rc a.rc-cta { color: var(--rc-accent-ink); }
+.rc-cta:hover { transform: translateY(-1px); }
+.rc-cta:active { transform: translateY(2px); }
+.rc-cta svg { width: 18px; height: 18px; }
+.dark .rc-cta { box-shadow: 0 3px 0 rgba(0, 0, 0, .5); }
+.rc .rc-cta.rc-ghost { background: var(--ss-panel); color: var(--rc-accent-deep); box-shadow: inset 0 0 0 2px var(--rc-accent-bar), 0 3px 0 var(--rc-accent-bar); }
+
+/* keyboard focus: a clear ring on every way in */
+.rc a:focus-visible, .rc button:focus-visible, .rc-decks:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: 3px; }
+
+/* ---------- the hub: Kana; today's cards and the strip on the left; decks and Kept for good on the right ---------- */
+/* laptop: the page fills the content area and never scrolls; the decks list scrolls inside its panel */
+.rc-hub { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 1101px) {
+  .rc { height: 100%; }
+  .rc-hub { display: grid; height: 100%; grid-template-columns: minmax(0, 1fr) var(--rc-side); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: var(--rc-gap); row-gap: 16px; }
+  .rc-hub > .rc-head { grid-column: 1 / -1; grid-row: 1; }
+  .rc-hub > .rc-today { grid-column: 1; grid-row: 2; }
+  .rc-hub > .rc-strip { grid-column: 1; grid-row: 3; }
+  .rc-hub > .rc-side { grid-column: 2; grid-row: 2 / 4; }
+}
+.rc-today { container: rct / inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 3vw, 48px); align-items: center; min-height: 0; min-width: 0; padding: 16px clamp(24px, 3vw, 44px) 16px 16px; border-radius: 30px; background: var(--ss-panel); box-shadow: var(--rc-card-sh); }
+.rc-side { display: flex; flex-direction: column; gap: 16px; min-height: 0; min-width: 0; }
+
+/* today's cards, waiting in a small deck. The bands are the chapter's colour: thin and flat, never a grain. */
+/* The deck gives way before the words do: the words keep about 280px beside it (the app's sidebar is wider than the mockup's). */
+.rc-stack { --s: min(470px, calc(100cqw - 330px)); position: relative; display: grid; place-items: center; height: min(100%, var(--s)); aspect-ratio: 1; min-height: 240px; border-radius: 24px; background: var(--pb-ss, var(--ss-chip)); }
+.rc-dk { position: absolute; width: 78%; aspect-ratio: 1.62; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1.5px rgba(22, 32, 42, .07), 0 10px 24px rgba(22, 32, 42, .08); }
+.dark .rc-dk { background: #1E252D; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .08), 0 10px 24px rgba(0, 0, 0, .3); }
+.rc-dk::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--pb-sa); }
+.rc-d3 { transform: translate(-4%, -12%) rotate(-4.5deg); }
+.rc-d2 { transform: translate(4%, -6%) rotate(3.5deg); }
+.rc-d2::before, .rc-d3::before { height: 3px; }
+/* the front card's contents scale with the deck (--s, its size): as drawn at 470px, never under 12px text */
+.rc-d1 { display: flex; flex-direction: column; justify-content: center; gap: clamp(6px, calc(var(--s) * .026), 12px); padding: 9% 8% 7%; transform: translateY(4%); }
+.rc-dk-h { display: flex; align-items: center; gap: clamp(9px, calc(var(--s) * .034), 16px); min-width: 0; }
+.rc-dk-h > span:last-child { min-width: 0; }
+.rc-dk-h b { display: block; font-size: clamp(14px, calc(var(--s) * .0405), 19px); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.rc-dk-h small { display: block; margin-top: 2px; font-size: clamp(12px, calc(var(--s) * .0288), 13.5px); font-weight: 600; color: var(--ss-slate); }
+.rc-d1 .pb-tile { --t: clamp(36px, calc(var(--s) * .179), 84px); }
+.rc-from { font-size: 13px; font-weight: 600; color: var(--ss-slate); }
+.rc-qm { position: absolute; right: 8%; bottom: 10%; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--pb-ss); color: var(--pb-si); font-size: 18px; font-weight: 800; }
+/* nothing due: an empty place where the deck would be */
+.rc-dk.rc-empty { display: grid; place-items: center; overflow: visible; background: transparent; box-shadow: none; border: 2.5px dashed var(--te); color: var(--pb-si); }
+.dark .rc-dk.rc-empty { background: transparent; box-shadow: none; }
+.rc-dk.rc-empty::before { display: none; }
+.rc-dk.rc-empty svg { stroke-width: 2.6; }
+/* a new student: one example card */
+.rc-dk.rc-ex { overflow: visible; }
+.rc-dk.rc-ex::before { border-radius: 18px 18px 0 0; }
+.rc-ex .pb-tile { --t: clamp(32px, calc(var(--s) * .098), 46px); }
+.rc-ex-tag { position: absolute; left: 8%; top: -13px; padding: 3px 10px; border-radius: 999px; background: var(--ss-ink); color: var(--ss-panel); font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+.rc-exq { font-size: clamp(12.5px, calc(var(--s) * .032), 15px); font-weight: 700; line-height: 1.35; }
+.rc-dk.rc-empty svg { width: clamp(28px, calc(var(--s) * .094), 44px); height: clamp(28px, calc(var(--s) * .094), 44px); }
+/* a small deck: the card keeps its picture and name; the source line and the "?" go */
+@container rct (max-width: 630px) {
+  .rc-from, .rc-qm { display: none; }
+}
+
+.rc-tx { display: flex; flex-direction: column; min-width: 0; }
+.rc-tx-top { display: flex; flex-direction: column; min-width: 0; }
+/* laptop: the words sit above the middle of the card and grow upwards; the button starts just below the middle,
+   so it is in the same place whatever the state and however many lines the words take */
+@media (min-width: 1101px) {
+  .rc-today > .rc-tx { align-self: stretch; display: grid; grid-template-rows: minmax(min-content, calc(50% + 26px)) auto; align-content: start; }
+  .rc-tx-top { justify-content: flex-end; min-height: 0; }
+}
+.rc-t { margin-top: 8px; font-size: clamp(34px, 3vw, 48px); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; }
+.rc-m { margin-top: 10px; max-width: 34em; min-height: 2.9em; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--ss-slate); }
+.rc-go { position: relative; align-self: flex-start; margin-top: 22px; }
+/* the short-session link hangs under the button, so the button never moves */
+.rc-alt { position: absolute; left: 4px; top: calc(100% + 14px); white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--rc-accent-deep); }
+.rc a.rc-alt { color: var(--rc-accent-deep); }
+.rc-alt:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- decks and Kept for good ---------- */
+.rc-panel { min-height: 0; padding: 16px 16px 12px; border-radius: 24px; background: var(--ss-panel); box-shadow: var(--rc-card-sh); }
+.rc-ph { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.rc-ph .rc-lh { margin: 0 0 8px; }
+.rc-pn { font-size: 13px; font-weight: 700; color: var(--ss-slate); white-space: nowrap; }
+.rc-decks-p { flex: 1 1 auto; display: flex; flex-direction: column; }
+.rc-decks { display: flex; flex-direction: column; min-height: 0; overflow: auto; margin: 0 -4px; padding: 0 4px; border-radius: 14px; }
+.rc-deck { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 6px; border-radius: 14px; }
+.rc-deck .pb-tile { --t: 40px; }
+.rc-dtx { flex: 1; min-width: 0; }
+.rc-dtx b { display: block; font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-dtx small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ss-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-dn { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--ss-accent-soft); color: var(--rc-accent-deep); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.rc-dn.rc-z { background: none; color: var(--rc-faint); font-weight: 700; }
+.rc-how { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 8px 4px; list-style: none; }
+.rc-how li { display: flex; align-items: flex-start; gap: 12px; font-size: 14.5px; font-weight: 600; line-height: 1.45; }
+.rc-how b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ss-accent-soft); color: var(--rc-accent-deep); font-size: 14px; font-weight: 800; }
+.rc-kept { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.rc-kn { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.rc-kept p.rc-kp { font-size: 13.5px; font-weight: 600; line-height: 1.45; color: var(--ss-slate); }
+.rc-ktiles { display: flex; margin-top: 6px; }
+.rc-ktiles .pb-tile { --t: 34px; margin-right: -8px; border-radius: 9px; box-shadow: 0 0 0 2px var(--ss-panel); }
+
+/* ---------- Coming back: every card, filed under the day it comes back (ComingBack.tsx) ---------- */
+/* The strip is its own container, so it lays itself out by its own width wherever it stands. */
+.rc-strip { container: rcs / inline-size; min-width: 0; }
+.rc-sin { --mw: 58px; --mh: 34px; --off: 5px; padding: 14px 18px 12px; border-radius: 24px; background: var(--ss-panel); box-shadow: var(--rc-card-sh); color: var(--ss-ink); }
+.rc-sh { display: flex; align-items: baseline; gap: 12px; min-width: 0; padding: 0 2px; }
+.rc-sh .rc-lh { margin: 0; white-space: nowrap; }
+.rc-ss { min-width: 0; font-size: 13px; font-weight: 600; color: var(--ss-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-srow { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)) minmax(0, 1.22fr); gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.rc-sl { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 0 2px; border-radius: 14px; }
+.rc-sn { height: 22px; font-size: 17px; font-weight: 800; line-height: 22px; font-variant-numeric: tabular-nums; }
+.rc-sn.rc-z { color: var(--rc-faint); font-weight: 700; }
+/* cards filed in this session (the review sets it): a small "+2" on the pile */
+.rc-plus { position: absolute; top: 4px; right: 6px; padding: 0 6px; border-radius: 999px; background: var(--ss-accent); color: var(--rc-accent-ink); font-size: 12px; font-weight: 800; line-height: 16px; }
+.rc-pile { position: relative; display: block; width: 100%; height: calc(var(--mh) + 4 * var(--off) + 6px); border-bottom: 2px solid var(--ss-line); }
+.rc-mc { position: absolute; left: 50%; bottom: calc(4px + var(--i) * var(--off)); width: var(--mw); height: var(--mh); margin-left: calc(var(--mw) / -2); overflow: hidden; border-radius: 7px; background: var(--rc-mini); box-shadow: 0 0 0 1.5px rgba(22, 32, 42, .12), 0 1px 2px rgba(22, 32, 42, .05); }
+.dark .rc-mc { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .12); }
+.rc-mc::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--pb-sa, var(--ss-accent)); }
+.rc-mc::after { content: ''; position: absolute; left: 9px; top: 12px; width: 56%; height: 4px; border-radius: 2px; background: var(--ss-line); box-shadow: 0 8px 0 var(--ss-line); }
+.dark .rc-mc::after { background: rgba(255, 255, 255, .14); box-shadow: 0 8px 0 rgba(255, 255, 255, .14); }
+.rc-mc-ghost { background: none; box-shadow: none; border: 1.5px dashed var(--rc-rule); }
+.dark .rc-mc-ghost { background: none; box-shadow: none; }
+.rc-mc-ghost::before, .rc-mc-ghost::after { display: none; }
+.rc-mc-now { box-shadow: 0 0 0 2px var(--ss-accent), 0 2px 6px rgba(12, 111, 174, .18); }
+.rc-mc-pend { opacity: 0; }
+.rc-mc-land { animation: rc-land .2s ease-out both; }
+.rc-sn-tick { animation: rc-tick .26s ease-out both; }
+.rc-sd { margin-top: 7px; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; color: var(--ss-slate); }
+.rc-sd small { display: block; font-size: 12px; font-weight: 600; color: var(--rc-faint); }
+.rc-ds { display: none; }
+.rc-loading .rc-sn { opacity: 0; }
+.rc-sl-today { background: var(--ss-accent-soft); }
+.rc-sl-today .rc-sd { color: var(--rc-accent-deep); font-weight: 800; }
+.rc-sl-kept { margin-left: 8px; background: var(--ss-chip); }
+.rc-sl-kept::before { content: ''; position: absolute; left: -8px; top: 12px; bottom: 12px; border-left: 1.5px dashed var(--ss-line); }
+.dark .rc-sl-kept::before { border-left-color: rgba(255, 255, 255, .16); }
+/* the pile a caller points at (the review: where the card is about to land) */
+.rc-sl-hl { box-shadow: inset 0 0 0 2px var(--ss-accent); }
+
+@keyframes rc-land { from { opacity: .3; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes rc-tick { from { opacity: .2; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes rc-fi { from { opacity: 0; } }
+
+/* a narrow strip (a tablet column): no subtitle, smaller piles */
+@container rcs (max-width: 700px) {
+  .rc-ss { display: none; }
+  .rc-sin { --mw: 44px; --mh: 26px; --off: 4px; }
+  .rc-mc::after { left: 7px; top: 9px; height: 3px; box-shadow: 0 6px 0 var(--ss-line); }
+}
+/* a phone: tiny piles, short day names */
+@container rcs (max-width: 520px) {
+  .rc-sin { --mw: 30px; --mh: 18px; --off: 3px; padding: 12px 10px 10px; border-radius: 20px; }
+  .rc-srow { gap: 2px; grid-template-columns: minmax(0, 1.2fr) repeat(7, minmax(0, 1fr)) minmax(0, 1.15fr); }
+  .rc-sl { border-radius: 10px; }
+  .rc-sn { height: 18px; font-size: 14px; line-height: 18px; }
+  .rc-sd { font-size: 12px; letter-spacing: -.01em; }
+  .rc-sd small, .rc-dl, .rc-plus { display: none; }
+  .rc-ds { display: inline; }
+  .rc-sl-kept { margin-left: 4px; }
+  .rc-sl-kept::before { left: -4px; }
+  .rc-mc { border-radius: 4px; }
+  .rc-mc::before { height: 3px; }
+  .rc-mc::after { left: 5px; top: 7px; height: 2.5px; box-shadow: 0 5px 0 var(--ss-line); }
+}
+
+/* ---------- the strip folds on short screens: full at 880px of height or more, medium at 761 to 879, one compact row
+   at 760 or less. fold="auto" follows the window; "medium" and "compact" force it. ---------- */
+/* medium: the heading moves to the left, the subtitle and the small dates go */
+:is(.rc-fold-medium, .rc-fold-compact) .rc-sin { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; --mw: 42px; --mh: 25px; --off: 4px; padding: 8px 14px 8px 18px; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-sh { display: block; padding: 0; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-sh .rc-lh { width: 56px; font-size: 14px; line-height: 1.2; white-space: normal; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-ss { display: none; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-srow { margin-top: 0; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-sl { padding: 3px 0 2px; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-sn { height: 20px; font-size: 15px; line-height: 20px; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-sd { margin-top: 4px; font-size: 12px; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-sd small { display: none; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-plus { top: 1px; line-height: 15px; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-mc { border-radius: 5px; }
+:is(.rc-fold-medium, .rc-fold-compact) .rc-mc::after { left: 7px; top: 9px; height: 3px; box-shadow: 0 6px 0 var(--ss-line); }
+/* compact: each day is one small row, the pile beside its count */
+.rc-fold-compact .rc-sin { --mw: 24px; --mh: 14px; --off: 2px; padding: 6px 12px 6px 16px; border-radius: 18px; }
+.rc-fold-compact .rc-srow { gap: 4px; }
+.rc-fold-compact .rc-sl { display: grid; grid-template-columns: auto auto; grid-template-areas: 'p n' 'p d'; justify-content: center; align-items: center; column-gap: 7px; padding: 5px 2px; border-radius: 12px; }
+.rc-fold-compact .rc-sn { grid-area: n; justify-self: start; height: auto; font-size: 15px; line-height: 1.1; }
+.rc-fold-compact .rc-pile { grid-area: p; width: var(--mw); border-bottom: 0; }
+.rc-fold-compact .rc-sd { grid-area: d; margin: 0; text-align: left; }
+.rc-fold-compact .rc-plus, .rc-fold-compact .rc-dl { display: none; }
+.rc-fold-compact .rc-ds { display: inline; }
+.rc-fold-compact .rc-mc { border-radius: 3px; }
+.rc-fold-compact .rc-mc::before { height: 3px; }
+.rc-fold-compact .rc-mc::after { display: none; }
+.rc-fold-compact .rc-sl-kept { margin-left: 6px; }
+.rc-fold-compact .rc-sl-kept::before { left: -6px; top: 6px; bottom: 6px; }
+
+/* the same two folds for fold="auto", by the window's height (not on a phone-sized strip) */
+@media (max-height: 879px) {
+  @container rcs (min-width: 521px) {
+    .rc-fold-auto .rc-sin { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; --mw: 42px; --mh: 25px; --off: 4px; padding: 8px 14px 8px 18px; }
+    .rc-fold-auto .rc-sh { display: block; padding: 0; }
+    .rc-fold-auto .rc-sh .rc-lh { width: 56px; font-size: 14px; line-height: 1.2; white-space: normal; }
+    .rc-fold-auto .rc-ss { display: none; }
+    .rc-fold-auto .rc-srow { margin-top: 0; }
+    .rc-fold-auto .rc-sl { padding: 3px 0 2px; }
+    .rc-fold-auto .rc-sn { height: 20px; font-size: 15px; line-height: 20px; }
+    .rc-fold-auto .rc-sd { margin-top: 4px; font-size: 12px; }
+    .rc-fold-auto .rc-sd small { display: none; }
+    .rc-fold-auto .rc-plus { top: 1px; line-height: 15px; }
+    .rc-fold-auto .rc-mc { border-radius: 5px; }
+    .rc-fold-auto .rc-mc::after { left: 7px; top: 9px; height: 3px; box-shadow: 0 6px 0 var(--ss-line); }
+  }
+}
+@media (max-height: 760px) {
+  @container rcs (min-width: 521px) {
+    .rc-fold-auto .rc-sin { --mw: 24px; --mh: 14px; --off: 2px; padding: 6px 12px 6px 16px; border-radius: 18px; }
+    .rc-fold-auto .rc-srow { gap: 4px; }
+    .rc-fold-auto .rc-sl { display: grid; grid-template-columns: auto auto; grid-template-areas: 'p n' 'p d'; justify-content: center; align-items: center; column-gap: 7px; padding: 5px 2px; border-radius: 12px; }
+    .rc-fold-auto .rc-sn { grid-area: n; justify-self: start; height: auto; font-size: 15px; line-height: 1.1; }
+    .rc-fold-auto .rc-pile { grid-area: p; width: var(--mw); border-bottom: 0; }
+    .rc-fold-auto .rc-sd { grid-area: d; margin: 0; text-align: left; }
+    .rc-fold-auto .rc-plus, .rc-fold-auto .rc-dl { display: none; }
+    .rc-fold-auto .rc-ds { display: inline; }
+    .rc-fold-auto .rc-mc { border-radius: 3px; }
+    .rc-fold-auto .rc-mc::before { height: 3px; }
+    .rc-fold-auto .rc-mc::after { display: none; }
+    .rc-fold-auto .rc-sl-kept { margin-left: 6px; }
+    .rc-fold-auto .rc-sl-kept::before { left: -6px; top: 6px; bottom: 6px; }
+  }
+}
+/* a folded strip that is narrow too: the piles take the whole row */
+@container rcs (max-width: 700px) {
+  :is(.rc-fold-medium, .rc-fold-compact) .rc-sin { grid-template-columns: minmax(0, 1fr); }
+  :is(.rc-fold-medium, .rc-fold-compact) .rc-sh { display: none; }
+}
+@media (max-height: 879px) {
+  @container rcs (min-width: 521px) and (max-width: 700px) {
+    .rc-fold-auto .rc-sin { grid-template-columns: minmax(0, 1fr); }
+    .rc-fold-auto .rc-sh { display: none; }
+  }
+}
+
+/* ---------- short laptop screens: a smaller Kana and a smaller deck, so nothing overlaps ---------- */
+@media (min-width: 641px) and (max-height: 760px) {
+  .rc-head { min-height: 54px; padding-bottom: 6px; }
+  .rc-perch { --k: 40px; margin-bottom: -6px; }
+  .rc-bub { margin-bottom: 10px; padding: 7px 13px 8px; font-size: 14px; }
+  .rc-stack { min-height: 180px; }
+}
+
+/* ---------- tablet and phone: one column, in priority order ---------- */
+@media (max-width: 1100px) {
+  .rc-today { grid-template-columns: minmax(0, 1fr) auto; }
+  .rc-today .rc-stack { --s: clamp(220px, 36vw, 300px); order: 2; height: var(--s); min-height: 0; }
+  .rc-from, .rc-qm { display: none; }
+}
+@media (max-width: 640px) {
+  .rc-today { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 14px 16px 20px; border-radius: 24px; }
+  .rc-today .rc-stack { --s: 300px; order: 0; width: 100%; height: 190px; aspect-ratio: auto; }
+  .rc-dk { width: min(72%, 260px); }
+  .rc-d1 { gap: 6px; padding: 8% 7% 6%; }
+  .rc-d1 .pb-tile { --t: 48px; }
+  .rc-dk-h { gap: 10px; }
+  .rc-d1 .rc-dk-h b, .rc-ex .rc-dk-h b { font-size: 15px; }
+  .rc-dk-h small { font-size: 12px; }
+  .rc-from, .rc-qm { display: none; }
+  .rc-exq { font-size: 13.5px; }
+  .rc-t { font-size: 32px; }
+  .rc-m { font-size: 15px; }
+  .rc-go { align-self: stretch; }
+  .rc-go .rc-cta { width: 100%; }
+  .rc-alt { position: static; display: block; margin-top: 12px; text-align: center; }
+  .rc-bub { font-size: 13.5px; }
+  .rc-perch { --k: 44px; }
+}
+
+/* ---------- reduced motion, from the OS or the app's own setting: nothing moves; fades stay ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rc-mc-land, .rc-sn-tick { animation: rc-fi .16s linear both; }
+  .rc-cta { transition: none; }
+  .rc-cta:hover, .rc-cta:active { transform: none; }
+}
+:root[data-a11y-motion='reduced'] .rc-mc-land, :root[data-a11y-motion='reduced'] .rc-sn-tick { animation-name: rc-fi; }
+:root[data-a11y-motion='reduced'] .rc-cta { transition: none; }
+:root[data-a11y-motion='reduced'] .rc-cta:hover, :root[data-a11y-motion='reduced'] .rc-cta:active { transform: none; }

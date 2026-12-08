@@ -27,7 +27,6 @@
   "components/ProfileSidebar.tsx": 28,
   "components/quiz/CustomScopeStep.tsx": 32,
   "components/quiz/CustomTopicStep.tsx": 32,
-  "components/recall/RecallHub.tsx": 4,
   "components/recall/RecallReview.tsx": 12,
   "components/ReportCardGenerator.tsx": 6,
   "components/ResetPasswordForm.tsx": 13,
