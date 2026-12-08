@@ -52,6 +52,7 @@ export async function GET(request: NextRequest) {
             sql += ' AND textbook_id = $2'
         }
 
+        sql += ' ORDER BY subtopic_id'
         const result = await db.query(sql, values)
         const sorted = sortBySyllabusOrder((result.rows ?? []).filter((row: any) => isLearningTitle(row.subtopic)), 'subtopic')
         const normalized = sorted.map((row: any) => ({
