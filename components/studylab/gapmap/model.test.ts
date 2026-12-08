@@ -261,4 +261,9 @@ describe('splitByClass', () => {
   it('has nothing other when every book is in the class', () => {
     expect(splitByClass(trays, new Set([1, 2])).other).toEqual([])
   })
+  it('gives an empty mine and every tray as other when no book is in the class', () => {
+    const { mine, other } = splitByClass(trays.filter((t) => !t.chapters.every((c) => c.ownTopic)), new Set([99]))
+    expect(mine).toEqual([])
+    expect(other.length).toBeGreaterThan(0)
+  })
 })

@@ -266,6 +266,11 @@ export function waitLine(): KanaLine {
   return line('Saving your quiz. ', 'Your gaps show here in a moment.', '', 'think')
 }
 
+/** Kana's line while the class's books are still loading. */
+export function loadingLine(): KanaLine {
+  return line('One moment, ', "I'm finding your books.", '', 'think')
+}
+
 /** Kana's line over every subject. */
 export function allLine(trays: readonly RackTray[], pick: RackPick | null, hasOtherResults: boolean): KanaLine {
   if (trays.length === 0) {

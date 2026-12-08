@@ -17,8 +17,9 @@ import ProductTour from '@/components/studio/ProductTour'
 import { completeShortQuiz } from '@/lib/quiz-top-up'
 import { GapHome, type GapView } from '@/components/studylab/gapmap/Home'
 import { GapChapter } from '@/components/studylab/gapmap/Chapter'
+import { classLabel } from '@/lib/student-class'
 import { useActiveClass } from '@/lib/hooks/useActiveClass'
-import { allLine, pickQuiz, quizFix, quizLine, quizView, splitByClass, waitLine } from '@/components/studylab/gapmap/model'
+import { allLine, pickQuiz, quizFix, quizLine, quizView, splitByClass, loadingLine, waitLine } from '@/components/studylab/gapmap/model'
 import '@/components/studylab/gapmap/gapmap.css'
 
 /** The node shape the study and quiz actions speak. */
@@ -127,22 +128,24 @@ export default function GapMap({
   // All subjects shows the saved class's books. A class borrowed for one quiz never changes this.
   const { saved } = useActiveClass()
   const [classBookIds, setClassBookIds] = useState<Set<number> | null>(null)
+  // True once the catalog has answered or failed: until then All subjects waits, so tiles never flash in and out.
+  const [classLoaded, setClassLoaded] = useState(false)
   const [showOther, setShowOther] = useState(false)
   useEffect(() => {
     const ctrl = new AbortController()
-    setClassBookIds(null)
     fetch(`/api/practice/catalog?class_name=${encodeURIComponent(saved.className)}&curriculum=${saved.curriculum}`, { signal: ctrl.signal })
       .then(async (res) => {
         const json = await res.json().catch(() => null)
-        // A failed fetch leaves the ids null: everything shows, as before.
+        // A failed fetch leaves the ids as they were (null at first): everything shows.
         if (res.ok && Array.isArray(json?.books)) setClassBookIds(new Set(json.books.map((b: { id: number }) => Number(b.id))))
+        setClassLoaded(true)
       })
-      .catch(() => {})
+      .catch(() => { if (!ctrl.signal.aborted) setClassLoaded(true) })
     return () => ctrl.abort()
   }, [saved.className, saved.curriculum])
   const split = useMemo(() => (classBookIds ? splitByClass(trays, classBookIds) : null), [trays, classBookIds])
-  // A class with no books on file has nothing to filter by: show everything.
-  const classTrays = split && split.mine.some((t) => !t.chapters.every((c) => c.ownTopic)) ? split : null
+  // A class with no books on file (or a failed fetch) has nothing to filter by: show everything. Otherwise mine may be empty.
+  const classTrays = split && classBookIds && classBookIds.size > 0 ? split : null
   const allTrays = classTrays ? (showOther ? classTrays.otherTrays : classTrays.mine) : trays
   // Whatever is not a tile: results with no quiz, the Other bucket, and subjects whose quizzes placed nothing.
   const other = useMemo(() => {
@@ -162,8 +165,9 @@ export default function GapMap({
       const latest = pickQuiz(tree?.textbooks ?? [])?.id === lastQuiz.quiz.id
       return quizLine(lastQuiz, quizFix(lastQuiz, quizFocus), latest)
     }
+    if (!classLoaded) return loadingLine()
     return allLine(allTrays, nextFix(allTrays), !!other && other.count > 0)
-  }, [showing, lastQuiz, quizFocus, allTrays, other, tree, waitingFor])
+  }, [showing, lastQuiz, quizFocus, allTrays, other, tree, waitingFor, classLoaded])
   // The switch says "Last quiz" unless a link opened an older one.
   const quizTab = lastQuiz && pickQuiz(tree?.textbooks ?? [])?.id !== lastQuiz.quiz.id ? 'This quiz' : 'Last quiz'
 
@@ -247,8 +251,12 @@ export default function GapMap({
   }, [waitingFor, tree])
 
   // A link to a tray of another class's books shows it, read-only.
+  // Applied once, so "Back to my class" is not undone by a later reload of the tree.
+  const focusApplied = useRef(false)
   useEffect(() => {
-    if (focusTrayKey && classTrays?.otherTrays.some((t) => t.key === focusTrayKey)) setShowOther(true)
+    if (focusApplied.current || !focusTrayKey || !classTrays) return
+    focusApplied.current = true
+    if (classTrays.otherTrays.some((t) => t.key === focusTrayKey)) setShowOther(true)
   }, [focusTrayKey, classTrays])
 
   // The link has landed once the address carries the chapter (or the chapter turned out not to exist).
@@ -498,6 +506,8 @@ export default function GapMap({
             other={showOther ? null : other}
             otherClass={classTrays && classTrays.other.length > 0 ? classTrays.other : null}
             showOther={showOther && !!classTrays}
+            classLoading={!classLoaded}
+            emptyFor={classTrays && !showOther ? classLabel(saved) : null}
             onShowOther={setShowOther}
             view={showing}
             onView={setView}

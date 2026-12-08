@@ -232,6 +232,8 @@ export function GapHome({
   otherClass = null,
   showOther = false,
   onShowOther,
+  classLoading = false,
+  emptyFor = null,
   view,
   onView,
   quiz,
@@ -250,6 +252,10 @@ export function GapHome({
   /** Showing those other trays, read-only. */
   showOther?: boolean
   onShowOther?: (v: boolean) => void
+  /** The saved class's books have not answered yet: All subjects waits. */
+  classLoading?: boolean
+  /** The saved class's label when it has books but the student has no results on them; null otherwise. */
+  emptyFor?: string | null
   view: GapView
   onView: (v: GapView) => void
   /** One quiz's gaps; null when the student's last quiz is on no chapter (then there is no Last quiz view). */
@@ -305,11 +311,18 @@ export function GapHome({
             <div className="gm-wait" aria-busy="true"><Loader2 className="gm-spin" aria-hidden="true" /><span className="sr-only">Saving your quiz</span></div>
           ) : showing === 'last' && quiz ? (
             <LastQuiz view={quiz} dropped={droppedTopicIds} visible={visible} />
+          ) : classLoading ? (
+            <div className="gm-wait" aria-busy="true"><Loader2 className="gm-spin" aria-hidden="true" /><span className="sr-only">Finding your books</span></div>
           ) : (
             <>
+              {emptyFor && trays.length === 0 && (
+                <p className="gm-quiet gm-oc">
+                  No quizzes in {emptyFor} yet. <Link href="/practice" className="gm-oc-b" prefetch={false}>Go to Practice</Link>
+                </p>
+              )}
               {showOther && (
                 <p className="gm-quiet gm-oc" role="status">
-                  Results from your other classes, view only.{' '}
+                  Results from your other classes.{' '}
                   <button type="button" className="gm-oc-b" onClick={() => onShowOther?.(false)}>Back to my class</button>
                 </p>
               )}
