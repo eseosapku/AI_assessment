@@ -6,7 +6,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { Kana } from '@/components/studylab/kana/Kana'
 import { chapterLabel, squareSize, visibleTrays, type RackTray } from '@/lib/studylab/rack'
 import { readClosedTrays, writeClosedTrays } from '@/lib/studylab/rack-closed'
-import { chapterHref, chapterTileLabel, type KanaLine, type QuizGroup, type QuizTile, type QuizView } from './model'
+import { chapterHref, chapterTileLabel, otherClassLine, type KanaLine, type QuizGroup, type QuizTile, type QuizView } from './model'
 import { ChapterTile } from './Tile'
 import { calm } from './motion'
 
@@ -229,6 +229,9 @@ export function GapHome({
   userId,
   trays,
   other,
+  otherClass = null,
+  showOther = false,
+  onShowOther,
   view,
   onView,
   quiz,
@@ -242,6 +245,11 @@ export function GapHome({
   userId: string
   trays: RackTray[]
   other: { count: number; average: number | null } | null
+  /** Results on other classes' books, summed up; null when there are none or the page shows everything. */
+  otherClass?: { label: string; count: number }[] | null
+  /** Showing those other trays, read-only. */
+  showOther?: boolean
+  onShowOther?: (v: boolean) => void
   view: GapView
   onView: (v: GapView) => void
   /** One quiz's gaps; null when the student's last quiz is on no chapter (then there is no Last quiz view). */
@@ -298,7 +306,21 @@ export function GapHome({
           ) : showing === 'last' && quiz ? (
             <LastQuiz view={quiz} dropped={droppedTopicIds} visible={visible} />
           ) : (
-            <AllSubjects userId={userId} trays={trays} other={other} dropped={droppedTopicIds} focusTrayKey={focusTrayKey} visible={visible} />
+            <>
+              {showOther && (
+                <p className="gm-quiet gm-oc" role="status">
+                  Results from your other classes, view only.{' '}
+                  <button type="button" className="gm-oc-b" onClick={() => onShowOther?.(false)}>Back to my class</button>
+                </p>
+              )}
+              <AllSubjects userId={userId} trays={trays} other={other} dropped={droppedTopicIds} focusTrayKey={focusTrayKey} visible={visible} />
+              {!showOther && otherClass && otherClass.length > 0 && (
+                <p className="gm-quiet gm-oc">
+                  {otherClassLine(otherClass)} <span aria-hidden="true">&middot;</span>{' '}
+                  <button type="button" className="gm-oc-b" onClick={() => onShowOther?.(true)}>View</button>
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>

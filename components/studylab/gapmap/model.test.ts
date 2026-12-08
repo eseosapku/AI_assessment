@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { buildRack, nextFix, type RackChapter } from '@/lib/studylab/rack'
 import {
   allLine, chapterHref, chapterStateWord, chapterTileLabel, lastQuizLabel, noteLines, pickQuiz, plateFace, quizFix, quizLine, quizView, quizzesOf,
-  sheetWords, stageOf, stateLabel,
+  sheetWords, splitByClass, stageOf, stateLabel,
 } from './model'
 
 // Two books and a typed topic. Scores are the latest attempt; `lowest` the lowest it has been.
@@ -238,5 +238,27 @@ describe('the chapter card and note', () => {
     expect(chapterStateWord(chapter('Cells'))).toEqual({ text: 'Fixed', tone: 'fixed' })
     expect(chapterStateWord(chapter('Respiration'))).toEqual({ text: 'Not tried yet', tone: 'none' })
     expect(chapterStateWord(chapter('Light'))).toBeNull()
+  })
+})
+
+describe('splitByClass', () => {
+  it('keeps the class books and sums up the rest', () => {
+    const { mine, other } = splitByClass(trays, new Set([1]))
+    expect(mine.map((t) => t.subject)).toContain('Biology')
+    expect(mine.some((t) => t.subject === 'Physics')).toBe(false)
+    expect(other).toEqual([{ label: 'Physics (Cambridge IGCSE)', count: expect.any(Number) }])
+    expect(other[0].count).toBeGreaterThan(0)
+  })
+  it('always keeps typed topics', () => {
+    const { mine } = splitByClass(trays, new Set([99]))
+    expect(mine.some((t) => t.chapters.every((c) => c.ownTopic))).toBe(true)
+    expect(mine.some((t) => t.subject === 'Biology')).toBe(false)
+  })
+  it('puts a level in the label', () => {
+    const t = [{ ...trays.find((x) => x.subject === 'Physics')!, level: 'AS Level' }]
+    expect(splitByClass(t, new Set([1])).other[0].label).toBe('Physics (AS Level)')
+  })
+  it('has nothing other when every book is in the class', () => {
+    expect(splitByClass(trays, new Set([1, 2])).other).toEqual([])
   })
 })

@@ -17,7 +17,8 @@ import ProductTour from '@/components/studio/ProductTour'
 import { completeShortQuiz } from '@/lib/quiz-top-up'
 import { GapHome, type GapView } from '@/components/studylab/gapmap/Home'
 import { GapChapter } from '@/components/studylab/gapmap/Chapter'
-import { allLine, pickQuiz, quizFix, quizLine, quizView, waitLine } from '@/components/studylab/gapmap/model'
+import { useActiveClass } from '@/lib/hooks/useActiveClass'
+import { allLine, pickQuiz, quizFix, quizLine, quizView, splitByClass, waitLine } from '@/components/studylab/gapmap/model'
 import '@/components/studylab/gapmap/gapmap.css'
 
 /** The node shape the study and quiz actions speak. */
@@ -122,6 +123,27 @@ export default function GapMap({
   }, [load])
 
   const trays = useMemo(() => buildRack(tree?.textbooks ?? [], canonicalSubject), [tree])
+
+  // All subjects shows the saved class's books. A class borrowed for one quiz never changes this.
+  const { saved } = useActiveClass()
+  const [classBookIds, setClassBookIds] = useState<Set<number> | null>(null)
+  const [showOther, setShowOther] = useState(false)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    setClassBookIds(null)
+    fetch(`/api/practice/catalog?class_name=${encodeURIComponent(saved.className)}&curriculum=${saved.curriculum}`, { signal: ctrl.signal })
+      .then(async (res) => {
+        const json = await res.json().catch(() => null)
+        // A failed fetch leaves the ids null: everything shows, as before.
+        if (res.ok && Array.isArray(json?.books)) setClassBookIds(new Set(json.books.map((b: { id: number }) => Number(b.id))))
+      })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [saved.className, saved.curriculum])
+  const split = useMemo(() => (classBookIds ? splitByClass(trays, classBookIds) : null), [trays, classBookIds])
+  // A class with no books on file has nothing to filter by: show everything.
+  const classTrays = split && split.mine.some((t) => !t.chapters.every((c) => c.ownTopic)) ? split : null
+  const allTrays = classTrays ? (showOther ? classTrays.otherTrays : classTrays.mine) : trays
   // Whatever is not a tile: results with no quiz, the Other bucket, and subjects whose quizzes placed nothing.
   const other = useMemo(() => {
     const unlinked = tree?.unlinked_results && tree.unlinked_results.count > 0 ? tree.unlinked_results : null
@@ -140,8 +162,8 @@ export default function GapMap({
       const latest = pickQuiz(tree?.textbooks ?? [])?.id === lastQuiz.quiz.id
       return quizLine(lastQuiz, quizFix(lastQuiz, quizFocus), latest)
     }
-    return allLine(trays, nextFix(trays), !!other && other.count > 0)
-  }, [showing, lastQuiz, quizFocus, trays, other, tree, waitingFor])
+    return allLine(allTrays, nextFix(allTrays), !!other && other.count > 0)
+  }, [showing, lastQuiz, quizFocus, allTrays, other, tree, waitingFor])
   // The switch says "Last quiz" unless a link opened an older one.
   const quizTab = lastQuiz && pickQuiz(tree?.textbooks ?? [])?.id !== lastQuiz.quiz.id ? 'This quiz' : 'Last quiz'
 
@@ -223,6 +245,11 @@ export default function GapMap({
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [waitingFor, tree])
+
+  // A link to a tray of another class's books shows it, read-only.
+  useEffect(() => {
+    if (focusTrayKey && classTrays?.otherTrays.some((t) => t.key === focusTrayKey)) setShowOther(true)
+  }, [focusTrayKey, classTrays])
 
   // The link has landed once the address carries the chapter (or the chapter turned out not to exist).
   useEffect(() => {
@@ -467,8 +494,11 @@ export default function GapMap({
         {tree && rackReady && (
           <GapHome
             userId={userId}
-            trays={trays}
-            other={other}
+            trays={allTrays}
+            other={showOther ? null : other}
+            otherClass={classTrays && classTrays.other.length > 0 ? classTrays.other : null}
+            showOther={showOther && !!classTrays}
+            onShowOther={setShowOther}
             view={showing}
             onView={setView}
             quiz={waitingFor ? null : lastQuiz}

@@ -394,3 +394,30 @@ export function chapterStateWord(chapter: RackChapter): { text: string; tone: 'g
   if (chapter.state === 'none') return { text: 'Not tried yet', tone: 'none' }
   return null
 }
+
+// ── All subjects follows the saved class ────────────────────────────────────
+
+/**
+ * Splits trays by the saved class's books. Typed topics are not class books, so they stay in `mine`.
+ * `other` has one entry per tray of another class's books: the subject (with its level) and how many sections were tried.
+ */
+export function splitByClass(
+  trays: readonly RackTray[],
+  classBookIds: ReadonlySet<number>,
+): { mine: RackTray[]; other: { label: string; count: number }[]; otherTrays: RackTray[] } {
+  const mine: RackTray[] = []
+  const otherTrays: RackTray[] = []
+  for (const t of trays) {
+    const inClass = t.chapters.some((c) => c.ownTopic || classBookIds.has(c.textbookId))
+    ;(inClass ? mine : otherTrays).push(t)
+  }
+  const other = otherTrays.map((t) => ({ label: `${t.subject}${t.level ? ` (${t.level})` : ''}`, count: t.triedCount }))
+  return { mine, other, otherTrays }
+}
+
+/** The one quiet line about results on other classes' books. */
+export function otherClassLine(other: readonly { label: string }[]): string {
+  const names = other.slice(0, 2).map((o) => o.label)
+  const rest = other.length - names.length
+  return `You also have results from ${names.join(' and ')}${rest > 0 ? ` and ${rest} more` : ''}`
+}

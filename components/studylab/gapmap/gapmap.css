@@ -530,3 +530,6 @@ button.gm-subj-h { cursor: pointer; }
   .gm-sb-teach { width: auto; flex: 1.25; }
   .gm-sb-second { width: auto; flex: 1; }
 }
+.gm-oc-b { font: inherit; font-weight: 700; color: var(--pl-sub); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.gm-oc-b:hover { color: inherit; }
+.gm-oc-b:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
