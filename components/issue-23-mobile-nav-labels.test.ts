@@ -12,6 +12,8 @@ describe('issue-23-mobile-nav-labels', () => {
     expect(source).toContain("label: 'LearnSpace', short: 'Learn'")
     expect(source).toContain("label: 'Gap Maps', short: 'Gaps'")
     expect(source).toContain('{item.short ?? item.label}')
+    // Under 380px (a 360 phone) not even those fit: icons only, the label kept for screen readers.
+    expect(source).toContain('w-full truncate text-center max-[379px]:sr-only')
   })
 
   it('lists Recall between Gap Maps and Progress, as its own item', () => {

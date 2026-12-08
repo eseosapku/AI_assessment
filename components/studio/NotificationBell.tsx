@@ -8,7 +8,6 @@ import { useAuth } from '@/components/AuthProvider'
 import { useNotifications } from '@/lib/hooks/useNotifications'
 import { relativeTime, type NotificationKind } from '@/lib/studio/notifications'
 import { usePopoverBehavior } from '@/components/ui/Modal'
-import { CLOSE_NOTIFICATIONS_EVENT } from '@/lib/studio/menu-events'
 
 const KIND: Record<NotificationKind, { icon: typeof Bell; chip: string }> = {
   graded: { icon: GraduationCap, chip: 'bg-[color:var(--ss-good)]/15 text-ss-good' },
@@ -26,11 +25,6 @@ export default function NotificationBell() {
   const btnRef = useRef<HTMLButtonElement>(null)
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
-  useEffect(() => {
-    const close = () => setOpen(false)
-    window.addEventListener(CLOSE_NOTIFICATIONS_EVENT, close)
-    return () => window.removeEventListener(CLOSE_NOTIFICATIONS_EVENT, close)
-  }, [])
   // The bell lives in the frame (the sidebar's foot, or the phone's top row), which
   // stays put across pages: a page change, Back included, closes the list.
   const pathname = usePathname()

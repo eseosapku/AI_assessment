@@ -26,7 +26,8 @@ export default function CreateCard({
     <section className="hm-create" aria-labelledby="hm-ct">
       {/* The same paper as Practice's (components/practice/Paper.tsx, same name):
           following a suggestion or Create, it carries across into Practice, and
-          back again on Back. Only this card and Practice's paper use the name. */}
+          back again on a link to Home. Only this card and Practice's paper use
+          the name. */}
       <ViewTransition name="quiz-paper" share="quiz-paper" default="none">
         <div className="pb-paper">
           <div className="pb-sheet pb-sheet-b" aria-hidden="true" />

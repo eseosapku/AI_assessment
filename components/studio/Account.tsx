@@ -64,7 +64,8 @@ export function AccountLink({ userId, name, firstName, withName }: { userId?: st
   return (
     <Link
       href="/settings"
-      aria-label={withName ? undefined : `${firstName}: your account and settings`}
+      // One name in both forms; it starts with the visible first name.
+      aria-label={`${firstName}: your account and settings`}
       className={
         withName
           ? 'flex min-w-0 flex-1 items-center gap-2.5 rounded-[13px] py-1 pl-1 pr-2 text-[14.5px] font-bold text-ss-ink transition-colors hover:bg-ss-chip'

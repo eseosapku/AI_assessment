@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createMoveTracker, navDirection } from './nav-direction'
+import { navDirection, routerMove } from './nav-direction'
 
 describe('navDirection', () => {
   it('goes down the menu from Home to Practice', () => {
@@ -55,38 +55,19 @@ describe('navDirection', () => {
   })
 })
 
-// Back and Forward carry no transition type, and by the time the router hears of
-// them the address bar already shows the page being gone to. The tracker keeps
-// the page on screen so the move can still be worked out, and reversed.
-describe('createMoveTracker', () => {
-  it('reads a link from the address bar, then Back and Forward from what was on screen', () => {
-    const move = createMoveTracker('/dashboard')
-    expect(move('/practice?chapter=12&textbook=3', 'push', '/dashboard')).toBe('nav-down')
-    expect(move('http://localhost:3000/dashboard', 'traverse', '/dashboard')).toBe('nav-up')
-    expect(move('http://localhost:3000/practice?chapter=12&textbook=3', 'traverse', '/practice')).toBe('nav-down')
+// Every router navigation asks for its move once, as it starts (instrumentation-client.ts).
+describe('routerMove', () => {
+  it('reads a link or router.push from the address bar, which still shows the page on screen', () => {
+    expect(routerMove('/practice?chapter=12&textbook=3', 'push', '/dashboard')).toBe('nav-down')
+    expect(routerMove('http://localhost:3000/dashboard', 'push', '/progress')).toBe('nav-up')
   })
 
   it('gives none for a replace on the same page', () => {
-    const move = createMoveTracker('/practice')
-    expect(move('/practice', 'replace', '/practice')).toBe('none')
+    expect(routerMove('/practice', 'replace', '/practice')).toBe('none')
   })
 
-  it('follows pages outside the menu, so the next Back is still right', () => {
-    const move = createMoveTracker('/studylab/gap-map')
-    expect(move('/results/abc', 'push', '/studylab/gap-map')).toBe('none')
-    expect(move('http://localhost:3000/studylab/gap-map', 'traverse', '/studylab/gap-map')).toBe('none')
-    expect(move('/progress', 'push', '/studylab/gap-map')).toBe('nav-down')
-    expect(move('http://localhost:3000/studylab/gap-map', 'traverse', '/studylab/gap-map')).toBe('nav-up')
-  })
-})
-
-describe('createMoveTracker peekTraverse', () => {
-  it('tells the Back move before the router starts it, without moving the tracker', () => {
-    const move = createMoveTracker('/dashboard')
-    move('/practice', 'push', '/dashboard')
-    expect(move.peekTraverse('http://localhost:3000/dashboard')).toBe('nav-up')
-    expect(move.peekTraverse('http://localhost:3000/dashboard')).toBe('nav-up')
-    expect(move('http://localhost:3000/dashboard', 'traverse', '/dashboard')).toBe('nav-up')
-    expect(move.peekTraverse('http://localhost:3000/practice')).toBe('nav-down')
+  it('leaves Back and Forward a plain swap', () => {
+    expect(routerMove('http://localhost:3000/dashboard', 'traverse', '/dashboard')).toBe('none')
+    expect(routerMove('http://localhost:3000/practice', 'traverse', '/practice')).toBe('none')
   })
 })

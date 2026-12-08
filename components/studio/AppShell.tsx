@@ -12,17 +12,16 @@ import { showHomeTour } from '@/lib/product-tour'
 /**
  * Page moves. Only the page content moves: the frame (sidebar, the phone's top
  * row and menu) sits outside this boundary and never moves. A navigation typed
- * 'nav-down' or 'nav-up' (lib/nav-direction.ts; the menu links and
- * instrumentation-client.ts add the type) crossfades the content with a small
+ * 'nav-down' or 'nav-up' (lib/nav-direction.ts; instrumentation-client.ts adds
+ * the type to every link and router.push) crossfades the content with a small
  * slide that way, styled in app/globals.css. Everything else, including every
- * in-page transition, is 'none': nothing animates and nothing waits.
+ * in-page transition, and Back and Forward, is 'none': nothing animates and
+ * nothing waits.
  *
  * The boundary sits in the layout, which persists across navigations, so the
  * page swap reaches it as an update, not as an enter and an exit (the Next
  * view-transitions guide). It wraps <main> itself, the scrolling column, so the
- * snapshot is one viewport-sized picture however long the page is. Back and
- * Forward can't move through React; lib/studio/history-moves.ts plays theirs on
- * the same column, by its id.
+ * snapshot is one viewport-sized picture however long the page is.
  */
 const PAGE_MOVE = { 'nav-down': 'nav-down', 'nav-up': 'nav-up', default: 'none' }
 
@@ -60,7 +59,8 @@ export default function AppShell({ children, rail }: { children: ReactNode; rail
             and the account and the bell are in the sidebar's foot. */}
         <div className="flex min-w-0 flex-col overflow-hidden">
           <TopBar userId={user?.id} name={user?.name} firstName={firstName} referral={referral} bell={!wide} />
-          <ViewTransition update={PAGE_MOVE} default="none">
+          {/* Named, so app/globals.css can reach it by name where a browser knows no classes. */}
+          <ViewTransition name="ss-page" update={PAGE_MOVE} default="none">
             <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto px-5 pb-24 pt-2 outline-none sm:px-6 sm:pb-8 lg:pb-6 lg:pt-6">{children}</main>
           </ViewTransition>
         </div>

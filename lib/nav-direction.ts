@@ -3,11 +3,10 @@
  *
  * The page content slides a few pixels the way the menu was travelled: down
  * the menu (Home to Practice) and the new page rises into place; up the menu
- * and it settles down into place. Back and Forward ask the same question with
- * the ends swapped, so they replay the move in reverse.
+ * and it settles down into place. Back and Forward are a plain swap.
  *
  * The values double as the view-transition classes in app/globals.css and the
- * `transitionTypes` the menu links send (components/studio/SideNav.tsx).
+ * transition types every navigation gets (instrumentation-client.ts).
  */
 export type NavDirection = 'nav-down' | 'nav-up' | 'none'
 
@@ -49,24 +48,12 @@ export function navDirection(from: string, to: string): NavDirection {
 export type RouterMove = 'push' | 'replace' | 'traverse'
 
 /**
- * The direction of every router navigation as it starts, for the router's
- * transition hook (instrumentation-client.ts).
- *
- * A link or router.push starts while the address bar still shows the page on
- * screen, so `from` is read there. Back and Forward (`traverse`) start after the
- * browser has already moved the address bar, so `from` is the page this tracker
- * last saw go up. That is what makes Back replay a move in reverse.
+ * The move a router navigation makes, asked once as it starts (instrumentation-client.ts adds it as the
+ * transition type). A link or router.push starts while the address bar still shows the page on screen,
+ * so that is `from`. Back and Forward (`traverse`) stay a plain swap: React renders them synchronously
+ * and never animates them, and they are given no type in case one ever renders as a transition.
  */
-export function createMoveTracker(initialPath: string) {
-  let shown = initialPath
-  const pathOf = (url: string) => new URL(url, 'http://ss.local').pathname
-  const tracker = (url: string, move: RouterMove, addressBarPath: string): NavDirection => {
-    const to = pathOf(url)
-    const from = move === 'traverse' ? shown : addressBarPath
-    shown = to
-    return navDirection(from, to)
-  }
-  /** The move Back or Forward to `url` will make, without recording it. */
-  tracker.peekTraverse = (url: string): NavDirection => navDirection(shown, pathOf(url))
-  return tracker
+export function routerMove(url: string, move: RouterMove, addressBarPath: string): NavDirection {
+  if (move === 'traverse') return 'none'
+  return navDirection(addressBarPath, new URL(url, 'http://ss.local').pathname)
 }
