@@ -15,4 +15,11 @@ describe('nextQueue', () => {
     nextQueue(q, 'a', 1)
     expect(q).toEqual(['a', 'b'])
   })
+  it('keeps a single forgotten card in the queue', () => {
+    expect(nextQueue(['a'], 'a', 1)).toEqual(['a'])
+  })
+  it('handles a duplicated id', () => {
+    expect(nextQueue(['a', 'b', 'a'], 'a', 1)).toEqual(['b', 'a'])
+    expect(nextQueue(['a', 'b', 'a'], 'a', 3)).toEqual(['b'])
+  })
 })

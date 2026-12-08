@@ -14,6 +14,9 @@ export type KanaContext = {
   first: boolean
   lastKind?: string
   now: Date
+  /** Rated: whole days until the card returns (0 = later today), and the day it returns. Used for every landed line except 'kept'. */
+  landedDays?: number
+  landedDay?: Date
   /** Question: this card was forgotten earlier in the session. */
   again?: boolean
   /** Question: cards left after this one. */
@@ -44,6 +47,8 @@ function span(d: number): string {
   const m = Math.round(d / 30)
   return m === 1 ? 'a month' : `${m} months`
 }
+
+const stripQuiz = (s: string) => s.replace(/\s+quiz\s*$/i, '').trim()
 
 function parseDay(s: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
@@ -77,22 +82,28 @@ function questionLines(ctx: KanaContext): Candidate[] {
   const c = ctx.card
   const L: Candidate[] = []
   if (ctx.first) L.push(['honest', 'Be honest\u2026 answer it in your head first, then check.'])
-  if (!c) { L.push(['plain', 'Answer it in your head, then check.']); return L }
+  if (!c) { L.push(['plain', 'Answer it in your head, then check.'], ['plain-b', 'Say it before you look.']); return L }
   const seen = c.timesSeen
   const gets = scheduleReview(c, 3, ctx.now).interval_days
-  const chapter = c.sourceQuiz ?? c.chapter
+  const chapter = c.chapter ?? (c.sourceQuiz ? stripQuiz(c.sourceQuiz) : null)
   if (ctx.again) L.push(['again', "Here's the one you forgot. Second go."])
   if (ctx.remaining === 0) L.push(['last', "Last card, then you're done for today."])
   if (seen > 0 && gets >= 21) L.push(['kept', `Right ${seen} ${seen === 1 ? 'time' : 'times'} so far. Get it again and it's kept for good.`])
   if (c.lastRating === 2) L.push(['almost', "Last time you said Almost. Let's see."])
   if (chapter && ctx.chapterLeft === 0) L.push(['chapter', `That's the last ${chapter} card for today.`])
   if (seen >= 2) L.push(['streak', `${ORD[seen + 1] ?? 'Another'} time this one's back. Get it and it waits ${span(gets)}.`])
-  if (seen === 1) L.push(['seen', `You got this ${span(Number(c.interval_days) || 1)} ago. Still there?`])
+  if (c.lastRating === 1) L.push(['forgot-last', 'You forgot this one last time. Here it is again.'])
+  if (seen === 1 && c.lastRating !== 1) {
+    const reviewed = c.last_reviewed_at ? parseDay(c.last_reviewed_at) : null
+    const d = reviewed ? Math.round((Date.UTC(ctx.now.getFullYear(), ctx.now.getMonth(), ctx.now.getDate()) -
+      Date.UTC(reviewed.getFullYear(), reviewed.getMonth(), reviewed.getDate())) / 86400000) : 0
+    L.push(['seen', d >= 1 ? `You got this ${span(d)} ago. Still there?` : 'You got this one last time. Still there?'])
+  }
   if (c.sourceQuiz) {
     const when = ago(c.sourceDate, ctx.now)
-    L.push(['missed', `You missed this in your ${c.sourceQuiz} quiz${when ? ` ${when}` : ''}.`])
+    L.push(['missed', `You missed this in your ${stripQuiz(c.sourceQuiz)} quiz${when ? ` ${when}` : ''}.`])
   }
-  L.push(['plain', 'Answer it in your head, then check.'])
+  L.push(['plain', 'Answer it in your head, then check.'], ['plain-b', 'Say it before you look.'])
   return L
 }
 
@@ -111,11 +122,16 @@ export function kanaLine(ctx: KanaContext): KanaLine {
         ], lastKind)
       }
       if (ctx.landed === 'kept') return pick([['kept-now', `Kept for good. That's ${keptTotal}.`]], lastKind)
-      const l = (ctx.landed ?? '').toLowerCase()
-      if (l === 'tomorrow') return pick([['tomorrow', 'Back tomorrow.'], ['tomorrow-b', 'Tomorrow, then.']], lastKind)
-      if (l === 'later today') return pick([['today', 'Back later today.']], lastKind)
-      if (!ctx.landed) return pick([['landed', 'Back soon.']], lastKind)
-      return pick([['landed', `Back ${l}.`], ['landed-b', `${ctx.landed}, then.`]], lastKind)
+      const days = ctx.landedDays ?? (ctx.landed === 'Tomorrow' ? 1 : ctx.landed === 'Later today' ? 0 : undefined)
+      if (days === undefined) return pick([['landed', 'Back soon.']], lastKind)
+      if (days <= 0) return pick([['today', 'Back later today.']], lastKind)
+      if (days === 1) return pick([['tomorrow', 'Back tomorrow.'], ['tomorrow-b', 'Tomorrow, then.']], lastKind)
+      if (days < 7) {
+        const wd = ctx.landedDay ? DAYS[ctx.landedDay.getDay()] : DAYS[(ctx.now.getDay() + days) % 7]
+        return pick([['landed', `Back on ${wd}.`], ['landed-b', `See you ${wd}.`]], lastKind)
+      }
+      const t = span(days)
+      return pick([['landed', `Back in about ${t.replace(/^a /, '1 ')}.`], ['landed-b', `That one waits ${t}.`]], lastKind)
     }
     case 'done': {
       const k = ctx.keptNow ?? (ctx.landed === 'kept' ? 1 : 0)
@@ -135,8 +151,13 @@ export function kanaLine(ctx: KanaContext): KanaLine {
       if (due >= 40) return pick([['busy', `${due} is a lot. 20 now is still worth it.`]], lastKind)
       if (ctx.resumed) return pick([['resumed', `${cards(due)} still due. Pick up where you stopped.`]], lastKind)
       if (ctx.topChapter && ctx.topCount) {
-        const from = ctx.topCount > 1 ? `${ctx.topCount} are` : 'One is'
-        return pick([['hub', `${due} cards are due. ${from} from ${ctx.topChapter}${ctx.topGap ? ', still a gap for you' : ''}.`]], lastKind)
+        const gap = ctx.topGap ? ', still a gap for you' : ''
+        const head = due === 1 ? '1 card is due' : `${due} cards are due`
+        const from = due === 1 ? `It's from ${ctx.topChapter}`
+          : ctx.topCount >= due ? `All of them are from ${ctx.topChapter}`
+          : ctx.topCount === 1 ? `One is from ${ctx.topChapter}`
+          : `${ctx.topCount} are from ${ctx.topChapter}`
+        return pick([['hub', `${head}. ${from}${gap}.`]], lastKind)
       }
       return pick([['hub-plain', `${due} ${due === 1 ? 'card is' : 'cards are'} due today.`]], lastKind)
     }
