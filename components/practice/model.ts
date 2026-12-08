@@ -10,6 +10,7 @@ import { familyFor, type FamilyName } from '@/lib/studylab/subjectFamily'
 import type { Answers, Difficulty, PaperLine, PaperSettings, Style, Timer } from '@/lib/practice/paper'
 import { partsLine } from '@/lib/practice/paper'
 import { tidyChapterName, tidySubject } from '@/lib/practice/names'
+import { CURRICULUM_REGISTRY, isExamPrepCurriculumNumeric } from '@/lib/curriculum-registry'
 import { assignmentBucket, assignmentDisplayTitle, type AssignmentBucket } from '@/lib/classroom-assignments'
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
@@ -228,6 +229,8 @@ export const hitLine = (h: TopicHit): PaperLine => ({
   parts: h.part ? [h.part] : 'whole', partCount: 0, ...(h.partOf ? { partOf: h.partOf } : {}),
 })
 
+const isExamPrepLabel = (label: string) => Object.values(CURRICULUM_REGISTRY).some((c) => c.label === label && isExamPrepCurriculumNumeric(c.numeric))
+
 export function topicHits(books: CatalogBook[], q: string, server: TopicMatch[], limit = 6): TopicHit[] {
   const out: TopicHit[] = []
   const seen = new Set<string>()
@@ -260,7 +263,7 @@ export function topicHits(books: CatalogBook[], q: string, server: TopicMatch[],
       from: book ? '' : m.curriculumLabel,
     }
     if (h.mine) add(h)
-    else others.push(h)
+    else if (!isExamPrepLabel(m.curriculumLabel)) others.push(h) // WAEC and JAMB books are Nigeria-only; the generator refuses them elsewhere
   }
   others.slice(0, 3).forEach(add)
   return out.slice(0, limit)

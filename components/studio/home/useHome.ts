@@ -53,6 +53,8 @@ function useGet<T>(url: string | null, read: (json: any) => T, fallback: T): Loa
 }
 
 const NO_ROWS: PaperRow[] = []
+const NO_BOOKS: typeof usePracticeCatalog extends (...a: any) => infer R ? R extends { books: infer B } ? B : never : never = []
+const NO_TRAYS: typeof usePracticeCatalog extends (...a: any) => infer R ? R extends { trays: infer T } ? T : never : never = []
 
 /**
  * Everything Home shows, from:
@@ -69,6 +71,7 @@ export function useHome() {
   const { user } = useAuth()
   const cls = useActiveClass()
   const id = user?.id && UUID_RE.test(user.id) ? user.id : null
+  const isUniversity = user?.educationLevel === 'university'
   const catalog = usePracticeCatalog(cls.saved, id)
   const work = useClassWork(user ? { id: user.id, email: user.email, studentId: user.studentId ?? null } : null, false)
   const { pausedAssessment, discardPaused } = usePausedAssessment()
@@ -76,7 +79,9 @@ export function useHome() {
   const recall = useGet<number>(id ? `/api/recall/summary?user_id=${encodeURIComponent(id)}` : null, (j) => Math.max(0, Number(j?.due_today) || 0), 0)
   const [now] = useState(() => new Date())
 
-  const { books, trays } = catalog
+  // University students have no school chapters: no starters, gaps or suggestions, so the lead card is the plain Practice item.
+  const books = isUniversity ? NO_BOOKS : catalog.books
+  const trays = isUniversity ? NO_TRAYS : catalog.trays
   const chapters = useMemo<HomeChapter[]>(
     () => books.flatMap((b) => b.chapters.map((c) => ({ topicId: c.id, textbookId: b.id, name: c.name, subject: b.subject, art: c.art }))),
     [books],

@@ -20,6 +20,7 @@ import { subjectArt } from '@/lib/studio/subjectArt'
 import { CURRICULUM_REGISTRY, curriculaForCountry } from '@/lib/curriculum-registry'
 import { getUniversityCourseNames, getUniversityYearsForCourse, getUniversityTopicsForCourseAndYear, getUniversityYearLabel } from '@/lib/university-curriculum'
 import { normalizeCountry } from '@/lib/countries'
+import { normalizeClassName } from '@/lib/student-class'
 import { isExamStyle } from '@/lib/exam-parts'
 import { nextBuilderStep, previousBuilderStep, questionCountChoices } from '@/lib/quiz-builder'
 import {
@@ -656,7 +657,7 @@ export default function FlowForm({ onClose, initialSourceMode = 'curriculum' }: 
 
         // Pre-fill class when known — stay on step 1 so the student can confirm each choice.
         if (!formData.class_name && user?.class) {
-          const match = normalized.find((c) => c.name === user.class)
+          const match = normalized.find((c) => normalizeClassName(c.name) === normalizeClassName(user.class))
           if (match && match.curricula.length === 1) {
             const curriculumId = buildCurriculumOption(match.curricula[0]).id
             setFormData((prev) => ({

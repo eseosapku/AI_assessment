@@ -185,6 +185,14 @@ describe('Type a topic', () => {
     expect(hits[1]).toMatchObject({ mine: false, bookId: 555, chapterId: 900, part: null, from: 'Cambridge IGCSE', subject: 'Biology' })
   })
 
+  it('leaves WAEC and JAMB books out of other curricula', () => {
+    const hits = topicHits(BOOKS, 'photosynthesis', [
+      m({ kind: 'topic', id: 901, name: 'Photosynthesis', textbookId: 556, textbookName: 'WAEC Biology', curriculumLabel: 'WAEC WASSCE Exam Prep' }),
+      m({ kind: 'topic', id: 902, name: 'Photosynthesis', textbookId: 557, textbookName: 'JAMB Biology', curriculumLabel: 'JAMB UTME Exam Prep' }),
+    ])
+    expect(hits).toHaveLength(0)
+  })
+
   it('puts a match on the paper by itself only where the phrase starts a word', () => {
     const SCI = [book(5, 'Mathematics', 'Mathematics', [ch(50, 'Equations')]), book(6, 'Chemistry', 'Chemistry', [ch(60, 'Rates of reaction')]), book(7, 'Biology', 'Biology', [ch(70, 'The heart')])]
     const auto = (q: string) => autoPick(topicHits(SCI, q, []), q)?.chapterName ?? null
