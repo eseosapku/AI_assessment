@@ -55,9 +55,40 @@ function stripCodes(raw: string): string {
   )
 }
 
+/** Nigerian books: "NERDC Senior Secondary 1 \u2014 Citizenship and Heritage Studies". The subject follows the dash. */
+const NERDC_PREFIX = /^NERDC\s+(?:(?:Junior|Senior)\s+Secondary|Primary)\s+\d+\s*[\u2014\u2013-]\s*/i
+
+/** Every NERDC subject in the library (.superpowers/practice-v5/real-classes.json), to mend a name cut off in the source. */
+const NERDC_SUBJECTS = [
+  'Agriculture', 'Arabic Language', 'Basic Digital Literacy', 'Basic Science', 'Basic Science and Technology', 'Biology',
+  'Business Studies', 'Chemistry', 'Christian Religious Studies', 'Citizenship and Heritage Studies', 'Commerce',
+  'Cultural and Creative Arts', 'Digital Technologies', 'Economics', 'English Language', 'English Studies', 'Financial Accounting',
+  'Food and Nutrition', 'French', 'Further Mathematics', 'General Mathematics', 'Geography', 'Government', 'Hausa', 'Igbo',
+  'Intermediate Science', 'Islamic Studies', 'Literature in English', 'Marketing', 'Mathematics', 'Music', 'Nigerian History',
+  'Nigerian Languages', 'Physical and Health Education', 'Physics', 'Pre-vocational Studies', 'Social and Citizenship Studies',
+  'Technical Drawing', 'Trade: Beauty and Cosmetology', 'Trade: Computer Hardware and GSM Repairs',
+  'Trade: Fashion Design and Garment Making', 'Trade: Horticulture and Crop Production', 'Trade: Livestock Farming',
+  'Trade: Solar PV Installation and Maintenance', 'Visual Arts', 'Yoruba',
+]
+
+/** What follows the NERDC dash, whole: a known subject, the known subject it was cut from, or the name without its dangling fragment. */
+function nerdcSubject(rest: string): string {
+  const r = clean(rest).replace(/[\u2026.]+$/, '').trim()
+  const low = r.toLowerCase()
+  const exact = NERDC_SUBJECTS.find((s) => s.toLowerCase() === low)
+  if (exact) return exact
+  const longer = NERDC_SUBJECTS.filter((s) => s.toLowerCase().startsWith(low)).sort((a, b) => a.length - b.length)
+  // Several share the start ("Basic Sci"): the shortest is the one the others extend.
+  if (longer.length && longer.every((s) => s.toLowerCase().startsWith(longer[0].toLowerCase()))) return longer[0]
+  return r.replace(/\s+(?:and|&)\s+\S{1,3}$/i, '').trim() || r
+}
+
 /** The short subject a student recognises, from a raw book name. */
 export function tidySubject(raw: string): string {
-  const text = clean(raw).replace(/_/g, ' ')
+  const full = clean(raw).replace(/_/g, ' ')
+  const nerdc = NERDC_PREFIX.exec(full)
+  // Strip the NERDC prefix first: whole, the name is long enough for the generic shortener to cut it.
+  const text = nerdc ? nerdcSubject(full.slice(nerdc[0].length)) : full
   if (/\bgscs\b|general\s+edu/i.test(text)) return 'General Studies'
   if (/\bentrep/i.test(text)) return 'Entrepreneurship'
   if (/\bmath(?:s|ematics)?\b/i.test(text) && !/additional|further|pure|mechanics|probability|statistics/i.test(text)) return 'Mathematics'

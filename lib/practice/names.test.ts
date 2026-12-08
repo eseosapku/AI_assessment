@@ -71,3 +71,39 @@ describe('fix round 2', () => {
     expect(tidyChapterName("UNIT\u00c9 1: L'AMOUR DE SA PATRIE").name).toBe("L'amour de sa patrie")
   })
 })
+
+// Nigerian books are stored as "NERDC Senior Secondary 1 \u2014 Citizenship and Heritage Studies"
+// (.superpowers/practice-v5/real-classes.json). The subject is what follows the dash.
+describe('NERDC names', () => {
+  it.each([
+    ['NERDC Senior Secondary 1 \u2014 Citizenship and Heritage Studies', 'Citizenship and Heritage Studies'],
+    ['NERDC Senior Secondary 1 \u2014 Christian Religious Studies', 'Christian Religious Studies'],
+    ['NERDC Senior Secondary 1 \u2014 Trade: Solar PV Installation and Maintenance', 'Trade: Solar PV Installation and Maintenance'],
+    ['NERDC Senior Secondary 1 \u2014 Physics', 'Physics'],
+    ['NERDC Senior Secondary 1 \u2014 Further Mathematics', 'Further Mathematics'],
+    ['NERDC Senior Secondary 1 \u2014 General Mathematics', 'Mathematics'],
+    ['NERDC Senior Secondary 1 \u2014 Technical Drawing', 'Technical Drawing'],
+    ['NERDC Junior Secondary 2 \u2014 Social and Citizenship Studies', 'Social and Citizenship Studies'],
+    ['NERDC Junior Secondary 3 \u2014 Trade: Computer Hardware and GSM Repairs', 'Trade: Computer Hardware and GSM Repairs'],
+    ['NERDC Primary 4 \u2014 Basic Science and Technology', 'Basic Science and Technology'],
+    ['NERDC Primary 1 \u2014 Basic Science', 'Basic Science'],
+    ['NERDC Primary 6 \u2014 Pre-vocational Studies', 'Pre-vocational Studies'],
+  ])('keeps the whole subject after the dash: %s', (raw, want) => expect(tidySubject(raw)).toBe(want))
+
+  it.each([
+    ['NERDC Senior Secondary 1 \u2014 Citizenship and He', 'Citizenship and Heritage Studies'],
+    ['NERDC Senior Secondary 1 \u2014 Citizenship and He\u2026', 'Citizenship and Heritage Studies'],
+    ['NERDC Senior Secondary 1 \u2014 Christian Religiou', 'Christian Religious Studies'],
+    ['NERDC Senior Secondary 1 \u2014 Trade: Solar PV In', 'Trade: Solar PV Installation and Maintenance'],
+    ['NERDC Primary 1 \u2014 Basic Sci', 'Basic Science'],
+  ])('mends a name cut off in the source: %s', (raw, want) => expect(tidySubject(raw)).toBe(want))
+
+  it('drops a dangling fragment it cannot mend', () => {
+    expect(tidySubject('NERDC Senior Secondary 2 \u2014 Peace and Co')).toBe('Peace')
+  })
+
+  it('titles the book by its subject too', () => {
+    const raw = 'NERDC Senior Secondary 1 \u2014 Citizenship and Heritage Studies'
+    expect(tidyBookTitle(raw, tidySubject(raw))).toBe('Citizenship and Heritage Studies')
+  })
+})

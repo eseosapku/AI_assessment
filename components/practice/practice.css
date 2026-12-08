@@ -78,7 +78,9 @@
 .pb-sgroups section { break-inside: avoid; margin-bottom: 12px; }
 .pb-sgroups .pb-col-h { padding: 0 8px 6px; font-size: 12px; }
 .pb-sp { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 8px; border-radius: 12px; text-align: left; }
-.pb-sp:hover, .pb-sp:focus-visible { background: var(--ss-chip); outline: none; }
+.pb-sp:hover { background: var(--ss-chip); }
+/* the option the arrow keys are on: a clear accent ring inside the row, in both themes */
+.pb-sp:focus-visible { background: var(--ss-chip); outline: 2.5px solid var(--ss-accent); outline-offset: -2.5px; }
 .pb-sp[aria-current=true] { background: var(--pb-ss); }
 .pb-sp .pb-sq { width: 20px; height: 20px; }
 .pb-spt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
@@ -90,7 +92,7 @@
 /* the book's heading: subject, its book quietly, its size */
 .pb-th { display: flex; align-items: center; gap: 12px; padding: 10px 2px 8px; min-height: 52px; min-width: 0; }
 .pb-tht { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-right: auto; min-width: 0; }
-.pb-th h2 { font-size: 21px; font-weight: 800; letter-spacing: -.015em; white-space: nowrap; }
+.pb-th h2 { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 21px; font-weight: 800; letter-spacing: -.015em; white-space: nowrap; }
 .pb-bk1, .pb-bk { font-size: 13.5px; font-weight: 700; color: var(--ss-slate); white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
 .pb-bks { display: inline-flex; gap: 2px; flex-wrap: wrap; }
 .pb-bk { padding: 3px 9px; border-radius: 999px; }
@@ -372,4 +374,14 @@
   .pb-schips { flex: none; height: auto; overflow: visible; flex-wrap: nowrap; margin: 0; padding: 0; }
   .pb-seg button { min-height: 38px; }
   .pb-op-off { min-height: 44px; }
+}
+
+/* ---------- reduced motion (the OS setting; the app's own setting is handled in globals.css): nothing slides, flies or pops.
+   Transforms change at once; colour and opacity fades stay. ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pb *, .pb *::before, .pb *::after, .pb-spick, .pb-spick *, .pb-flyer {
+    animation: none !important;
+    transition-property: opacity, color, background-color, box-shadow !important;
+  }
+  .pb-tc:hover .pb-tw, .pb-tc:active .pb-tw, .pb-go:hover, .pb-go:active { transform: none !important; }
 }

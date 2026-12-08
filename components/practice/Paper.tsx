@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { forwardRef, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { AlertCircle, ArrowRight, Check, ChevronDown, Lock, Plus, X } from 'lucide-react'
 import { familyFor } from '@/lib/studylab/subjectFamily'
 import { partsLine, type Answers, type Difficulty, type PaperLine, type PaperSettings, type Style, type Timer } from '@/lib/practice/paper'
@@ -15,6 +15,9 @@ export type Phase = 'idle' | 'writing' | 'ready'
 export type PaperView = { kind: string; title: string; ghost: boolean; meta: string; lines: PaperLine[]; empty: string; ok: boolean }
 
 const COUNT_STYLE: Record<Style, string> = { practice: 'Test Style (Textbooks)', exam: 'Exam Style (Past Papers)' }
+
+/** `inert` as a boolean: the app router renders with Next's own React 19, but the installed React 18 types do not list it. */
+const inert = (on: boolean) => (on ? ({ inert: true } as unknown as HTMLAttributes<HTMLElement>) : {})
 
 /** A labelled row of visible choices, the current one filled. A radio group: arrow keys move the choice. */
 function Seg<T extends string | number>({ k, label, hint, items, value, onChange, wrap = false }: {
@@ -105,27 +108,29 @@ const Paper = forwardRef<HTMLDivElement, {
   else if (phase === 'writing') sum = <><b>{s.count} questions</b> {'·'} about {p.typicalSeconds} seconds</>
   else if (view.lines.length) sum = <><b>{plural(view.lines.length, 'chapter')}</b> {'·'} {s.count} questions</>
   else sum = 'Nothing on it yet'
+  // The closed phone bar shows only its foot: the rest is off screen, so it is out of the tab order too.
+  const shut = inert(p.phone && !p.open)
 
   return (
     <div ref={ref} className={`pb-paper${p.open ? ' pb-open' : ''}`} data-phase={phase}>
       <div className="pb-sheet pb-sheet-b" aria-hidden="true" />
       <article className="pb-sheet pb-sheet-f" aria-label="Your quiz paper">
-        <div className="pb-sh-top">
+        <div className="pb-sh-top" {...shut}>
           <span className="pb-sh-kind">{view.kind}</span>
           <span className={`pb-stat${phase === 'writing' ? ' pb-is-w' : phase === 'ready' ? ' pb-is-r' : ''}`}>
             {phase === 'writing' ? 'Writing' : phase === 'ready' ? <><Check aria-hidden="true" />Ready {'·'} {plural(p.summary?.marks ?? 0, 'mark')}</> : view.ok ? 'Draft' : 'Empty'}
           </span>
         </div>
-        <h2 className={`pb-sh-title${view.ghost ? ' pb-ghost' : ''}`}>{view.title}</h2>
-        <p className="pb-sh-meta">{view.meta}</p>
-        <div className="pb-sh-body">
+        <h2 className={`pb-sh-title${view.ghost ? ' pb-ghost' : ''}`} {...shut}>{view.title}</h2>
+        <p className="pb-sh-meta" {...shut}>{view.meta}</p>
+        <div className="pb-sh-body" {...shut}>
           {view.lines.length ? (
             <Lines lines={view.lines} max={p.maxLines} onUnpick={p.onUnpick} locked={phase === 'writing'} />
           ) : (
             <div className="pb-slot"><Plus aria-hidden="true" />{view.empty}</div>
           )}
         </div>
-        <div className="pb-sh-opts">
+        <div className="pb-sh-opts" {...shut}>
           {phase === 'idle' && p.error && (
             <p className="pb-op-err" role="alert"><AlertCircle aria-hidden="true" /><span><b>That didn{'’'}t work.</b> {p.error}</span></p>
           )}
@@ -164,8 +169,8 @@ const Paper = forwardRef<HTMLDivElement, {
               <button type="button" className="pb-lnk pb-sm" onClick={p.onReopts}>Change the settings</button>
             </div>
           )}
-          <p className="sr-only" aria-live="polite">{p.announce}</p>
         </div>
+        <p className="sr-only" aria-live="polite">{p.announce}</p>
         <div className="pb-sh-foot">
           {p.phone ? (
             <button type="button" className="pb-sh-sum" aria-expanded={p.open} aria-label={p.open ? 'Hide your paper' : 'Show your paper'} onClick={p.onToggle}>

@@ -52,8 +52,11 @@ export default function PracticeBuilder() {
   }, [writer])
   const pp = usePracticePaper(onChange)
 
-  // Task 7 opens the other ways; until then ?way= lands on the syllabus.
-  const [way, setWay] = useState<Way>('syllabus')
+  // ?way=type|notes|past|class opens on that way in (its panel stays a placeholder until Task 7).
+  const [way, setWay] = useState<Way>(() => {
+    const w = params.get('way')
+    return WAYS.find(([k]) => k === w)?.[0] ?? 'syllabus'
+  })
   const [viewBookId, setViewBookId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState(false)
@@ -114,7 +117,8 @@ export default function PracticeBuilder() {
         pp.replaceWith(book, mixPicks(book))
       }
     }
-    router.replace('/practice', { scroll: false })
+    const keepWay = params.get('way')
+    router.replace(keepWay && WAYS.some(([k]) => k === keepWay) ? `/practice?way=${keepWay}` : '/practice', { scroll: false })
   }, [catalog.loading, catalog.statesLoading, books, subjects, params, pp, router])
 
   // The fly runs once the new line is on the paper.
