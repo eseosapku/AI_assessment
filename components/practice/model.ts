@@ -4,9 +4,13 @@
  * option rows. Pure, so the rules are tested without a browser.
  */
 import type { CatalogBook, CatalogChapter } from '@/lib/hooks/usePracticeCatalog'
+import type { TileLabel } from '@/components/studylab/gapmap/model'
+import type { TopicMatch } from '@/app/api/quiz-topic/match/route'
 import { familyFor, type FamilyName } from '@/lib/studylab/subjectFamily'
 import type { Answers, Difficulty, PaperLine, PaperSettings, Style, Timer } from '@/lib/practice/paper'
 import { partsLine } from '@/lib/practice/paper'
+import { tidyChapterName, tidySubject } from '@/lib/practice/names'
+import { assignmentBucket, assignmentDisplayTitle, type AssignmentBucket } from '@/lib/classroom-assignments'
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
@@ -153,6 +157,187 @@ export function findChapters(books: CatalogBook[], q: string, limit = 30): Hit[]
   return hits.sort((a, b) => a.score - b.score).slice(0, limit).map(({ book, chapter }) => ({ book, chapter }))
 }
 
+// ── Type a topic ────────────────────────────────────────────────────────────
+
+/** One place a typed topic was found: a chapter, or one part of a chapter. */
+export type TopicHit = {
+  key: string
+  bookId: number
+  subject: string
+  chapterId: number
+  /** The line's name: the chapter's, or the part's when the match was a part. */
+  chapterName: string
+  part: { id: number; name: string } | null
+  partOf?: string
+  art: string | null
+  tone: ReturnType<typeof toneOf>
+  label: TileLabel | null
+  /** In this class's own books. */
+  mine: boolean
+  /** Another curriculum's name ("Cambridge IGCSE"), for a book outside the class. */
+  from: string
+}
+
+/** Where a hit is, under its name: "Biology · Workbook", "Part of Plant nutrition · Biology", "Cambridge IGCSE · Biology". */
+export function hitWhere(h: TopicHit, books: CatalogBook[]): string {
+  const book = books.find((b) => b.id === h.bookId)
+  const many = book ? books.filter((b) => subjectKey(b.subject) === subjectKey(book.subject)).length > 1 : false
+  const subject = book && many ? `${h.subject} · ${bookChipLabel(book)}` : h.subject
+  if (h.partOf) return `Part of ${h.partOf} · ${subject}`
+  return h.mine ? subject : `${h.from} · ${subject}`
+}
+
+/**
+ * What a typed topic matches: chapters of the class's own books by name first
+ * (instant, with their pictures and states), then what /api/quiz-topic/match
+ * found by shared words, parts of chapters included. Books outside the class
+ * come last, at most three. Each chapter or part once.
+ */
+/** A chapter of the class's own books, as a hit. */
+export const chapterHit = (book: CatalogBook, chapter: CatalogChapter): TopicHit => ({
+  key: `${chapter.id}|`, bookId: book.id, subject: book.subject, chapterId: chapter.id, chapterName: chapter.name,
+  part: null, art: chapter.art, tone: toneOf(chapter), label: chapter.label, mine: true, from: '',
+})
+
+/** The paper's line for a hit: the chapter, or the one part that matched. */
+export const hitLine = (h: TopicHit): PaperLine => ({
+  bookId: h.bookId, subject: h.subject, chapterId: h.chapterId, chapterName: h.chapterName, art: h.art,
+  parts: h.part ? [h.part] : 'whole', partCount: 0, ...(h.partOf ? { partOf: h.partOf } : {}),
+})
+
+export function topicHits(books: CatalogBook[], q: string, server: TopicMatch[], limit = 6): TopicHit[] {
+  const out: TopicHit[] = []
+  const seen = new Set<string>()
+  const add = (h: TopicHit) => {
+    if (seen.has(h.key)) return
+    seen.add(h.key)
+    out.push(h)
+  }
+  const chapterIn = (bookId: number, id: number) => books.find((b) => b.id === bookId)?.chapters.find((c) => c.id === id) ?? null
+  for (const { book, chapter } of findChapters(books, q, limit)) add(chapterHit(book, chapter))
+  const others: TopicHit[] = []
+  for (const m of server) {
+    const book = books.find((b) => b.id === m.textbookId) ?? null
+    const subject = book?.subject ?? tidySubject(m.textbookName)
+    const isPart = m.kind === 'subtopic' && Number(m.parentTopicId) > 0
+    const chapterId = isPart ? Number(m.parentTopicId) : m.id
+    const chapter = book ? chapterIn(book.id, chapterId) : null
+    const h: TopicHit = {
+      key: `${chapterId}|${isPart ? m.id : ''}`,
+      bookId: m.textbookId,
+      subject,
+      chapterId,
+      chapterName: isPart ? m.name.trim() : chapter?.name ?? tidyChapterName(m.name).name,
+      part: isPart ? { id: m.id, name: m.name.trim() } : null,
+      ...(isPart ? { partOf: chapter?.name ?? tidyChapterName(m.parentTopicName ?? '').name } : {}),
+      art: chapter?.art ?? null,
+      tone: chapter ? toneOf(chapter) : 'none',
+      label: chapter?.label ?? null,
+      mine: !!book,
+      from: book ? '' : m.curriculumLabel,
+    }
+    if (h.mine) add(h)
+    else others.push(h)
+  }
+  others.slice(0, 3).forEach(add)
+  return out.slice(0, limit)
+}
+
+/** The class's gaps across its books, each chapter name once; or, with none, the chapters of `lead` (the book the syllabus opens on). */
+export function sideChapters(books: CatalogBook[], lead: CatalogBook | null = null, max = 7): { gaps: boolean; list: Hit[] } {
+  const seen = new Set<string>()
+  const gaps: Hit[] = []
+  for (const book of books) {
+    for (const chapter of book.chapters) {
+      const k = `${subjectKey(book.subject)}|${chapter.name.toLowerCase()}`
+      if (!chapter.gap || seen.has(k)) continue
+      seen.add(k)
+      gaps.push({ book, chapter })
+    }
+  }
+  if (gaps.length) return { gaps: true, list: gaps.slice(0, max) }
+  const first = lead ?? books[0]
+  return { gaps: false, list: first ? first.chapters.slice(0, max).map((chapter) => ({ book: first, chapter })) : [] }
+}
+
+// ── Class work ──────────────────────────────────────────────────────────────
+
+export type Work = {
+  id: string
+  title: string
+  subject: string
+  topics: string[]
+  count: number
+  classroom: string | null
+  deadline: string | null
+  status: 'pending' | 'started' | 'completed'
+  resultId: string | null
+  completedAt: string | null
+  bucket: AssignmentBucket
+  /** The deadline passed before it was done. */
+  closed: boolean
+  canStart: boolean
+}
+
+function topicList(raw: unknown): string[] {
+  let v = raw
+  if (typeof raw === 'string') {
+    try { v = JSON.parse(raw) } catch { return raw.trim() ? [raw.trim()] : [] }
+  }
+  return Array.isArray(v) ? v.map((t) => String(t ?? '').trim()).filter(Boolean) : []
+}
+
+const time = (s: string | null) => (s ? new Date(s).getTime() : NaN)
+
+/**
+ * /api/assignments/student's rows as the page shows them: open (started or
+ * overdue), then upcoming, then done. Startable work first, soonest due first;
+ * done work, the latest first. Start follows the classroom page's rule.
+ */
+export function classWork(rows: unknown[], now = Date.now()): Work[] {
+  const BUCKETS: AssignmentBucket[] = ['open', 'upcoming', 'finished']
+  const list = rows.map((raw): Work => {
+    const r = (raw ?? {}) as Record<string, any>
+    const a = (r.assignment ?? {}) as Record<string, any>
+    const status = r.status === 'completed' || r.status === 'started' ? r.status : 'pending'
+    const deadline = a.deadline ? String(a.deadline) : null
+    const expired = Number.isFinite(time(deadline)) && time(deadline) < now
+    const attemptsLeft = Math.max(Number(a.max_attempts ?? 1) - Number(r.attempt_count ?? 0), 0)
+    return {
+      id: String(a.id ?? ''),
+      title: assignmentDisplayTitle(a.title, a.subject),
+      subject: String(a.subject ?? '').trim(),
+      topics: topicList(a.topics),
+      count: Number(a.question_count) || 0,
+      classroom: a.classroom_name ? String(a.classroom_name) : null,
+      deadline,
+      status,
+      resultId: r.result_id ? String(r.result_id) : null,
+      completedAt: r.completed_at ? String(r.completed_at) : null,
+      bucket: assignmentBucket(status, deadline, now),
+      closed: expired && status !== 'completed',
+      canStart: status !== 'completed' && attemptsLeft > 0 && !expired,
+    }
+  }).filter((w) => w.id)
+  const soon = (a: Work, b: Work) => (Number.isFinite(time(a.deadline)) ? time(a.deadline) : Infinity) - (Number.isFinite(time(b.deadline)) ? time(b.deadline) : Infinity)
+  return list.sort((a, b) =>
+    BUCKETS.indexOf(a.bucket) - BUCKETS.indexOf(b.bucket) ||
+    (a.bucket === 'finished' ? (time(b.completedAt) || 0) - (time(a.completedAt) || 0) : Number(b.canStart) - Number(a.canStart) || soon(a, b)),
+  )
+}
+
+/** "today", "tomorrow" or "Fri 11 Dec"; null with no deadline. */
+export function dueWords(deadline: string | null, now = Date.now()): string | null {
+  if (!deadline) return null
+  const d = new Date(deadline)
+  if (!Number.isFinite(d.getTime())) return null
+  const day = (t: Date) => new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime()
+  const diff = Math.round((day(d) - day(new Date(now))) / 86_400_000)
+  if (diff === 0) return 'today'
+  if (diff === 1) return 'tomorrow'
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
+}
+
 // ── The paper's option rows ─────────────────────────────────────────────────
 
 export const STYLE_NAME: Record<Style, string> = { practice: 'Practice', exam: 'Exam' }
@@ -209,6 +394,54 @@ export function summarise(data: unknown, s: PaperSettings): QuizSummary {
 export type Line = (string | { b: string })[]
 export type KanaSay = { pose: 'happy' | 'point' | 'think' | 'celebrate' | 'concerned' | 'wave'; line: Line }
 
+/** What Kana needs from the way in that is open, when it is not the syllabus. */
+export type WaySay =
+  | { way: 'type'; q: string; pick: { name: string; subject: string; mine: boolean; from: string } | null; scope: { topic: string; areas: number; picked: string[] } | null }
+  | { way: 'notes'; len: number; pdf: { figures: number } | null; busy: boolean; error: boolean }
+  | { way: 'past' }
+  | { way: 'class'; loading: boolean; classes: number; work: number; toDo: number; pick: { title: string; due: string | null; closed: boolean } | null }
+
+function wayLine(o: WaySay, nudge: boolean): KanaSay {
+  if (o.way === 'type') {
+    // Too short, or no letters ("??"): not a topic yet (lib/quiz-topic's isUsableTopic).
+    const empty = o.q.trim().length < 2 || !/\p{L}/u.test(o.q)
+    if (nudge && empty) return { pose: 'point', line: ['Type a topic first. ', { b: 'Anything you’re studying.' }] }
+    if (empty) return { pose: 'point', line: ['Type any topic. ', { b: 'I’ll find it in your books.' }] }
+    if (o.pick) {
+      return o.pick.mine
+        ? { pose: 'happy', line: [{ b: o.pick.name }, ` is in your ${o.pick.subject} book.`] }
+        : { pose: 'happy', line: [{ b: o.pick.name }, ` is in a ${o.pick.from} ${o.pick.subject} book.`] }
+    }
+    const s = o.scope
+    if (s && s.picked.length === 1) return { pose: 'happy', line: [{ b: s.picked[0] }, ' it is. Create when you’re ready.'] }
+    if (s && s.picked.length > 1) return { pose: 'happy', line: [{ b: `${s.picked.length} parts` }, ` of ${s.topic}. Create when you’re ready.`] }
+    if (s && s.areas >= 2) return { pose: 'point', line: ['That’s big. ', { b: 'Which part?' }] }
+    return { pose: 'happy', line: ['Not in your books, ', { b: 'but that’s fine.' }] }
+  }
+  if (o.way === 'notes') {
+    if (o.busy) return { pose: 'think', line: ['Reading your PDF. ', { b: 'One moment.' }] }
+    if (o.error) return { pose: 'concerned', line: ['That PDF didn’t open. ', { b: 'Try another one.' }] }
+    if (o.pdf) {
+      return o.pdf.figures > 0
+        ? { pose: 'happy', line: ['Got your PDF. Its pictures can sit ', { b: 'beside the questions' }, '.'] }
+        : { pose: 'happy', line: ['Got your PDF. ', { b: 'Questions come from it.' }] }
+    }
+    if (nudge && o.len < 120) return { pose: 'point', line: ['Paste at least ', { b: '120 characters' }, ', or drop a PDF.'] }
+    if (!o.len) return { pose: 'point', line: ['Paste notes or drop a PDF. ', { b: 'I’ll write from them.' }] }
+    if (o.len < 120) return { pose: 'point', line: ['A bit more, please: ', { b: `${120 - o.len} more characters` }, '.'] }
+    return { pose: 'happy', line: ['Got your notes. ', { b: 'Questions come from them.' }] }
+  }
+  if (o.way === 'past') return { pose: 'point', line: ['Past papers build their own paper. ', { b: 'Pick one on the left.' }] }
+  if (o.loading) return { pose: 'think', line: ['Looking for your ', { b: 'class work' }, '.'] }
+  if (!o.classes && !o.work) return { pose: 'point', line: ['Join a class to see ', { b: 'its work here' }, '.'] }
+  if (!o.work) return { pose: 'happy', line: ['No class work yet. ', { b: 'Nothing to do here.' }] }
+  const p = o.pick
+  if (!p && !o.toDo) return { pose: 'happy', line: ['Nothing to start right now. ', { b: 'You’re up to date.' }] }
+  if (!p) return { pose: 'point', line: ['Pick a piece of ', { b: 'class work' }, ' to start it.'] }
+  if (p.closed) return { pose: 'concerned', line: ['The deadline for ', { b: p.title }, ' has passed.'] }
+  return p.due ? { pose: 'point', line: [{ b: p.title }, ` is due ${p.due}.`] } : { pose: 'point', line: [{ b: p.title }, ' has no due date.'] }
+}
+
 export function kanaLine(o: {
   way: string
   phase: 'idle' | 'writing' | 'ready'
@@ -222,12 +455,14 @@ export function kanaLine(o: {
   typicalSeconds: number
   marks: number
   noBooks: boolean
+  /** The way in that is open, when it is not the syllabus. */
+  other?: WaySay
 }): KanaSay {
   if (o.phase === 'writing') return { pose: 'think', line: ['Writing your questions now. ', { b: `About ${o.typicalSeconds} seconds.` }] }
   if (o.phase === 'ready') return { pose: 'celebrate', line: ['Done! ', { b: `${plural(o.marks, 'mark')}` }, ', ready when you are.'] }
   if (o.error) return { pose: 'concerned', line: ['That didn’t work. ', { b: 'Press Create to try again.' }] }
-  if (o.way !== 'syllabus') return { pose: 'point', line: ['This way in opens soon. ', { b: 'From my syllabus' }, ' works now.'] }
-  if (o.noBooks) return { pose: 'concerned', line: ['No books for this class yet. ', { b: 'Type a topic' }, ' will work soon.'] }
+  if (o.way !== 'syllabus' && o.other) return wayLine(o.other, o.nudge)
+  if (o.noBooks) return { pose: 'concerned', line: ['No books for this class yet. ', { b: 'Type a topic' }, ' works for anything.'] }
   if (o.nudge && !o.lines.length) return { pose: 'point', line: ['Tap a chapter first. ', { b: 'It goes on the paper.' }] }
   if (o.note) return { pose: 'point', line: ['A paper is one book, so I started ', { b: 'a new one' }, '.'] }
   if (!o.lines.length) {

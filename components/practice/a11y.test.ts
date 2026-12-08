@@ -29,4 +29,26 @@ describe('practice accessibility', () => {
   it('opens on the way named in the address', () => {
     expect(builder).toContain("params.get('way')")
   })
+
+  // Task 6's deferred minor: on the new ways in, writing a quiz locks the inputs instead of dropping the run.
+  it('locks the other ways in while a quiz is written', () => {
+    const type = readFileSync('components/practice/TypeTopic.tsx', 'utf8')
+    const notes = readFileSync('components/practice/NotesOrPdf.tsx', 'utf8')
+    const work = readFileSync('components/practice/ClassWork.tsx', 'utf8')
+    expect(builder).toContain("const busy = writer.phase === 'writing'")
+    expect(builder).toContain('locked: busy')
+    expect(builder).toMatch(/const openWay = \(k: Way\) => \{\s*if \(busy/)
+    expect(type).toContain('readOnly={busy}')
+    expect(notes).toContain('readOnly={busy}')
+    expect(work).toContain('disabled={busy}')
+  })
+
+  it('never takes an outline away without a ring in its place', () => {
+    expect(css).not.toMatch(/outline:\s*none/)
+    // the inputs that drop their own outline are inside a box that rings on focus
+    expect(css).toMatch(/\.pb-ask:focus-within \{[^}]*var\(--ss-accent\)/)
+    expect(css).toMatch(/\.pb-ta textarea:focus \{[^}]*var\(--ss-accent\)/)
+    expect(css).toMatch(/\.pb-focus input:focus \{[^}]*var\(--ss-accent\)/)
+    expect(css).toMatch(/\.pb-drop:focus-within \{[^}]*outline: 3px solid var\(--ss-accent\)/)
+  })
 })

@@ -9,17 +9,21 @@ import { Kana } from '@/components/studylab/kana/Kana'
 import { useActiveClass } from '@/lib/hooks/useActiveClass'
 import { usePracticeCatalog, type CatalogBook, type CatalogChapter } from '@/lib/hooks/usePracticeCatalog'
 import { classLabel } from '@/lib/student-class'
-import { buildPayload } from '@/lib/practice/paper'
+import { buildPayload, type Paper as PaperModel } from '@/lib/practice/paper'
 import { slugForTextbookCurriculum } from '@/lib/curriculum-registry'
 import { normalizeCountry } from '@/lib/countries'
 import ChapterGrid from './ChapterGrid'
+import ClassWork, { classView, useClassWork } from './ClassWork'
+import NotesOrPdf, { notesView, useNotesOrPdf } from './NotesOrPdf'
 import Paper, { type PaperView } from './Paper'
+import PastPapers, { pastView } from './PastPapers'
 import SubjectBar from './SubjectBar'
+import TypeTopic, { typeView, useTypeTopic } from './TypeTopic'
 import { fly } from './fly'
-import { SoonPanels, Tab, WAYS, type Way } from './Ways'
+import { Tab, WAYS, type Way } from './Ways'
 import { usePracticePaper } from './usePracticePaper'
 import { useQuizWriter } from './useQuizWriter'
-import { findChapters, kanaLine, mixBook, mixPicks, paperMeta, subjectKey, subjectsOf, summarise, topSubjects } from './model'
+import { dueWords, findChapters, kanaLine, mixBook, mixPicks, paperMeta, subjectKey, subjectsOf, summarise, topSubjects, type WaySay } from './model'
 import './practice.css'
 
 /** The same model FlowForm writes with. */
@@ -52,11 +56,18 @@ export default function PracticeBuilder() {
   }, [writer])
   const pp = usePracticePaper(onChange)
 
-  // ?way=type|notes|past|class opens on that way in (its panel stays a placeholder until Task 7).
+  // ?way=type|notes|past|class opens on that way in.
   const [way, setWay] = useState<Way>(() => {
     const w = params.get('way')
     return WAYS.find(([k]) => k === w)?.[0] ?? 'syllabus'
   })
+  // The other ways in keep what was typed while another is open. Past papers' form mounts when first opened.
+  const typed = useTypeTopic(catalog.books, onChange)
+  const notes = useNotesOrPdf(onChange)
+  const work = useClassWork(user ? { id: user.id, email: user.email, studentId: user.studentId } : null, way === 'class')
+  const [seenPast, setSeenPast] = useState(way === 'past')
+  // While a quiz is written nothing can change it: the other ways can't be opened and their inputs are read-only.
+  const busy = writer.phase === 'writing'
   const [viewBookId, setViewBookId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState(false)
@@ -147,6 +158,7 @@ export default function PracticeBuilder() {
     if (first) flyFrom.current = { el: first, id: picks[0].id }
   }
 
+  const [clsName, ...clsRest] = classLabel(active).split(' · ')
   const view: PaperView = way === 'syllabus'
     ? {
         kind: pp.note ?? 'Practice quiz',
@@ -160,10 +172,39 @@ export default function PracticeBuilder() {
         empty: 'Tap a chapter to put it on your paper',
         ok: lines.length > 0,
       }
-    : { kind: 'Practice quiz', title: 'Your quiz', ghost: true, meta: classLabel(active), lines: [], empty: 'This way in opens soon', ok: false }
+    : way === 'type' ? typeView(typed, active.className)
+    : way === 'notes' ? notesView(notes)
+    : way === 'past' ? pastView(classLabel(active))
+    : classView(work, books)
+
+  // What goes to the writer for the way that is open; null when that way writes nothing here.
+  const settings = pp.paper.settings
+  const paperFor = (): PaperModel | null => {
+    if (way === 'syllabus') return pp.paper
+    if (way === 'type') return typed.line ? { lines: [typed.line], settings } : typed.custom ? { lines: [], settings, custom: typed.custom } : null
+    if (way === 'notes') return notes.custom ? { lines: [], settings, custom: notes.custom } : null
+    return null
+  }
+
+  const other: WaySay | undefined =
+    way === 'type'
+      ? {
+          way,
+          q: typed.q,
+          pick: typed.pick ? { name: typed.pick.chapterName, subject: typed.pick.subject, mine: typed.pick.mine, from: typed.pick.from } : null,
+          scope: typed.scope && typed.scope.scope.focusAreas.length ? { topic: typed.scope.scope.topic, areas: typed.scope.scope.focusAreas.length, picked: typed.areas } : null,
+        }
+      : way === 'notes'
+        ? { way, len: notes.notes.length, pdf: notes.pdf ? { figures: notes.pdf.figures.length } : null, busy: notes.reading, error: !!notes.error }
+        : way === 'past'
+          ? { way }
+          : way === 'class'
+            ? { way, loading: work.loading, classes: work.classes.length, work: work.work.length, toDo: work.toDo, pick: work.pick ? { title: work.pick.title, due: dueWords(work.pick.deadline), closed: work.pick.closed } : null }
+            : undefined
 
   const summary = writer.phase === 'ready' ? summarise(writer.data, pp.paper.settings) : null
   const say = kanaLine({
+    other,
     way,
     phase: writer.phase,
     lines,
@@ -185,17 +226,40 @@ export default function PracticeBuilder() {
       router.push('/assessment')
       return
     }
-    if (!view.ok || !user?.id) {
+    // Class work is already written: Start opens the teacher's quiz.
+    if (way === 'class') {
+      if (work.pick?.canStart) router.push(`/assessment?assignment=${encodeURIComponent(work.pick.id)}`)
+      else setNudge(true)
+      return
+    }
+    const paper = paperFor()
+    if (!view.ok || !paper || !user?.id) {
       setNudge(true)
       return
     }
-    const payload = buildPayload(pp.paper, {
-      userId: user.id,
-      classChoice: active,
-      curriculumSlug: slugForTextbookCurriculum(active.curriculum, normalizeCountry(user.country)),
-      aiModel: AI_MODEL,
-    })
+    let payload: Record<string, unknown>
+    try {
+      payload = buildPayload(paper, {
+        userId: user.id,
+        classChoice: active,
+        curriculumSlug: slugForTextbookCurriculum(active.curriculum, normalizeCountry(user.country)),
+        aiModel: AI_MODEL,
+      })
+    } catch {
+      setNudge(true)
+      return
+    }
     void writer.write(payload)
+  }
+
+  /** Open another way in. Never while writing; a written quiz waiting to start is dropped, as any change drops it. */
+  const openWay = (k: Way) => {
+    if (busy || k === way) return
+    if (writer.phase === 'ready') writer.reset()
+    writer.setError(null)
+    setNudge(false)
+    setWay(k)
+    if (k === 'past') setSeenPast(true)
   }
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -210,14 +274,15 @@ export default function PracticeBuilder() {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
     e.preventDefault()
+    if (busy) return
     const i = WAYS.findIndex(([k]) => k === way)
     const next = WAYS[(i + step + WAYS.length) % WAYS.length][0]
-    setWay(next)
+    openWay(next)
     requestAnimationFrame(() => document.getElementById(`pb-tab-${next}`)?.focus())
   }
 
   if (user?.role === 'teacher') return null
-  const [clsName, ...clsRest] = classLabel(active).split(' · ')
+  const tab = { way, onSelect: openWay, locked: busy }
 
   return (
     <div className="pb" data-way={way} onKeyDown={onKeyDown}>
@@ -226,12 +291,12 @@ export default function PracticeBuilder() {
         <header className="pb-ph">
           <p className="pb-ph-h" aria-hidden="true">Practice</p>
           <div className="pb-ways" role="tablist" aria-label="Ways to make a quiz" onKeyDown={onWaysKey}>
-            <Tab k="syllabus" way={way} onSelect={setWay} />
-            <Tab k="type" way={way} onSelect={setWay} data-tour="practice-custom" />
-            <Tab k="notes" way={way} onSelect={setWay} />
+            <Tab k="syllabus" {...tab} />
+            <Tab k="type" {...tab} data-tour="practice-custom" />
+            <Tab k="notes" {...tab} />
             <span className="pb-way-grp" role="presentation" data-tour="practice-modes">
-              <Tab k="past" way={way} onSelect={setWay} />
-              <Tab k="class" way={way} onSelect={setWay} />
+              <Tab k="past" {...tab} />
+              <Tab k="class" {...tab} badge={work.toDo ? `${work.toDo} to do` : undefined} />
             </span>
           </div>
           <p className="pb-cl"><span>{clsName}</span>{clsRest.length > 0 && <small>{clsRest.join(' · ')}</small>}</p>
@@ -252,7 +317,7 @@ export default function PracticeBuilder() {
                 <div>
                   <BookOpen aria-hidden="true" />
                   <h2>{catalog.error ? 'Your books did not load' : `No books for ${classLabel(active)} yet`}</h2>
-                  <p>{catalog.error ? 'Check your connection and open Practice again.' : 'Type a topic will make a quiz on anything, soon.'}</p>
+                  <p>{catalog.error ? 'Check your connection and open Practice again.' : <><button type="button" className="pb-lnk" onClick={() => openWay('type')}>Type a topic</button> makes a quiz on anything.</>}</p>
                 </div>
               </div>
             ) : (
@@ -274,7 +339,7 @@ export default function PracticeBuilder() {
                   query={query}
                   hits={hits}
                   onClearQuery={() => setQuery('')}
-                  onTypeTopic={() => setWay('type')}
+                  onTypeTopic={() => openWay('type')}
                   sort={sort}
                   onSort={() => setSort((x) => !x)}
                   onMix={onMix}
@@ -289,7 +354,18 @@ export default function PracticeBuilder() {
               </>
             )}
           </div>
-          <SoonPanels way={way} onSyllabus={() => setWay('syllabus')} />
+          <div id="pb-panel-type" role="tabpanel" aria-labelledby="pb-tab-type" className="pb-pane" hidden={way !== 'type'}>
+            <TypeTopic t={typed} books={books} lead={firstSubject?.books[0] ?? null} classShort={clsName} busy={busy} onSubmit={onGo} />
+          </div>
+          <div id="pb-panel-notes" role="tabpanel" aria-labelledby="pb-tab-notes" className="pb-pane" hidden={way !== 'notes'}>
+            <NotesOrPdf n={notes} busy={busy} />
+          </div>
+          <div id="pb-panel-past" role="tabpanel" aria-labelledby="pb-tab-past" className="pb-pane" hidden={way !== 'past'}>
+            {seenPast && <PastPapers />}
+          </div>
+          <div id="pb-panel-class" role="tabpanel" aria-labelledby="pb-tab-class" className="pb-pane" hidden={way !== 'class'}>
+            <ClassWork c={work} books={books} busy={busy} />
+          </div>
         </div>
       </div>
       <aside className="pb-r pb-paperbar" aria-label="Your paper">
@@ -316,10 +392,9 @@ export default function PracticeBuilder() {
           phone={phone}
           open={sheetOpen}
           onToggle={() => setSheetOpen((o) => !o)}
-          onUnpick={pp.unpick}
+          onUnpick={way === 'type' ? typed.unpick : pp.unpick}
           onGo={onGo}
           onReopts={writer.reset}
-          syllabus={way === 'syllabus'}
         />
       </aside>
       <ProductTour id="practice" />

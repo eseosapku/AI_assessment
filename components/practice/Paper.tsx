@@ -12,7 +12,29 @@ import {
 import { PbTile } from './Tiles'
 
 export type Phase = 'idle' | 'writing' | 'ready'
-export type PaperView = { kind: string; title: string; ghost: boolean; meta: string; lines: PaperLine[]; empty: string; ok: boolean }
+export type PaperView = {
+  kind: string
+  title: string
+  ghost: boolean
+  meta: string
+  lines: PaperLine[]
+  empty: string
+  ok: boolean
+  /** What is on the paper when it isn't chapters: a typed topic, notes, a PDF, a teacher's work. */
+  body?: ReactNode
+  /** In place of the option rows, when the settings aren't the student's to choose. */
+  note?: ReactNode
+  /** Class work: the box starts the teacher's quiz rather than writing one. */
+  begin?: 'start' | 'continue'
+  /** The status chip, when it isn't Empty or Draft (shown as settled, in green). */
+  status?: string
+  /** The foot's summary, when it isn't the chapter count. */
+  sum?: ReactNode
+  /** What the box is called while it can't be pressed. */
+  offLabel?: string
+  /** The lines can't be taken off here (a typed topic's match is unticked on the left). */
+  fixedLines?: boolean
+}
 
 const COUNT_STYLE: Record<Style, string> = { practice: 'Test Style (Textbooks)', exam: 'Exam Style (Past Papers)' }
 
@@ -96,17 +118,21 @@ const Paper = forwardRef<HTMLDivElement, {
   onUnpick: (chapterId: number) => void
   onGo: () => void
   onReopts: () => void
-  syllabus: boolean
 }>(function Paper(p, ref) {
   const { view, settings: s, phase } = p
   const exam = s.style === 'exam'
-  const st = phase === 'writing' ? 'busy' : phase === 'ready' ? 'start' : view.ok ? 'create' : 'off'
-  const goLabel = { busy: 'Writing your questions', start: 'Start quiz', create: 'Create', off: 'Create (put something on the paper first)' }[st]
+  const st = phase === 'writing' ? 'busy' : phase === 'ready' ? 'start' : view.begin && view.ok ? view.begin === 'continue' ? 'continue' : 'begin' : view.ok ? 'create' : 'off'
+  const goLabel = {
+    busy: 'Writing your questions', start: 'Start quiz', begin: 'Start', continue: 'Continue', create: 'Create',
+    off: view.offLabel ?? 'Create (put something on the paper first)',
+  }[st]
 
   let sum: ReactNode
   if (phase === 'ready' && p.summary) sum = <><b>{plural(p.summary.marks, 'mark')}</b>{p.summary.minutes ? ` · about ${p.summary.minutes} min` : ''}</>
   else if (phase === 'writing') sum = <><b>{s.count} questions</b> {'·'} about {p.typicalSeconds} seconds</>
+  else if (view.sum !== undefined) sum = view.sum
   else if (view.lines.length) sum = <><b>{plural(view.lines.length, 'chapter')}</b> {'·'} {s.count} questions</>
+  else if (view.ok) sum = <><b>{s.count} questions</b></>
   else sum = 'Nothing on it yet'
   // The closed phone bar shows only its foot: the rest is off screen, so it is out of the tab order too.
   const shut = inert(p.phone && !p.open)
@@ -117,15 +143,15 @@ const Paper = forwardRef<HTMLDivElement, {
       <article className="pb-sheet pb-sheet-f" aria-label="Your quiz paper">
         <div className="pb-sh-top" {...shut}>
           <span className="pb-sh-kind">{view.kind}</span>
-          <span className={`pb-stat${phase === 'writing' ? ' pb-is-w' : phase === 'ready' ? ' pb-is-r' : ''}`}>
-            {phase === 'writing' ? 'Writing' : phase === 'ready' ? <><Check aria-hidden="true" />Ready {'·'} {plural(p.summary?.marks ?? 0, 'mark')}</> : view.ok ? 'Draft' : 'Empty'}
+          <span className={`pb-stat${phase === 'writing' ? ' pb-is-w' : phase === 'ready' || (phase === 'idle' && view.status && view.ok) ? ' pb-is-r' : ''}`}>
+            {phase === 'writing' ? 'Writing' : phase === 'ready' ? <><Check aria-hidden="true" />Ready {'·'} {plural(p.summary?.marks ?? 0, 'mark')}</> : view.status ?? (view.ok ? 'Draft' : 'Empty')}
           </span>
         </div>
         <h2 className={`pb-sh-title${view.ghost ? ' pb-ghost' : ''}`} {...shut}>{view.title}</h2>
         <p className="pb-sh-meta" {...shut}>{view.meta}</p>
         <div className="pb-sh-body" {...shut}>
-          {view.lines.length ? (
-            <Lines lines={view.lines} max={p.maxLines} onUnpick={p.onUnpick} locked={phase === 'writing'} />
+          {view.body !== undefined ? view.body : view.lines.length ? (
+            <Lines lines={view.lines} max={p.maxLines} onUnpick={p.onUnpick} locked={phase === 'writing' || !!view.fixedLines} />
           ) : (
             <div className="pb-slot"><Plus aria-hidden="true" />{view.empty}</div>
           )}
@@ -134,7 +160,8 @@ const Paper = forwardRef<HTMLDivElement, {
           {phase === 'idle' && p.error && (
             <p className="pb-op-err" role="alert"><AlertCircle aria-hidden="true" /><span><b>That didn{'’'}t work.</b> {p.error}</span></p>
           )}
-          {phase === 'idle' && p.syllabus && (
+          {phase === 'idle' && view.note}
+          {phase === 'idle' && view.note === undefined && (
             <>
               <Seg k="style" label="Style" hint={STYLE_HINT[s.style]} items={(['practice', 'exam'] as Style[]).map((v) => [v, STYLE_NAME[v]])} value={s.style} onChange={p.onStyle} />
               <Seg k="count" label="Questions" hint={countHint(s.style, s.count)} items={questionCountChoices(COUNT_STYLE[s.style]).map((n) => [n, String(n)])} value={s.count} onChange={(count) => p.onSet({ count })} />
@@ -179,10 +206,12 @@ const Paper = forwardRef<HTMLDivElement, {
           ) : (
             <p className="pb-sh-sum"><span>{sum}</span></p>
           )}
-          <button type="button" className="pb-go" data-st={st} aria-disabled={st === 'busy' || st === 'off'} aria-label={goLabel} onClick={p.onGo}>
+          <button type="button" className="pb-go" data-st={st} data-off={st === 'off' && view.begin ? 'begin' : undefined} aria-disabled={st === 'busy' || st === 'off'} aria-label={goLabel} onClick={p.onGo}>
             <span className="pb-go-l pb-l-create" aria-hidden="true">Create</span>
             <span className="pb-go-l pb-l-busy" aria-hidden="true">Writing{'…'}</span>
             <span className="pb-go-l pb-l-start" aria-hidden="true">Start quiz<ArrowRight /></span>
+            <span className="pb-go-l pb-l-begin" aria-hidden="true">Start<ArrowRight /></span>
+            <span className="pb-go-l pb-l-continue" aria-hidden="true">Continue<ArrowRight /></span>
           </button>
         </div>
       </article>

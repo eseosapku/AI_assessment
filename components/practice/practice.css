@@ -284,6 +284,154 @@
 /* the tile in flight */
 .pb-flyer { position: fixed; z-index: 95; pointer-events: none; margin: 0; transform-origin: 0 0; will-change: transform; filter: drop-shadow(4px 8px 10px rgba(20, 30, 40, .18)); }
 
+/* ---------- the other ways in (Type a topic, Notes or PDF, Past papers, Class work): ported from the mockup's practice.css ---------- */
+.pb { --pb-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(22, 32, 42, .06); --pb-warn-w: #FCF1D9; }
+.dark .pb { --pb-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(0, 0, 0, .25); --pb-warn-w: rgba(246, 195, 91, .12); }
+.pb-pane { height: 100%; min-height: 0; min-width: 0; }
+.pb-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 7px; border-radius: 999px; background: #C2410C; color: #fff; font-size: 12px; font-weight: 800; }
+.pb-way[aria-disabled=true] { cursor: not-allowed; opacity: .55; }
+.pb-way[aria-disabled=true]:hover { color: var(--ss-slate); }
+.pb-col-h .pb-cnt { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--ss-chip); color: var(--ss-ink); font-size: 12px; letter-spacing: 0; }
+.pb-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: 999px; background: var(--ss-panel); box-shadow: inset 0 0 0 1.5px var(--ss-line); font-size: 13.5px; font-weight: 700; white-space: nowrap; color: var(--ss-ink); }
+.pb-chip:not(:disabled):not([aria-pressed=true]):hover { box-shadow: inset 0 0 0 1.5px var(--ss-accent); }
+.pb-chip[aria-pressed=true] { background: var(--ss-accent); color: var(--pb-accent-ink); box-shadow: none; }
+.pb button:disabled { cursor: default; }
+/* while a quiz is written the choices can't change: the ones not picked fade, the picked one stays clear */
+.pb-chip:disabled:not([aria-pressed=true]), .pb-mrow:disabled:not([aria-pressed=true]), .pb-grow:disabled, .pb-ac:disabled:not([aria-pressed=true]) { opacity: .55; box-shadow: inset 0 0 0 1.5px var(--ss-line); }
+.pb-ask:has(input[readonly]) { opacity: .8; }
+.pb-mt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.pb-mt b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-mt span { font-size: 12.5px; font-weight: 600; color: var(--ss-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Type a topic: the sentence box, what it matched, and the student's gaps beside */
+.pb-typ { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100%; min-height: 0; padding-top: 6px; }
+.pb-ask { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; min-height: 78px; padding: 10px 30px; border-radius: 999px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 8px 26px rgba(22, 32, 42, .08); transition: box-shadow .16s; }
+/* the input's own outline gives way to this ring round the whole box */
+.pb-ask:focus-within { box-shadow: 0 0 0 2.5px var(--ss-accent), 0 8px 26px rgba(12, 111, 174, .14); }
+.pb-lead { font-size: 23px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; padding-right: 6px; }
+.pb-field { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pb-field input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; padding: 4px 2px 3px; font-size: 23px; font-weight: 800; letter-spacing: -.01em; color: var(--pb-accent-deep); border-bottom: 2.5px solid var(--pb-rule); border-radius: 0; }
+.pb-field input::placeholder { color: var(--ss-slate); opacity: .6; font-weight: 600; }
+.pb-field input:focus { border-bottom-color: var(--ss-accent); }
+.pb-tcap { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 12px 4px 0 30px; font-size: 13.5px; font-weight: 600; color: var(--ss-slate); }
+.pb-tcap b { color: var(--ss-ink); }
+.pb-tcap svg { width: 15px; height: 15px; color: var(--ss-accent); }
+.pb-tcols { display: grid; grid-template-columns: minmax(0, 1fr) 236px; column-gap: 24px; min-height: 0; margin-top: 18px; }
+.pb-tm, .pb-tside { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.pb-mlist { overflow: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 3px 3px 16px; margin: -3px; scrollbar-width: thin; }
+.pb-mrow { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 26px; align-items: center; gap: 12px; min-height: 62px; padding: 8px 12px 8px 10px; border-radius: 18px; background: var(--ss-panel); box-shadow: var(--pb-card-sh); }
+.pb-mrow:not(:disabled):not([aria-pressed=true]):hover { box-shadow: 0 0 0 1.5px var(--pb-accent-bar), 0 8px 20px rgba(22, 32, 42, .08); }
+.pb-mrow[aria-pressed=true] { background: var(--ss-accent-soft); box-shadow: 0 0 0 2.5px var(--ss-accent); }
+.pb-mrow .pb-tile, .pb-grow .pb-tile { display: block; }
+.pb-mst { font-size: 12px; font-weight: 800; white-space: nowrap; }
+.pb-mst-gap { color: var(--pb-bad); }
+.pb-mst-shaky { color: var(--ss-warn); }
+.pb-mst-fixed { color: var(--ss-good); }
+.pb-pick { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ss-line); color: transparent; }
+.pb-pick svg { width: 14px; height: 14px; stroke-width: 3.2; }
+.pb-mrow[aria-pressed=true] .pb-pick { background: var(--ss-accent); color: var(--pb-accent-ink); box-shadow: none; }
+.pb-ideas, .pb-areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.pb-none-t { padding: 6px 4px 4px; }
+.pb-narrow { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.pb-scoping { font-size: 13px; font-weight: 700; color: var(--ss-slate); padding: 4px; }
+.pb-tnote { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 600; color: var(--ss-slate); padding: 4px; }
+.pb-tnote svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--ss-warn); }
+.pb-glist { display: flex; flex-direction: column; gap: 4px; overflow: auto; min-height: 0; padding: 3px; margin: -3px; scrollbar-width: thin; }
+.pb-grow { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 5px 8px; border-radius: 13px; }
+.pb-grow:not(:disabled):hover { background: var(--ss-chip); }
+.pb-grow .pb-mt b { font-size: 13.5px; }
+.pb-grow .pb-mt span { font-size: 12px; }
+
+/* Notes or PDF: a big box to paste into, a drop zone beside it */
+.pb-nts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 24px; height: 100%; min-height: 0; padding: 10px 0 16px; }
+.pb-np, .pb-npdf { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.pb-ta { position: relative; flex: 1; display: flex; min-height: 0; }
+.pb-ta textarea { flex: 1; resize: none; min-height: 0; padding: 18px 20px 44px; border: 0; outline: 0; border-radius: 22px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 6px 20px rgba(22, 32, 42, .05); font: inherit; font-size: 15px; font-weight: 500; line-height: 1.6; color: var(--ss-ink); }
+/* the box's ring stands in for the outline */
+.pb-ta textarea:focus { box-shadow: 0 0 0 2.5px var(--ss-accent); }
+.pb-ta textarea::placeholder { color: var(--ss-slate); opacity: .75; }
+.pb-ncnt { position: absolute; left: 20px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ss-slate); pointer-events: none; }
+.pb-ncnt.pb-ok-c { color: var(--ss-good); }
+.pb-ncnt svg { width: 14px; height: 14px; stroke-width: 3; }
+.pb-drop { position: relative; flex: 1; display: flex; min-height: 0; cursor: pointer; border-radius: 22px; }
+.pb-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pb-drop:focus-within { outline: 3px solid var(--ss-accent); outline-offset: 3px; }
+.pb-dz { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; border-radius: 22px; border: 2px dashed var(--pb-rule); background: var(--pb-sky); font-size: 13.5px; font-weight: 600; color: var(--ss-slate); text-align: center; padding: 20px; transition: border-color .15s, background-color .15s; }
+.pb-dz > b { font-size: 16px; color: var(--ss-ink); font-weight: 800; margin-top: 6px; }
+.pb-dz u { text-decoration: none; color: var(--pb-accent-deep); font-weight: 800; border-bottom: 2px solid var(--pb-accent-bar); }
+.pb-drop:hover .pb-dz, .pb-dragging .pb-dz { border-color: var(--ss-accent); }
+.pb-dragging .pb-dz { background: var(--ss-accent-soft); }
+.pb-dz-busy { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ss-ink); }
+.pb-dz-busy svg { width: 18px; height: 18px; color: var(--ss-accent); animation: pb-spin 1s linear infinite; }
+@keyframes pb-spin { to { transform: rotate(360deg); } }
+.pb-dz.pb-has { justify-content: flex-start; align-items: stretch; gap: 14px; padding: 14px; border-style: solid; border-color: var(--ss-line); overflow: auto; }
+.pb-pdfc { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 10px 12px 16px; border-radius: 16px; background: var(--ss-panel); box-shadow: var(--pb-card-sh); text-align: left; min-width: 0; }
+.pb-pdfc .pb-tl-t { flex: 1; min-width: 0; }
+.pb-thumbs { position: relative; display: block; width: 44px; height: 40px; flex: none; }
+.pb-thumbs i { position: absolute; left: 0; top: 4px; filter: drop-shadow(1px 2px 2px rgba(20, 30, 40, .18)); }
+.pb-thumbs svg { display: block; }
+.pb-pages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 4px 2px; }
+.pb-pages i { position: relative; display: block; font-style: normal; }
+.pb-pages svg { display: block; width: 100%; height: auto; border-radius: 4px; filter: drop-shadow(1px 2px 2px rgba(20, 30, 40, .14)); }
+.pb-pages i.pb-pic svg { box-shadow: 0 0 0 2px var(--ss-accent); }
+.pb-pcap { font-size: 13px; font-weight: 600; color: var(--ss-slate); text-align: left; line-height: 1.45; }
+.pb-pcap b { color: var(--ss-ink); }
+.pb-nerr { margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--pb-bad); }
+.pb-focus { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 700; }
+.pb-focus i { font-style: normal; font-weight: 600; color: var(--ss-slate); }
+.pb-focus input { min-height: 46px; padding: 0 14px; border: 0; outline: 0; border-radius: 14px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line); font-size: 14.5px; font-weight: 600; color: var(--ss-ink); }
+.pb-focus input:focus { box-shadow: 0 0 0 2.5px var(--ss-accent); }
+
+/* Past papers: the exam-prep form as it is, scrolling in the column */
+.pb-past { height: 100%; min-height: 0; overflow: auto; padding: 8px 6px 24px 2px; scrollbar-width: thin; }
+
+/* Class work: the classes on the left, the work due in the middle */
+.pb-cls { display: grid; grid-template-columns: 212px minmax(0, 1fr); column-gap: 24px; height: 100%; min-height: 0; padding-top: 10px; }
+.pb-lcol { min-height: 0; overflow: auto; padding: 2px 4px 16px 2px; }
+.pb-sl { display: flex; flex-direction: column; gap: 3px; }
+.pb-srow { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 6px 8px; border-radius: 14px; }
+.pb-srow .pb-sq { width: 20px; height: 20px; }
+.pb-srt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.pb-srt b { font-size: 14.5px; font-weight: 800; }
+.pb-srt span { font-size: 12px; font-weight: 600; color: var(--ss-slate); }
+.pb-join { margin-top: 18px; padding-left: 8px; font-size: 13.5px; }
+.pb-amid { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 3px 4px 16px; margin: -3px -4px 0; scrollbar-width: thin; }
+.pb-alist { display: flex; flex-direction: column; gap: 10px; }
+.pb-ac { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 12px 16px 12px 10px; border-radius: 20px; background: var(--ss-panel); box-shadow: var(--pb-card-sh); }
+.pb-ac:not(:disabled):not([aria-pressed=true]):hover { box-shadow: 0 0 0 1.5px var(--pb-accent-bar), 0 8px 20px rgba(22, 32, 42, .08); }
+.pb-ac[aria-pressed=true] { background: var(--ss-accent-soft); box-shadow: 0 0 0 2.5px var(--ss-accent); }
+.pb-apic { grid-row: 1 / 3; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 16px; background: var(--pb-warn-w); }
+.pb-at { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.pb-at b { font-size: 15.5px; font-weight: 800; }
+.pb-at span { font-size: 12.5px; font-weight: 600; color: var(--ss-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-due { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.pb-due svg { width: 15px; height: 15px; color: var(--ss-slate); }
+.pb-due.pb-soon-d, .pb-due.pb-soon-d svg { color: #C2410C; }
+.dark .pb-due.pb-soon-d, .dark .pb-due.pb-soon-d svg { color: #FB923C; }
+.pb-prog { grid-column: 2 / 4; font-size: 12.5px; font-weight: 700; color: var(--ss-slate); margin-top: 4px; }
+.pb-dr { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px 6px 12px; border-radius: 16px; background: var(--ss-chip); }
+.pb-dr .pb-tile { display: block; }
+.pb-dsc { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pb-emp h2 { font-size: 22px; }
+.pb-btn2 { display: inline-flex; align-items: center; min-height: 48px; margin-top: 8px; padding: 0 22px; border-radius: 999px; background: var(--ss-accent); color: var(--pb-accent-ink); font-weight: 800; font-size: 15px; }
+.pb-btn2:hover { filter: brightness(.95); }
+
+/* on the paper: a typed topic, notes, a PDF, a teacher's work */
+.pb-src { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border-radius: 13px; background: var(--ss-chip); min-width: 0; }
+.pb-src .pb-tl-t { flex: 1; min-width: 0; }
+.pb-src > svg { flex: none; width: 22px; height: 22px; margin: 0 4px; color: var(--ss-accent); }
+.pb-src .pb-tile { display: block; flex: none; }
+.pb-src-notes { align-items: flex-start; }
+.pb-nq { font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--ss-slate); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-style: italic; }
+.pb-op-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 13px; background: var(--ss-chip); font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--ss-slate); }
+.pb-op-note b { color: var(--ss-ink); font-weight: 800; }
+.pb-op-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ss-good); stroke-width: 3; }
+.pb-op-note svg.pb-ic-off { color: var(--pb-faint); stroke-width: 2.4; }
+.pb-go[data-st=begin] .pb-l-begin, .pb-go[data-st=continue] .pb-l-continue { opacity: 1; }
+/* class work's box reads Start even before there is something to start */
+.pb-go[data-st=off][data-off=begin] .pb-l-create { opacity: 0; }
+.pb-go[data-st=off][data-off=begin] .pb-l-begin { opacity: 1; }
+
 /* the ways that open in the next step */
 .pb-soon { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 260px; padding: 24px; }
 .pb-soon > div { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 440px; text-align: center; }
@@ -374,6 +522,45 @@
   .pb-schips { flex: none; height: auto; overflow: visible; flex-wrap: nowrap; margin: 0; padding: 0; }
   .pb-seg button { min-height: 38px; }
   .pb-op-off { min-height: 44px; }
+}
+
+/* ---------- the other ways in, on smaller screens ---------- */
+@media (max-height: 919px) and (min-width: 901px) {
+  .pb-ask { min-height: 68px; }
+  .pb-tcols { margin-top: 14px; }
+  /* two lines of the notes on the paper, so the five option rows still fit */
+  .pb-nq { -webkit-line-clamp: 2; }
+  .pb-src { min-height: 50px; padding: 6px 10px; }
+}
+@media (max-width: 1240px) {
+  .pb-cls { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .pb-lcol > .pb-col-h, .pb-join { display: none; }
+  .pb-lcol { overflow: visible; padding: 0 0 10px; }
+  .pb-cls .pb-sl { flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 6px; }
+  .pb-srow { flex: none; }
+  .pb-tcols { grid-template-columns: minmax(0, 1fr) 200px; column-gap: 18px; }
+}
+@media (max-width: 900px) {
+  .pb-pane { height: auto; }
+  .pb-typ, .pb-nts { display: block; height: auto; }
+  .pb-tcols { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .pb-mlist, .pb-glist, .pb-amid, .pb-past, .pb-lcol { overflow: visible; }
+  .pb-nts .pb-npdf { margin-top: 20px; }
+  .pb-ta textarea { min-height: 200px; }
+  .pb-drop { min-height: 220px; }
+  .pb-cls { display: block; height: auto; }
+}
+@media (max-width: 640px) {
+  .pb-ask { grid-template-columns: minmax(0, 1fr); row-gap: 2px; border-radius: 26px; padding: 12px 18px; }
+  .pb-lead { font-size: 15px; color: var(--ss-slate); }
+  .pb-field input { font-size: 20px; }
+  .pb-tcap { padding-left: 4px; }
+  .pb-ac { grid-template-columns: 48px minmax(0, 1fr); padding: 10px 12px 10px 8px; }
+  .pb-apic { width: 48px; height: 48px; }
+  .pb-ac .pb-due { grid-column: 2 / 3; margin-top: 4px; }
+  .pb-prog { grid-column: 2 / 3; }
+  .pb-dr { gap: 10px; padding-right: 10px; }
+  .pb-pages { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
 }
 
 /* ---------- reduced motion (the OS setting; the app's own setting is handled in globals.css): nothing slides, flies or pops.
