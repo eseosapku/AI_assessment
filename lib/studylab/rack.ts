@@ -172,7 +172,7 @@ function lowestPick(picks: (RackPick & { at: string | null })[]): (RackPick & { 
 }
 
 /** The lowest score that makes a chapter a gap, or null when it has none. */
-function lowestGap(c: RackChapter): number | null {
+export function lowestGap(c: RackChapter): number | null {
   if (c.state !== 'gap') return null
   if (c.wholeChapter) return c.wholeChapter.band === 'gap' ? c.wholeChapter.score : null
   const scores = c.sections.filter((x) => x.band === 'gap' && x.score !== null).map((x) => x.score as number)

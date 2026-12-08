@@ -29,6 +29,47 @@ function isUuid(value: string | null | undefined) {
   return UUID_RE.test(String(value ?? ''))
 }
 
+/**
+ * The quiz paused on this device (the quiz page keeps it in localStorage), kept
+ * in step with other tabs. Home reads it on its own, without the dashboard fetch.
+ */
+export function usePausedAssessment() {
+  const [pausedAssessment, setPausedAssessment] = useState<PausedAssessmentState | null>(null)
+
+  useEffect(() => {
+    const loadPaused = () => {
+      try {
+        const raw = localStorage.getItem(PAUSED_ASSESSMENT_KEY)
+        if (!raw) {
+          setPausedAssessment(null)
+          return
+        }
+        const parsed = JSON.parse(raw) as PausedAssessmentState
+        if (!parsed?.assessment?.subject) {
+          setPausedAssessment(null)
+          return
+        }
+        setPausedAssessment(parsed)
+      } catch {
+        setPausedAssessment(null)
+      }
+    }
+    loadPaused()
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === PAUSED_ASSESSMENT_KEY) loadPaused()
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
+  const discardPaused = useCallback(() => {
+    localStorage.removeItem(PAUSED_ASSESSMENT_KEY)
+    setPausedAssessment(null)
+  }, [])
+
+  return { pausedAssessment, discardPaused }
+}
+
 export function useStudentDashboard(user: DashboardUser | null) {
   const [recentAssessments, setRecentAssessments] = useState<any[]>([])
   const [stats, setStats] = useState({ total: 0, avgScore: 0 })
@@ -36,7 +77,7 @@ export function useStudentDashboard(user: DashboardUser | null) {
   const [dailyUsed, setDailyUsed] = useState(0)
   const [classrooms, setClassrooms] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [pausedAssessment, setPausedAssessment] = useState<PausedAssessmentState | null>(null)
+  const { pausedAssessment, discardPaused } = usePausedAssessment()
 
   const refreshClassrooms = useCallback(async () => {
     if (!user?.id && !user?.email) return
@@ -83,37 +124,6 @@ export function useStudentDashboard(user: DashboardUser | null) {
   useEffect(() => {
     refresh()
   }, [refresh])
-
-  useEffect(() => {
-    const loadPaused = () => {
-      try {
-        const raw = localStorage.getItem(PAUSED_ASSESSMENT_KEY)
-        if (!raw) {
-          setPausedAssessment(null)
-          return
-        }
-        const parsed = JSON.parse(raw) as PausedAssessmentState
-        if (!parsed?.assessment?.subject) {
-          setPausedAssessment(null)
-          return
-        }
-        setPausedAssessment(parsed)
-      } catch {
-        setPausedAssessment(null)
-      }
-    }
-    loadPaused()
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === PAUSED_ASSESSMENT_KEY) loadPaused()
-    }
-    window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
-  }, [])
-
-  const discardPaused = () => {
-    localStorage.removeItem(PAUSED_ASSESSMENT_KEY)
-    setPausedAssessment(null)
-  }
 
   return {
     recentAssessments,

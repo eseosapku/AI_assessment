@@ -78,6 +78,8 @@ export function usePracticeCatalog(active: ClassChoice, userId: string | null | 
 
   return {
     books,
+    /** The Gap Map's trays the states came from (Home reads each gap's score here). */
+    trays: trays.data,
     loading: catalog.loading,
     statesLoading: trays.loading,
     error: catalog.error,

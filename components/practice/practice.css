@@ -2,20 +2,20 @@
    every class under .pb-, its tokens mapped onto the app's --ss-* ones. Nothing smaller than 12px; only transform and opacity move. */
 
 /* ---------- tokens ---------- */
-.pb, .pb-spick, .pb-flyer {
+.pb, .pb-spick, .pb-flyer, .hm {
   --pb-faint: #6E7983; --pb-accent-ink: #fff; --pb-accent-deep: #1F5F8E; --pb-accent-bar: #B5DCF3; --pb-rule: #B9D3E6; --pb-sky: #E6F2FB;
   --pb-good-w: #E3F5EC; --pb-bad-w: #FDECEA; --pb-bad: #B42318;
   --pb-paper: #FFFEFA; --pb-paper2: #F4F1E8; --pb-prule: #E6ECF0;
   --pb-sheet-sh: 0 0 0 1px rgba(22, 32, 42, .06), 10px 18px 36px rgba(22, 32, 42, .10), 2px 3px 8px rgba(22, 32, 42, .05);
   --pb-pw: 372px; --pb-nav: 86px;
 }
-.dark .pb, .dark .pb-spick, .dark .pb-flyer {
+.dark .pb, .dark .pb-spick, .dark .pb-flyer, .dark .hm {
   --pb-faint: #8794A0; --pb-accent-ink: #06202E; --pb-accent-deep: #8FD0F2; --pb-accent-bar: rgba(43, 180, 238, .34); --pb-rule: #3D6A8A; --pb-sky: #0F1C27;
   --pb-good-w: rgba(93, 211, 158, .13); --pb-bad-w: rgba(255, 138, 128, .12); --pb-bad: #FF8A80;
   --pb-paper: #192028; --pb-paper2: #141A21; --pb-prule: rgba(255, 255, 255, .08);
   --pb-sheet-sh: 0 0 0 1px rgba(255, 255, 255, .07), 10px 18px 36px rgba(0, 0, 0, .45);
 }
-@media (min-width: 1600px) { .pb { --pb-pw: 404px; } }
+@media (min-width: 1600px) { .pb, .hm { --pb-pw: 404px; } }
 
 /* ---------- the page: the builder on the left, the paper on the right; it never scrolls the page on a laptop ---------- */
 .pb { display: grid; grid-template-columns: minmax(0, 1fr) var(--pb-pw); column-gap: 30px; height: 100%; min-height: 0; padding-top: 2px; color: var(--ss-ink); }
@@ -287,8 +287,8 @@
 .pb-flyer { position: fixed; z-index: 95; pointer-events: none; margin: 0; transform-origin: 0 0; will-change: transform; filter: drop-shadow(4px 8px 10px rgba(20, 30, 40, .18)); }
 
 /* ---------- the other ways in (Type a topic, Notes or PDF, Past papers, Class work): ported from the mockup's practice.css ---------- */
-.pb { --pb-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(22, 32, 42, .06); --pb-warn-w: #FCF1D9; }
-.dark .pb { --pb-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(0, 0, 0, .25); --pb-warn-w: rgba(246, 195, 91, .12); }
+.pb, .hm { --pb-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(22, 32, 42, .06); --pb-warn-w: #FCF1D9; }
+.dark .pb, .dark .hm { --pb-card-sh: 0 0 0 1.5px var(--ss-line), 0 6px 22px rgba(0, 0, 0, .25); --pb-warn-w: rgba(246, 195, 91, .12); }
 .pb-pane { height: 100%; min-height: 0; min-width: 0; }
 .pb-badge { display: inline-grid; grid-auto-flow: column; place-items: center; min-width: 20px; height: 20px; padding: 0 7px; border-radius: 999px; background: #C2410C; color: #fff; font-size: 12px; font-weight: 800; white-space: pre; }
 /* a laptop's head has no room for the words: just the number, as in the mockup; the words stay for screen readers */
