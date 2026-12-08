@@ -7,7 +7,7 @@ import { scheduleReview, type RecallRating } from '@/lib/recall/sm2'
 
 export async function fetchRecallSummary(userId: string): Promise<RecallSummary> {
   try {
-    const res = await fetch(`/api/recall/summary?user_id=${encodeURIComponent(userId)}`, { cache: 'no-store' })
+    const res = await fetch(`/api/recall/summary?user_id=${encodeURIComponent(userId)}&tz_offset=${-new Date().getTimezoneOffset()}`, { cache: 'no-store' })
     if (res.ok) return res.json()
   } catch {
     // local fallback

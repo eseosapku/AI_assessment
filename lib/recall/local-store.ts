@@ -46,7 +46,7 @@ export function localSummary(userId: string): RecallSummary {
     due_today: due.length,
     total_cards: userCards.length,
     decks,
-    forecast: bucketForecast(userCards),
+    forecast: bucketForecast(userCards, new Date(), -new Date().getTimezoneOffset()),
     storage: 'local',
   }
 }

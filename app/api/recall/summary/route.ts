@@ -12,6 +12,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Valid user_id required' }, { status: 400 })
   }
 
+  const rawOffset = Number(request.nextUrl.searchParams.get('tz_offset'))
+  const offsetMin = Number.isFinite(rawOffset) ? Math.round(Math.min(840, Math.max(-840, rawOffset))) : 0
+
   try {
     const dueRes = await db.query(
       `SELECT COUNT(*)::int AS c FROM recall_cards WHERE user_id = $1 AND due_at <= NOW()`,
@@ -44,7 +47,7 @@ export async function GET(request: NextRequest) {
       due_today: dueRes.rows[0]?.c ?? 0,
       total_cards: totalRes.rows[0]?.c ?? 0,
       decks,
-      forecast: bucketForecast(cardsRes.rows),
+      forecast: bucketForecast(cardsRes.rows, new Date(), offsetMin),
       storage: 'database',
     })
   } catch (error: any) {

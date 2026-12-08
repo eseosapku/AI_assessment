@@ -37,7 +37,7 @@ export type RecallCardView = RecallCard & {
 export type RecallForecast = {
   /** Due now or earlier. */
   today: number
-  /** The next 6 calendar days (UTC dates), one entry each, zero days included. */
+  /** The student's today and the next 6 local dates (7 entries). Today's entry counts cards due later today. */
   days: { date: string; count: number }[]
   /** Due in 7 to 20 days. */
   later: number

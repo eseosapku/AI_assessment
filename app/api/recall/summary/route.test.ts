@@ -33,9 +33,9 @@ describe('recall summary', () => {
     expect(json.total_cards).toBe(5)
     expect(json.storage).toBe('database')
     expect(json.forecast.today).toBe(1)
-    expect(json.forecast.days).toHaveLength(6)
-    expect(json.forecast.days[0]).toEqual({ date: '2026-12-09', count: 1 })
-    expect(json.forecast.days[5]).toEqual({ date: '2026-12-14', count: 1 })
+    expect(json.forecast.days).toHaveLength(7)
+    expect(json.forecast.days[1]).toEqual({ date: '2026-12-09', count: 1 })
+    expect(json.forecast.days[6]).toEqual({ date: '2026-12-14', count: 1 })
     expect(json.forecast.later).toBe(1)
     expect(json.forecast.kept).toBe(1)
     expect(json.decks[0].art).toBe('/gap-art/life-enzymes.v1.svg')
@@ -51,6 +51,22 @@ describe('recall summary', () => {
       .mockResolvedValueOnce({ rows: [] } as never)
     const json = await (await GET(new NextRequest(`http://localhost/api/recall/summary?user_id=${USER}`))).json()
     expect(json.decks[0]).toMatchObject({ art: null, chapter: null, sourceQuiz: null, sourceDate: null })
-    expect(json.forecast.days).toHaveLength(6)
+    expect(json.forecast.days).toHaveLength(7)
+  })
+
+  it('buckets by the tz_offset the student sends, clamped, and ignores a bad one', async () => {
+    const run = async (q: string) => {
+      vi.mocked(db.query).mockReset()
+      vi.mocked(db.query)
+        .mockResolvedValueOnce({ rows: [{ c: 0 }] } as never)
+        .mockResolvedValueOnce({ rows: [{ c: 1 }] } as never)
+        .mockResolvedValueOnce({ rows: [{ due_at: '2026-12-08T22:30:00Z', interval_days: 1 }] } as never)
+        .mockResolvedValueOnce({ rows: [] } as never)
+      return (await (await GET(new NextRequest(`http://localhost/api/recall/summary?user_id=${USER}${q}`))).json()).forecast
+    }
+    expect((await run('&tz_offset=120')).days[1]).toEqual({ date: '2026-12-09', count: 1 })
+    expect((await run('')).days[0]).toEqual({ date: '2026-12-08', count: 1 })
+    expect((await run('&tz_offset=abc')).days[0].date).toBe('2026-12-08')
+    expect((await run('&tz_offset=99999')).days[0].date).toBe('2026-12-09')
   })
 })
