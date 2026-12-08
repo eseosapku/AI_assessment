@@ -39,7 +39,7 @@ describe('partsLine', () => {
 
 describe('addChapter', () => {
   it('replaces lines for a different subject', () => {
-    const r = addChapter(paper([line()]), line({ subject: 'Physics', chapterId: 5 }))
+    const r = addChapter(paper([line()]), line({ subject: 'Physics', bookId: 9, chapterId: 5 }))
     expect(r.replaced).toEqual({ subject: 'Biology', bookId: 7 })
     expect(r.paper.lines).toHaveLength(1)
     expect(r.paper.lines[0].subject).toBe('Physics')
