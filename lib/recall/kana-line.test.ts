@@ -56,7 +56,7 @@ describe('kanaLine', () => {
     expect(streak.text).toMatch(/^Third time this one's back\. Get it and it waits 2 weeks\.$/)
     const almost = kanaLine({ ...base, moment: 'question', card: card({ lastRating: 2 }) })
     expect(almost.text).toBe("Last time you said Almost. Let's see.")
-    const seen = kanaLine({ ...base, moment: 'question', card: card({ timesSeen: 1, repetitions: 1, interval_days: 3 }) })
+    const seen = kanaLine({ ...base, moment: 'question', card: card({ timesSeen: 1, repetitions: 1, interval_days: 3, lastRating: 3 }) })
     expect(seen.text).toBe('You got this one last time. Still there?')
   })
 
@@ -115,5 +115,27 @@ describe('kanaLine', () => {
     const b = kanaLine({ ...base, moment: 'question', card: card(), lastKind: a.kind })
     expect(a.kind).toBe('plain')
     expect(b.text).toBe('Say it before you look.')
+  })
+
+  it('never prints undefined or NaN for a bad return', () => {
+    const bad = [{ landedDays: NaN }, { landedDays: Infinity }, { landedDays: 2.5 }, { landedDays: 3, landedDay: new Date('x') }, {}]
+    for (const b of bad) {
+      const l = kanaLine({ ...base, moment: 'rated', rating: 3, ...b })
+      expect(l.text).toBe('Back soon.')
+    }
+  })
+
+  it('says yesterday, and only praises a Got it or Too easy', () => {
+    const y = card({ timesSeen: 1, lastRating: 4, last_reviewed_at: new Date(2026, 11, 7, 9).toISOString() })
+    expect(kanaLine({ ...base, moment: 'question', card: y }).text).toBe('You got this yesterday. Still there?')
+    const almost = kanaLine({ ...base, moment: 'question', card: card({ timesSeen: 1, lastRating: 2 }) })
+    expect(almost.kind).toBe('almost')
+    expect(almost.text).not.toMatch(/You got this/)
+  })
+
+  it('counts the streak in the kept line from repetitions', () => {
+    const l = kanaLine({ ...base, moment: 'question', card: card({ timesSeen: 5, repetitions: 3, interval_days: 12, lastRating: 3 }) })
+    expect(l.kind).toBe('kept')
+    expect(l.text).toBe("Right 3 times in a row. Get it again and it's kept for good.")
   })
 })

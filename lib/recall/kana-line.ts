@@ -88,16 +88,16 @@ function questionLines(ctx: KanaContext): Candidate[] {
   const chapter = c.chapter ?? (c.sourceQuiz ? stripQuiz(c.sourceQuiz) : null)
   if (ctx.again) L.push(['again', "Here's the one you forgot. Second go."])
   if (ctx.remaining === 0) L.push(['last', "Last card, then you're done for today."])
-  if (seen > 0 && gets >= 21) L.push(['kept', `Right ${seen} ${seen === 1 ? 'time' : 'times'} so far. Get it again and it's kept for good.`])
+  if (Number(c.repetitions) > 0 && gets >= 21) L.push(['kept', `Right ${Number(c.repetitions)} ${Number(c.repetitions) === 1 ? 'time' : 'times'} in a row. Get it again and it's kept for good.`])
   if (c.lastRating === 2) L.push(['almost', "Last time you said Almost. Let's see."])
   if (chapter && ctx.chapterLeft === 0) L.push(['chapter', `That's the last ${chapter} card for today.`])
   if (seen >= 2) L.push(['streak', `${ORD[seen + 1] ?? 'Another'} time this one's back. Get it and it waits ${span(gets)}.`])
   if (c.lastRating === 1) L.push(['forgot-last', 'You forgot this one last time. Here it is again.'])
-  if (seen === 1 && c.lastRating !== 1) {
+  if (seen === 1 && c.lastRating != null && c.lastRating >= 3) {
     const reviewed = c.last_reviewed_at ? parseDay(c.last_reviewed_at) : null
     const d = reviewed ? Math.round((Date.UTC(ctx.now.getFullYear(), ctx.now.getMonth(), ctx.now.getDate()) -
       Date.UTC(reviewed.getFullYear(), reviewed.getMonth(), reviewed.getDate())) / 86400000) : 0
-    L.push(['seen', d >= 1 ? `You got this ${span(d)} ago. Still there?` : 'You got this one last time. Still there?'])
+    L.push(['seen', d === 1 ? 'You got this yesterday. Still there?' : d > 1 ? `You got this ${span(d)} ago. Still there?` : 'You got this one last time. Still there?'])
   }
   if (c.sourceQuiz) {
     const when = ago(c.sourceDate, ctx.now)
@@ -123,7 +123,8 @@ export function kanaLine(ctx: KanaContext): KanaLine {
       }
       if (ctx.landed === 'kept') return pick([['kept-now', `Kept for good. That's ${keptTotal}.`]], lastKind)
       const days = ctx.landedDays ?? (ctx.landed === 'Tomorrow' ? 1 : ctx.landed === 'Later today' ? 0 : undefined)
-      if (days === undefined) return pick([['landed', 'Back soon.']], lastKind)
+      const badDay = ctx.landedDay !== undefined && !(ctx.landedDay instanceof Date && !Number.isNaN(ctx.landedDay.getTime()))
+      if (days === undefined || !Number.isInteger(days) || badDay) return pick([['landed', 'Back soon.']], lastKind)
       if (days <= 0) return pick([['today', 'Back later today.']], lastKind)
       if (days === 1) return pick([['tomorrow', 'Back tomorrow.'], ['tomorrow-b', 'Tomorrow, then.']], lastKind)
       if (days < 7) {
