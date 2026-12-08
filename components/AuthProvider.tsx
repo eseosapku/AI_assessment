@@ -66,6 +66,7 @@ interface UpdateProfilePayload {
   name?: string
   email?: string
   className?: string
+  curriculum?: number
   subjects?: string[]
   country?: CountryCode
   universityCourse?: string
