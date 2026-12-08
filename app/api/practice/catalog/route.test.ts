@@ -52,7 +52,7 @@ describe('practice catalog route', () => {
       { id: 101, number: null, name: 'Cells', art: '/gap-art/x.v1.svg' },
       { id: 103, number: 2, name: 'Classification', art: null },
     ])
-    expect(body.books[1]).toMatchObject({ title: 'Core Mathematics' })
+    expect(body.books[1]).toMatchObject({ title: 'Mathematics', subject: 'Mathematics' })
     const topicSqls = query.mock.calls.filter((c) => /FROM topics/.test(String(c[0])))
     expect(topicSqls).toHaveLength(1)
     expect(String(topicSqls[0][0])).toContain('ORDER BY textbook_id, topic_id')

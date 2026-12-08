@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { pgErrorMessage } from '@/lib/pg-errors'
-import { subjectFromTextbookName } from '@/lib/textbook-subject'
 import { isLearningTitle } from '@/lib/curriculum-title'
 import { artPathFor } from '@/lib/studylab/gap-art'
-import { tidyBookTitle, tidyChapterName } from '@/lib/practice/names'
+import { tidyBookTitle, tidyChapterName, tidySubject } from '@/lib/practice/names'
 
 export type PracticeChapter = { id: number; number: number | null; name: string; art: string | null }
 export type PracticeBook = { id: number; subject: string; title: string; chapters: PracticeChapter[] }
@@ -55,7 +54,7 @@ export async function GET(request: NextRequest) {
         const seen = new Set<string>()
         for (const id of ids) {
             const row = bookRows.find((r: any) => Number(r.textbook_id) === id)
-            const subject = subjectFromTextbookName(String(row.textbook_name ?? ''))
+            const subject = tidySubject(String(row.textbook_name ?? ''))
             const title = tidyBookTitle(String(row.textbook_name ?? ''), subject)
             const chapters = byBook.get(id) ?? []
             const key = `${title.toLowerCase()}|${chapters.map((c) => c.name.toLowerCase()).join('|')}`

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tidyChapterName, tidyBookTitle } from './names'
+import { tidyChapterName, tidyBookTitle, tidySubject } from './names'
 
 describe('tidyChapterName', () => {
   it('numbers and sentence-cases an all-caps unit', () => {
@@ -29,7 +29,7 @@ describe('tidyBookTitle', () => {
     ['Taxation S4 SB Experimental Version', 'Taxation', 'Taxation'],
   ])('falls back to the subject for %s', (raw, subject, want) => expect(tidyBookTitle(raw, subject)).toBe(want))
   it('strips codes when the subject is a code too', () => {
-    expect(tidyBookTitle('Core Math S4 SB', 'Core Math S4 SB')).toBe('Core Mathematics')
+    expect(tidyBookTitle('Core Math S4 SB', 'Core Math S4 SB')).toBe('Mathematics')
     expect(tidyBookTitle('English_S4_SB', 'English_S4_SB')).toBe('English')
   })
   it('keeps a clean name', () => {
@@ -37,4 +37,26 @@ describe('tidyBookTitle', () => {
     expect(tidyBookTitle('Additional Mathematics', 'Mathematics')).toBe('Additional Mathematics')
     expect(tidyBookTitle('ICT', 'ICT')).toBe('ICT')
   })
+})
+
+describe('fix round 1', () => {
+  it('keeps acronyms upper case in all-caps chapters', () => {
+    expect(tidyChapterName('UNIT 5: DNA AND RNA')).toEqual({ number: 5, name: 'DNA and RNA' })
+  })
+  it.each([
+    ['Core Math S4 SB', 'Mathematics'],
+    ['English_S4_SB', 'English'],
+    ['Entrepreneurship S4_SB', 'Entrepreneurship'],
+    ['GENERAL EDU-GSCS-S4-SB', 'General Studies'],
+    ['Taxation S4 SB Experimental Version', 'Taxation'],
+    ['Entrep s4SB for ACC proofread(Final)1 experim…', 'Entrepreneurship'],
+  ])('tidySubject(%s)', (raw, want) => expect(tidySubject(raw)).toBe(want))
+  it('leaves no stray hyphens in a title', () => {
+    expect(tidyBookTitle('GENERAL EDU-GSCS-S4-SB', 'GENERAL EDU-GSCS-S4-SB')).toBe('General Studies')
+  })
+  it.each([
+    ['Cambridge IGCSE™ Chemistry Workbook with Digital Access', 'Chemistry Workbook'],
+    ['Cambridge IGCSE® and O Level Additional Mathematics Coursebook (Sue Pemberton)', 'Additional Mathematics Coursebook · Sue Pemberton'],
+    ['IGCSE-Physics-Coursebook-by-David-Sang', 'Physics Coursebook · David Sang'],
+  ])('quiet title %s', (raw, want) => expect(tidyBookTitle(raw, 'x')).toBe(want))
 })
