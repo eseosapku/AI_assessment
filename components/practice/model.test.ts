@@ -3,7 +3,7 @@ import type { CatalogBook, CatalogChapter } from '@/lib/hooks/usePracticeCatalog
 import { DEFAULT_SETTINGS, type PaperLine } from '@/lib/practice/paper'
 import type { TopicMatch } from '@/app/api/quiz-topic/match/route'
 import {
-  bookChipLabel, bookLabel, classWork, dueWords, findChapters, gapsFirst, kanaLine, mixBook, mixPicks, paperMeta, settingsWords,
+  autoPick, bookChipLabel, bookLabel, classWork, dueWords, findChapters, gapsFirst, kanaLine, mixBook, mixPicks, paperMeta, paperShown, settingsWords,
   subjectGroup, subjectsOf, summarise, topicHits, topSubjects,
 } from './model'
 
@@ -177,9 +177,32 @@ describe('Type a topic', () => {
     expect(hits[1]).toMatchObject({ mine: false, bookId: 555, chapterId: 900, part: null, from: 'Cambridge IGCSE', subject: 'Biology' })
   })
 
+  it('puts a match on the paper by itself only where the phrase starts a word', () => {
+    const SCI = [book(5, 'Mathematics', 'Mathematics', [ch(50, 'Equations')]), book(6, 'Chemistry', 'Chemistry', [ch(60, 'Rates of reaction')]), book(7, 'Biology', 'Biology', [ch(70, 'The heart')])]
+    const auto = (q: string) => autoPick(topicHits(SCI, q, []), q)?.chapterName ?? null
+    expect(auto('ions')).toBeNull()
+    expect(topicHits(SCI, 'ions', []).map((h) => h.chapterName)).toEqual(['Equations'])
+    expect(auto('react')).toBe('Rates of reaction')
+    expect(auto('heart')).toBe('The heart')
+    expect(auto('art')).toBeNull()
+    expect(topicHits(SCI, 'art', []).map((h) => h.chapterName)).toEqual(['The heart'])
+    expect(auto('he')).toBeNull()
+  })
+
   it('never lists a chapter twice', () => {
     const hits = topicHits(BOOKS, 'enzymes', [m({ id: 2, name: 'Enzymes', textbookId: 1, textbookName: 'Biology' })])
     expect(hits.map((h) => h.chapterId)).toEqual([2])
+  })
+})
+
+describe('the paper while a quiz is written', () => {
+  it('shows what was sent until the page is idle again', () => {
+    const live = { title: 'Photosynthesis', meta: 'from your Biology book' }
+    const sent = { title: 'Photosynthesis', meta: 'written from what I know' }
+    expect(paperShown(live, sent, 'writing')).toBe(sent)
+    expect(paperShown(live, sent, 'ready')).toBe(sent)
+    expect(paperShown(live, sent, 'idle')).toBe(live)
+    expect(paperShown(live, null, 'writing')).toBe(live)
   })
 })
 

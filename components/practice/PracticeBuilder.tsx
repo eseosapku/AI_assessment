@@ -23,7 +23,7 @@ import { fly } from './fly'
 import { Tab, WAYS, type Way } from './Ways'
 import { usePracticePaper } from './usePracticePaper'
 import { useQuizWriter } from './useQuizWriter'
-import { dueWords, findChapters, kanaLine, mixBook, mixPicks, paperMeta, subjectKey, subjectsOf, summarise, topSubjects, type WaySay } from './model'
+import { dueWords, findChapters, kanaLine, mixBook, mixPicks, paperMeta, paperShown, subjectKey, subjectsOf, summarise, topSubjects, type WaySay } from './model'
 import './practice.css'
 
 /** The same model FlowForm writes with. */
@@ -61,13 +61,15 @@ export default function PracticeBuilder() {
     const w = params.get('way')
     return WAYS.find(([k]) => k === w)?.[0] ?? 'syllabus'
   })
-  // The other ways in keep what was typed while another is open. Past papers' form mounts when first opened.
-  const typed = useTypeTopic(catalog.books, onChange)
-  const notes = useNotesOrPdf(onChange)
-  const work = useClassWork(user ? { id: user.id, email: user.email, studentId: user.studentId } : null, way === 'class')
-  const [seenPast, setSeenPast] = useState(way === 'past')
   // While a quiz is written nothing can change it: the other ways can't be opened and their inputs are read-only.
   const busy = writer.phase === 'writing'
+  // The other ways in keep what was typed while another is open. Past papers' form mounts when first opened.
+  const typed = useTypeTopic(catalog.books, onChange)
+  const notes = useNotesOrPdf(onChange, busy)
+  const work = useClassWork(user ? { id: user.id, email: user.email, studentId: user.studentId } : null, way === 'class')
+  const [seenPast, setSeenPast] = useState(way === 'past')
+  // The paper as it was when Create was pressed, and what was sent: shown until the page is idle again.
+  const [sent, setSent] = useState<{ view: PaperView; payload: Record<string, unknown> } | null>(null)
   const [viewBookId, setViewBookId] = useState<number | null>(null)
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState(false)
@@ -249,6 +251,10 @@ export default function PracticeBuilder() {
       setNudge(true)
       return
     }
+    // Freeze the paper: a lookup that lands after this can't make it describe another quiz.
+    setSent({ view, payload })
+    if (way === 'type') typed.freeze()
+    if (way === 'notes') notes.freeze()
     void writer.write(payload)
   }
 
@@ -377,7 +383,7 @@ export default function PracticeBuilder() {
         </div>
         <Paper
           ref={paperRef}
-          view={view}
+          view={paperShown(view, sent?.view ?? null, writer.phase)}
           settings={pp.paper.settings}
           onStyle={pp.setStyle}
           onSet={pp.set}

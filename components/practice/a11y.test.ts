@@ -43,6 +43,21 @@ describe('practice accessibility', () => {
     expect(work).toContain('disabled={busy}')
   })
 
+  // Fix round 1: what lands after Create can't change the paper, and a PDF still reading can't be created from.
+  it('freezes the paper at Create and drops late lookups for what was sent', () => {
+    const type = readFileSync('components/practice/TypeTopic.tsx', 'utf8')
+    const notes = readFileSync('components/practice/NotesOrPdf.tsx', 'utf8')
+    expect(builder).toContain('setSent({ view, payload })')
+    expect(builder).toContain('view={paperShown(view, sent?.view ?? null, writer.phase)}')
+    expect(builder).toContain("if (way === 'type') typed.freeze()")
+    expect(builder).toContain("if (way === 'notes') notes.freeze()")
+    expect(type).toContain('frozen.current !== typed) setServer(')
+    expect(type).toContain('if (frozen.current === typed) return')
+    expect(notes).toContain('frozen.current === key ||')
+    expect(notes).toContain('const ok = !reading && (')
+    expect(notes).toContain('if (!busyRef.current) edit.current()')
+  })
+
   it('never takes an outline away without a ring in its place', () => {
     expect(css).not.toMatch(/outline:\s*none/)
     // the inputs that drop their own outline are inside a box that rings on focus

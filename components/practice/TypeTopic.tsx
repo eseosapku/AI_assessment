@@ -7,7 +7,7 @@ import { TOPIC_MAX_LENGTH, isUsableTopic, normalizeTopic, sanitizeScope, type Qu
 import type { CatalogBook, CatalogChapter } from '@/lib/hooks/usePracticeCatalog'
 import type { CustomSource, PaperLine } from '@/lib/practice/paper'
 import { familyFor } from '@/lib/studylab/subjectFamily'
-import { chapterHit, hitLine, hitWhere, sideChapters, topicHits, type TopicHit } from './model'
+import { autoPick, chapterHit, hitLine, hitWhere, sideChapters, topicHits, type TopicHit } from './model'
 import type { PaperView } from './Paper'
 import { PbTile } from './Tiles'
 
@@ -33,15 +33,25 @@ export function useTypeTopic(books: CatalogBook[], onEdit: () => void) {
   const [scoping, setScoping] = useState(false)
   const [areas, setAreas] = useState<string[]>([])
   const cache = useRef(new Map<string, Scoped>())
+  // The phrase a quiz was last sent with. Lookups that come back for it are dropped, so nothing moves under a run.
+  const frozen = useRef<string | null>(null)
   const edit = useRef(onEdit)
   edit.current = onEdit
+  /** A change by the student: a new paper, so lookups count again. */
+  const change = () => {
+    frozen.current = null
+    edit.current()
+  }
 
   const typed = normalizeTopic(q)
   const usable = isUsableTopic(typed)
-  const settled = !usable || server.q === typed
+  // A phrase already sent counts as settled: its late lookups are dropped, and the panel says what the paper says.
+  const settled = !usable || server.q === typed || frozen.current === typed
   const hits = useMemo(() => (usable ? topicHits(books, typed, server.q === typed ? server.matches : []) : []), [books, typed, usable, server])
-  // The best match goes on by itself once three letters are in; a match the student took off stays off.
-  const pick = choice.mode === 'picked' ? choice.hit : choice.mode === 'auto' && typed.length >= 3 ? hits.find((h) => h.mine) ?? null : null
+  // The best match goes on by itself where the phrase starts a word of it (autoPick); a match the student took off stays off.
+  const pick = choice.mode === 'picked' ? choice.hit : choice.mode === 'auto' ? autoPick(hits, typed) : null
+  const pickRef = useRef(pick)
+  pickRef.current = pick
   const key = `topic:${typed.toLowerCase()}`
   const scope = !pick && scoped?.key === key ? scoped : null
 
@@ -53,9 +63,9 @@ export function useTypeTopic(books: CatalogBook[], onEdit: () => void) {
       try {
         const res = await fetch('/api/quiz-topic/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: typed }) })
         const json = await res.json().catch(() => ({}))
-        if (!cancelled) setServer({ q: typed, matches: res.ok && Array.isArray(json?.matches) ? json.matches : [] })
+        if (!cancelled && frozen.current !== typed) setServer({ q: typed, matches: res.ok && Array.isArray(json?.matches) ? json.matches : [] })
       } catch {
-        if (!cancelled) setServer({ q: typed, matches: [] })
+        if (!cancelled && frozen.current !== typed) setServer({ q: typed, matches: [] })
       }
     }, 400)
     return () => {
@@ -67,7 +77,7 @@ export function useTypeTopic(books: CatalogBook[], onEdit: () => void) {
   // A topic of its own is scoped once the matches are in and none is on the paper. Each topic once.
   const pickKey = pick?.key ?? ''
   useEffect(() => {
-    if (!usable || !settled || pickKey) {
+    if (!usable || !settled || pickKey || frozen.current === typed) {
       setScoping(false)
       return
     }
@@ -80,6 +90,10 @@ export function useTypeTopic(books: CatalogBook[], onEdit: () => void) {
     let cancelled = false
     setScoping(true)
     const t = window.setTimeout(async () => {
+      if (frozen.current === typed) {
+        setScoping(false)
+        return
+      }
       let next: Scoped
       try {
         const res = await fetch('/api/quiz-topic/scope', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: typed }) })
@@ -89,9 +103,11 @@ export function useTypeTopic(books: CatalogBook[], onEdit: () => void) {
         next = { key, scope: sanitizeScope(null, typed), degraded: true }
       }
       if (cancelled) return
+      setScoping(false)
+      // Late for a phrase already sent: the quiz was written without it, so the paper keeps saying so.
+      if (frozen.current === typed) return
       if (!next.degraded) cache.current.set(key, next)
       setScoped(next)
-      setScoping(false)
     }, 700)
     return () => {
       cancelled = true
@@ -100,36 +116,47 @@ export function useTypeTopic(books: CatalogBook[], onEdit: () => void) {
   }, [key, typed, usable, settled, pickKey])
 
   const setQ = useCallback((v: string) => {
-    edit.current()
+    change()
     setQState(v.slice(0, TOPIC_MAX_LENGTH))
     setChoice({ mode: 'auto', hit: null })
     setAreas([])
   }, [])
   /** Tap a match: it goes on the paper; tapped again, it comes off and the topic is its own. */
   const toggle = useCallback((h: TopicHit) => {
-    edit.current()
+    change()
     setChoice(pick?.key === h.key ? { mode: 'none', hit: null } : { mode: 'picked', hit: h })
   }, [pick?.key])
   const unpick = useCallback(() => {
-    edit.current()
+    change()
     setChoice({ mode: 'none', hit: null })
   }, [])
   /** One of the student's gaps, from the side: typed in and on the paper. */
   const chooseChapter = useCallback((book: CatalogBook, chapter: CatalogChapter) => {
-    edit.current()
+    change()
     setQState(chapter.name)
     setChoice({ mode: 'picked', hit: chapterHit(book, chapter) })
     setAreas([])
   }, [])
   /** A part of a big topic (null: all of it). Several can be picked. */
   const toggleArea = useCallback((a: string | null) => {
-    edit.current()
+    change()
     setAreas((prev) => (a === null ? [] : prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]))
   }, [])
 
+  /**
+   * Create was pressed with this phrase: the automatic pick becomes a fixed one, so a match that
+   * arrives later can't move it, and lookups still out for the phrase are dropped (above).
+   */
+  const freeze = useCallback(() => {
+    frozen.current = typed
+    const at = pickRef.current
+    setChoice((c) => (c.mode !== 'auto' ? c : at ? { mode: 'picked', hit: at } : { mode: 'none', hit: null }))
+    setScoping(false)
+  }, [typed])
+
   const line: PaperLine | null = pick ? hitLine(pick) : null
   const custom: CustomSource | null = !pick && usable ? { kind: 'topic', topic: typed, ...(scope ? { scope: scope.scope } : {}), areas } : null
-  return { q, typed, usable, settled, hits, pick, line, custom, scope, scoping, areas, setQ, toggle, unpick, chooseChapter, toggleArea }
+  return { q, typed, usable, settled, hits, pick, line, custom, scope, scoping, areas, setQ, toggle, unpick, chooseChapter, toggleArea, freeze }
 }
 
 export type TypeTopicState = ReturnType<typeof useTypeTopic>

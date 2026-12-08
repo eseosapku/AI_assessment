@@ -297,7 +297,8 @@
 .pb-chip[aria-pressed=true] { background: var(--ss-accent); color: var(--pb-accent-ink); box-shadow: none; }
 .pb button:disabled { cursor: default; }
 /* while a quiz is written the choices can't change: the ones not picked fade, the picked one stays clear */
-.pb-chip:disabled:not([aria-pressed=true]), .pb-mrow:disabled:not([aria-pressed=true]), .pb-grow:disabled, .pb-ac:disabled:not([aria-pressed=true]) { opacity: .55; box-shadow: inset 0 0 0 1.5px var(--ss-line); }
+.pb-chip:disabled:not([aria-pressed=true]), .pb-mrow:disabled:not([aria-pressed=true]), .pb-ac:disabled:not([aria-pressed=true]) { opacity: .55; box-shadow: inset 0 0 0 1.5px var(--ss-line); }
+.pb-grow:disabled { opacity: .55; }
 .pb-ask:has(input[readonly]) { opacity: .8; }
 .pb-mt { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
 .pb-mt b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

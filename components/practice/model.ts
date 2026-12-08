@@ -193,6 +193,29 @@ export function hitWhere(h: TopicHit, books: CatalogBook[]): string {
  * found by shared words, parts of chapters included. Books outside the class
  * come last, at most three. Each chapter or part once.
  */
+/** Does the phrase start a word of the name ("react" in "Rates of reaction"), or is it a whole word ("heart" in "The heart")? Never the middle of one ("ions" in "Equations"). */
+export function startsAWord(name: string, q: string): boolean {
+  const t = q.trim().toLowerCase().replace(/\s+/g, ' ')
+  if (!t) return false
+  const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${esc}`, 'u').test(name.toLowerCase())
+}
+
+/**
+ * The match that goes on the paper by itself: the first in the class's own
+ * books whose name the phrase starts a word of, once three letters are in.
+ * A hit in the middle of a word stays in the list but is only ever picked by hand.
+ */
+export function autoPick(hits: TopicHit[], typed: string): TopicHit | null {
+  if (typed.trim().length < 3) return null
+  return hits.find((h) => h.mine && startsAWord(h.chapterName, typed)) ?? null
+}
+
+/** While a quiz is written or waiting to start, the paper shows what was sent, not what the page has become since. */
+export function paperShown<T>(live: T, sent: T | null, phase: 'idle' | 'writing' | 'ready'): T {
+  return phase !== 'idle' && sent ? sent : live
+}
+
 /** A chapter of the class's own books, as a hit. */
 export const chapterHit = (book: CatalogBook, chapter: CatalogChapter): TopicHit => ({
   key: `${chapter.id}|`, bookId: book.id, subject: book.subject, chapterId: chapter.id, chapterName: chapter.name,

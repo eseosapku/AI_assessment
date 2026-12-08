@@ -27,15 +27,24 @@ export function pageList(pages: number[]): string {
  * slow or fails the quiz is still written ("My notes", or the file's name).
  * Every edit calls `onEdit` first.
  */
-export function useNotesOrPdf(onEdit: () => void) {
+export function useNotesOrPdf(onEdit: () => void, busy: boolean) {
   const [text, setTextState] = useState('')
   const [pdf, setPdf] = useState<NotesPdf | null>(null)
   const [prompt, setPromptState] = useState('')
   const [reading, setReading] = useState(false)
   const [error, setError] = useState('')
   const [scoped, setScoped] = useState<{ key: string; scope: QuizScope } | null>(null)
+  // The material a quiz was last sent with: a name that comes back for it late is dropped.
+  const frozen = useRef<string | null>(null)
   const edit = useRef(onEdit)
   edit.current = onEdit
+  const busyRef = useRef(busy)
+  busyRef.current = busy
+  /** A change by the student: a new paper, so lookups count again. Never while a quiz is written. */
+  const change = () => {
+    frozen.current = null
+    if (!busyRef.current) edit.current()
+  }
 
   const notes = normalizeNotes(text)
   const focus = normalizeTopic(prompt)
@@ -46,6 +55,7 @@ export function useNotesOrPdf(onEdit: () => void) {
     if (!key || scoped?.key === key) return
     let cancelled = false
     const t = window.setTimeout(async () => {
+      if (frozen.current === key) return
       try {
         const material = pdf ? (focus ? `Focus: ${focus}\n\n${pdf.text}` : pdf.text) : notes
         // The scope reads only the start of the material; the rest stays in the browser until Create.
@@ -55,7 +65,8 @@ export function useNotesOrPdf(onEdit: () => void) {
           body: JSON.stringify({ notes: material.slice(0, 6000), topic: focus }),
         })
         const data = await res.json().catch(() => ({}))
-        if (cancelled || !res.ok || data?.degraded === true) return
+        // Late for material already sent: the quiz was written under the old name, so the paper keeps it.
+        if (cancelled || frozen.current === key || !res.ok || data?.degraded === true) return
         setScoped({ key, scope: sanitizeScope(data?.scope, pdf ? pdfTitle(pdf.filename) : 'My notes') })
       } catch {
         // An offer only: the quiz is named by the file, or "My notes".
@@ -68,11 +79,11 @@ export function useNotesOrPdf(onEdit: () => void) {
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setText = useCallback((v: string) => {
-    edit.current()
+    change()
     setTextState(v.slice(0, NOTES_MAX_LENGTH))
   }, [])
   const setPrompt = useCallback((v: string) => {
-    edit.current()
+    change()
     setPromptState(v.slice(0, TOPIC_MAX_LENGTH))
   }, [])
   const upload = useCallback(async (file: File) => {
@@ -88,7 +99,8 @@ export function useNotesOrPdf(onEdit: () => void) {
       const res = await fetch('/api/extract-pdf', { method: 'POST', body })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data?.error || 'That PDF could not be read.')
-      edit.current()
+      // Create is off while a PDF is read, so no run can have started on it; if one somehow has, it is not dropped.
+      change()
       setPdf({
         filename: String(data.filename || file.name),
         text: String(data.text || ''),
@@ -104,18 +116,24 @@ export function useNotesOrPdf(onEdit: () => void) {
     }
   }, [])
   const clearPdf = useCallback(() => {
-    edit.current()
+    change()
     setPdf(null)
     setError('')
   }, [])
 
-  const ok = pdf ? pdfCanStartQuiz({ text: pdf.text, figureCount: pdf.figures.length, prompt }) : isUsableNotes(notes)
+  /** Create was pressed with this material: a name still on its way for it is dropped. */
+  const freeze = useCallback(() => {
+    frozen.current = key
+  }, [key])
+
+  // Nothing to create while a PDF is still being read: it would take the notes' place under the run.
+  const ok = !reading && (pdf ? pdfCanStartQuiz({ text: pdf.text, figureCount: pdf.figures.length, prompt }) : isUsableNotes(notes))
   const custom: CustomSource | null = !ok
     ? null
     : pdf
       ? { kind: 'pdf', pdf: { filename: pdf.filename, text: pdf.text, figures: pdf.figures }, prompt, ...(scope ? { scope } : {}) }
       : { kind: 'notes', notes: text, ...(scope ? { scope } : {}) }
-  return { text, notes, pdf, prompt, reading, error, scope, ok, custom, setText, setPrompt, upload, clearPdf }
+  return { text, notes, pdf, prompt, reading, error, scope, ok, custom, setText, setPrompt, upload, clearPdf, freeze }
 }
 
 export type NotesState = ReturnType<typeof useNotesOrPdf>
@@ -145,6 +163,7 @@ export function notesView(n: NotesState): PaperView {
   }
   const len = n.notes.length
   return {
+    ...(n.reading ? { offLabel: 'Create (your PDF is still being read)' } : {}),
     kind: 'Practice quiz · from your notes',
     title: n.scope?.topic || 'Your notes',
     ghost: !len,
