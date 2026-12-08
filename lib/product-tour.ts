@@ -62,9 +62,9 @@ export const TOURS: Record<TourId, Tour> = {
       {
         anchor: 'hero-cta',
         eyebrow: 'Make a quiz',
-        title: 'This button is the whole product',
+        title: 'Create an assessment from here',
         body:
-          'Pick your syllabus topic, or type any topic you like, and you get a real quiz written from your textbook — with the page it came from printed on every question.',
+          'This opens Practice. Pick a topic from your syllabus, or type any topic you like, and you get a real quiz written from your textbook, with the page it came from shown on every question.',
         action: 'Takes about a minute to build.',
       },
       {
@@ -72,14 +72,14 @@ export const TOURS: Record<TourId, Tour> = {
         eyebrow: 'When you get stuck',
         title: 'Ask for a lesson, not an answer',
         body:
-          'Name what you are stuck on and LearnSpace writes the lesson for it — explanations, diagrams, worked examples, and checkpoints that quiz you as you go. You can photograph a homework question and it will work through it with you.',
+          'Name what you are stuck on and LearnSpace writes the lesson for it: explanations, diagrams, worked examples, and checkpoints that quiz you as you go. You can photograph a homework question too.',
       },
       {
         anchor: '/studylab/gap-map',
         eyebrow: 'What to study next',
         title: 'Your weak topics, found for you',
         body:
-          'Every topic you have been quizzed on, coloured by how you did. You never have to guess what to revise — tap a red one and it builds you a lesson on that exact thing.',
+          'Every topic you have been quizzed on, coloured by how you did. You never have to guess what to revise. Tap a red one and it builds you a lesson on that exact thing.',
         action: 'Fills in after your first quiz.',
       },
       {
@@ -87,7 +87,7 @@ export const TOURS: Record<TourId, Tour> = {
         eyebrow: 'Proof it is working',
         title: 'Retake anything, and watch it move',
         body:
-          'Every quiz you have taken, with the questions you got wrong and why they were wrong. Retake one after studying and the same topic should come back green.',
+          'Every quiz you have taken, with the questions you got wrong and why. Retake one after studying and the same topic should come back green.',
       },
     ],
   },
@@ -98,25 +98,25 @@ export const TOURS: Record<TourId, Tour> = {
       {
         anchor: 'practice-build',
         eyebrow: 'From your syllabus',
-        title: 'Built from your actual textbook',
+        title: 'Pick a chapter from your textbook',
         body:
-          'Walk through curriculum, subject, topic and difficulty, and the questions are written from the book your school uses — not from the internet. Pick several topics to mix them, or drill one subtopic on its own.',
+          'Choose a subject, then tick the chapters you want. Tick several to mix them, or open one to practise a single subtopic. The questions come from the book your school uses.',
         action: 'Every question shows the page it came from.',
       },
       {
         anchor: 'practice-custom',
         eyebrow: 'Off the syllabus',
-        title: 'Anything not in the curriculum',
+        title: 'Type a topic of your own',
         body:
-          'Type any topic, paste your own notes, or upload a PDF of up to 10 MB. Questions come from what you provide, and pictures in the PDF can be shown beside the question. Useful for a class the syllabus does not cover, or for revising from something a teacher handed out.',
-        action: 'Be specific — a whole subject gives you a shallow quiz.',
+          'Use the Type a topic tab for anything the syllabus does not list. Be specific: a whole subject gives a shallow quiz, but one idea gives a sharp one. The Notes tab does the same from your own notes or a PDF.',
+        action: 'Be specific, for a sharper quiz.',
       },
       {
         anchor: 'practice-modes',
         eyebrow: 'Other ways in',
         title: 'Past papers and class work',
         body:
-          'National exam prep follows real past-paper style and marking. Class work is whatever your teachers have set — it lands here and the result goes back to them.',
+          'Past papers follow real exam style and marking. Class work is whatever your teachers have set. It shows up here, and your result goes back to them.',
       },
     ],
   },
