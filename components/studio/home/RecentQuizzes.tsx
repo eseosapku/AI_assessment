@@ -56,9 +56,14 @@ export default function RecentQuizzes({
               <li key={q.id} className="hm-rrow">
                 <PbTile art={q.art} family={familyFor(q.subject).name} tone={q.topicId !== null && gapIds.has(q.topicId) ? 'gap' : 'solid'} size={40} />
                 <span className="hm-tt">
-                  <Link href={`/results/${encodeURIComponent(q.id)}`}>
+                  {/* The title opens the results; on an Open row the button already does, so it isn't linked twice. */}
+                  {q.canRetake ? (
+                    <Link href={`/results/${encodeURIComponent(q.id)}`}>
+                      <b>{q.title}</b>
+                    </Link>
+                  ) : (
                     <b>{q.title}</b>
-                  </Link>
+                  )}
                   <span>{q.subject} {'·'} {agoLabel(q.at, now)}</span>
                 </span>
                 <span className={`hm-scr${pct < 50 ? ' hm-lo' : ''}`}>{pct}%</span>

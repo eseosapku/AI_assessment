@@ -507,16 +507,17 @@
   .pb-say { display: none; }
   /* the paper bar, above the app's bottom bar */
   .pb-paperbar { position: fixed; left: 0; right: 0; bottom: var(--pb-nav); z-index: 39; padding: 0; margin: 0; display: block; pointer-events: none; }
-  .pb-paper { width: 100%; height: min(78dvh, 700px); pointer-events: auto; transform: translateY(calc(100% - 86px)); transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
-  .pb-paper.pb-open { transform: none; }
-  .pb-sheet-b { display: none; }
-  .pb-sheet-f { border-radius: 22px 22px 0 0; padding: 14px 18px; box-shadow: 0 -10px 30px rgba(22, 32, 42, .14), 0 0 0 1px var(--ss-line); }
-  .pb-sh-foot { order: -1; padding: 0 0 12px; margin-bottom: 6px; }
-  .pb-go { width: 140px; height: 52px; font-size: 16px; }
-  .pb-sh-sum { cursor: pointer; }
-  .pb-chv { display: block; }
-  .pb-paper.pb-open .pb-chv { transform: rotate(180deg); }
-  .pb-sh-opts { margin-top: 10px; padding-bottom: 28px; }
+  /* the paper as a bottom sheet: only Practice's own paper (in the bar), never the same sheet used elsewhere (Home) */
+  .pb-paperbar .pb-paper { width: 100%; height: min(78dvh, 700px); pointer-events: auto; transform: translateY(calc(100% - 86px)); transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
+  .pb-paperbar .pb-paper.pb-open { transform: none; }
+  .pb-paperbar .pb-sheet-b { display: none; }
+  .pb-paperbar .pb-sheet-f { border-radius: 22px 22px 0 0; padding: 14px 18px; box-shadow: 0 -10px 30px rgba(22, 32, 42, .14), 0 0 0 1px var(--ss-line); }
+  .pb-paperbar .pb-sh-foot { order: -1; padding: 0 0 12px; margin-bottom: 6px; }
+  .pb-paperbar .pb-go { width: 140px; height: 52px; font-size: 16px; }
+  .pb-paperbar .pb-sh-sum { cursor: pointer; }
+  .pb-paperbar .pb-chv { display: block; }
+  .pb-paperbar .pb-paper.pb-open .pb-chv { transform: rotate(180deg); }
+  .pb-paperbar .pb-sh-opts { margin-top: 10px; padding-bottom: 28px; }
 }
 @media (max-width: 640px) {
   .pb-ph-h { font-size: 26px; }

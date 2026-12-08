@@ -14,8 +14,11 @@ import { dueWords, plural } from '@/components/practice/model'
 
 // ── Inputs ──────────────────────────────────────────────────────────────────
 
-/** A chapter that is a gap on the Gap Map, in the student's class. `score` is its lowest gap score. */
-export interface HomeGap { topicId: number; textbookId: number; name: string; subject: string; art: string | null; score: number }
+/**
+ * A chapter that is a gap on the Gap Map, in the student's class. `score` is its lowest gap score;
+ * `gapCount` is how many gaps Gap Maps counts in it (its gap sections, or 1 for a chapter judged whole).
+ */
+export interface HomeGap { topicId: number; textbookId: number; name: string; subject: string; art: string | null; score: number; gapCount: number }
 
 /** Class work that can be started. */
 export interface HomeWork {
@@ -90,7 +93,8 @@ export interface StartItem extends CardFields { kind: 'first' | 'next' | 'open' 
 export type LeadItem = ResumeItem | StartItem
 
 export interface Suggestion {
-  kind: 'retake' | 'gap' | 'mix' | 'start'
+  /** 'again': a fresh quiz on a chapter that went badly. Never called "Retake": on Home that word means sitting the same paper again. */
+  kind: 'again' | 'gap' | 'mix' | 'start'
   title: string
   sub: string
   href: string
@@ -315,9 +319,9 @@ const RETAKE_BELOW = 70
 const MIX_MAX = 5
 
 /**
- * At most three, each opening Practice with something on the paper: retake the
- * lowest recent score (each chapter judged by its latest quiz), quiz the
- * weakest gap, mix the subject with the most gaps. No chapter twice, and none
+ * At most three, each opening Practice with something on the paper: practise
+ * again the chapter with the lowest recent score (each chapter judged by its
+ * latest quiz), quiz the weakest gap, mix the subject with the most gaps. No chapter twice, and none
  * the pick-up card already shows. Starters fill what is left.
  */
 export function pickSuggestions(
@@ -329,7 +333,7 @@ export function pickSuggestions(
   const out: Suggestion[] = []
   const gapIds = new Set(gaps.map((g) => g.topicId))
 
-  // Retake: each chapter's latest quiz only.
+  // Practise again: each chapter's latest quiz only.
   const latest = new Map<number, RecentQuiz>()
   for (const q of [...recent].sort((a, b) => b.at - a.at)) {
     if (q.isClass || q.topicId === null || q.textbookId === null) continue
@@ -342,8 +346,8 @@ export function pickSuggestions(
     used.add(low.topicId as number)
     const name = low.chapter || low.title
     out.push({
-      kind: 'retake',
-      title: `Retake ${name}`,
+      kind: 'again',
+      title: `Practise ${name} again`,
       sub: `${low.subject} · ${Math.round(low.pct)}% last time`,
       href: practiceChapterHref(low.topicId as number, low.textbookId as number),
       arts: [low.art],
@@ -384,7 +388,7 @@ export function pickSuggestions(
     out.push({
       kind: 'mix',
       title: `Mix your ${mix[0].subject} gaps`,
-      sub: `${plural(n, 'gap')} on one paper`,
+      sub: `${plural(n, 'chapter')} on one paper`,
       href: practiceMixHref(mix[0].subject),
       arts: mix.slice(0, 3).map((x) => x.art),
       subject: mix[0].subject,
@@ -448,14 +452,20 @@ export interface WaitCard {
   href: string
 }
 
-export function waitingFor(input: { homework: readonly HomeWork[]; recallDue: number; gaps: readonly HomeGap[]; now: Date; anyWork?: boolean }): WaitCard[] {
+/**
+ * The three counts. Gaps are counted as Gap Maps counts them (each chapter's gaps, added up), so the
+ * number matches the page the card opens; the words say how many chapters they are in. Cards name the
+ * latest quizzes they come from (`cardSources`, newest first), as the Recall card's fan does.
+ */
+export function waitingFor(input: { homework: readonly HomeWork[]; recallDue: number; gaps: readonly HomeGap[]; now: Date; anyWork?: boolean; cardSources?: readonly string[] }): WaitCard[] {
   const { now } = input
   const hw = [...input.homework].sort((a, b) => (Number.isFinite(time(a.dueAt)) ? time(a.dueAt) : Infinity) - (Number.isFinite(time(b.dueAt)) ? time(b.dueAt) : Infinity))
   const soon = hw.filter((w) => dueSoon(w, now)).length
   const next = hw.find((w) => Number.isFinite(time(w.dueAt)))
   const due = (w: HomeWork) => dueWords(w.dueAt, now.getTime())
   const gaps = byScore(input.gaps)
-  const subjects = new Set(gaps.map((g) => g.subject)).size
+  const gapTotal = gaps.reduce((n, g) => n + Math.max(1, g.gapCount || 0), 0)
+  const sources = [...new Set((input.cardSources ?? []).map((t) => t.trim()).filter(Boolean))]
   const cards = Math.max(0, input.recallDue)
   return [
     {
@@ -475,14 +485,14 @@ export function waitingFor(input: { homework: readonly HomeWork[]; recallDue: nu
       n: cards,
       sub: cards ? `About ${reviewMinutes(cards)} min` : 'All caught up',
       need: cards > 0,
-      details: [],
+      details: cards ? sources.slice(0, 2).map((t) => `From ${t}`) : [],
       href: '/recall',
     },
     {
       key: 'gaps',
       title: 'Gaps to fix',
-      n: gaps.length,
-      sub: gaps.length ? `In ${plural(subjects, 'subject')}` : 'None found yet',
+      n: gapTotal,
+      sub: gaps.length ? `In ${plural(gaps.length, 'chapter')}` : 'None found yet',
       need: false,
       details: gaps.slice(0, 2).map((g) => g.name),
       href: '/studylab/gap-map',

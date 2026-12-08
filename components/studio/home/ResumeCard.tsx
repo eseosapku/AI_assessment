@@ -8,7 +8,8 @@ import type { LeadItem } from '@/lib/home/next-up'
 
 /**
  * 1. Pick up where you left off: the chapter's own picture, big, and one
- * button. Recall shows a small fan of the chapters its cards came from.
+ * button. Recall shows a small fan of the latest quizzes' chapters (the cards'
+ * own sources aren't loaded; only the due count is).
  */
 export default function ResumeCard({
   item,
@@ -20,7 +21,7 @@ export default function ResumeCard({
 }: {
   item: LeadItem | null
   loading: boolean
-  /** Pictures for Recall's fan, newest quiz first. */
+  /** Pictures for Recall's fan: the latest quizzes' chapters, newest first. */
   fan: { art: string | null; subject: string }[]
   /** Chapters that are gaps: their tile is drawn chipped. */
   gapIds: ReadonlySet<number>

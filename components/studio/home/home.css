@@ -137,13 +137,6 @@
   .hm-art { --art: clamp(220px, 34cqw, 300px); }
 }
 
-/* Practice turns its paper into a bottom sheet on phones (practice.css, max-width 900px). Home's paper stays a card. */
-@media (max-width: 900px) {
-  .hm .pb-paper { height: auto; transform: none; transition: none; }
-  .hm .pb-sheet-b { display: block; }
-  .hm .pb-sheet-f { border-radius: 18px; padding: 16px 18px 14px; box-shadow: var(--pb-sheet-sh); }
-}
-
 /* ---------- a narrow pick-up card: the picture above the words ---------- */
 @container rs (max-width: 620px) {
   .hm-rin { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -174,6 +167,7 @@
   .hm-acts { align-self: stretch; margin-top: 18px; }
   .hm-cta { width: 100%; justify-content: center; }
   .hm-create { max-width: none; }
+  .hm .pb-go { width: 140px; height: 52px; font-size: 16px; }
   .hm-wcards { gap: 8px; }
   .hm-wcard { min-height: 0; gap: 8px; padding: 12px; }
   .hm-wi { width: 34px; height: 34px; }

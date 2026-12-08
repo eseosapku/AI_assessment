@@ -18,9 +18,9 @@ const paused = {
 }
 const work = (id: string, title: string, hoursAway: number): HomeWork => ({ id, title, dueAt: new Date(now.getTime() + hoursAway * H).toISOString() })
 const gaps: HomeGap[] = [
-  { topicId: 11, textbookId: 5, name: 'Transport in animals', subject: 'Biology', art: '/gap-art/transport.v1.svg', score: 30 },
-  { topicId: 12, textbookId: 5, name: 'Plant nutrition', subject: 'Biology', art: '/gap-art/leaf.v1.svg', score: 20 },
-  { topicId: 21, textbookId: 7, name: 'Stoichiometry', subject: 'Chemistry', art: null, score: 45 },
+  { topicId: 11, textbookId: 5, name: 'Transport in animals', subject: 'Biology', art: '/gap-art/transport.v1.svg', score: 30, gapCount: 2 },
+  { topicId: 12, textbookId: 5, name: 'Plant nutrition', subject: 'Biology', art: '/gap-art/leaf.v1.svg', score: 20, gapCount: 1 },
+  { topicId: 21, textbookId: 7, name: 'Stoichiometry', subject: 'Chemistry', art: null, score: 45, gapCount: 3 },
 ]
 const quiz = (o: Partial<RecentQuiz> & { id: string; topicId: number | null; pct: number }): RecentQuiz => ({
   title: 'A quiz', subject: 'Physics', at: now.getTime() - 24 * H, textbookId: 9, chapter: null, art: null, canRetake: true, isClass: false, ...o,
@@ -92,15 +92,17 @@ describe('pickSuggestions', () => {
     quiz({ id: 'r2', topicId: 13, textbookId: 5, pct: 90, chapter: 'Cells', subject: 'Biology' }),
   ]
 
-  it('retakes the lowest recent score, quizzes the weakest gap and mixes the subject with the most gaps', () => {
+  it('practises the lowest recent score again, quizzes the weakest gap and mixes the subject with the most gaps', () => {
     const s = pickSuggestions(recent, gaps)
-    expect(s.map((x) => x.kind)).toEqual(['retake', 'gap', 'mix'])
+    expect(s.map((x) => x.kind)).toEqual(['again', 'gap', 'mix'])
     expect(s.map((x) => x.href)).toEqual(['/practice?chapter=31&textbook=9', '/practice?chapter=12&textbook=5', '/practice?mix=Biology'])
-    expect(s[0].title).toBe('Retake Electrical circuits')
+    expect(s[0].title).toBe('Practise Electrical circuits again')
     expect(s[0].sub).toBe('Physics · 44% last time')
     expect(s[1].title).toBe('Quiz your gap: Plant nutrition')
     expect(s[2].title).toBe('Mix your Biology gaps')
-    expect(s[2].sub).toBe('2 gaps on one paper')
+    expect(s[2].sub).toBe('2 chapters on one paper')
+    // On Home "Retake" means sitting the same paper again (Recent quizzes); a suggestion opens a new one.
+    expect(s.some((x) => /retake/i.test(x.title))).toBe(false)
   })
 
   it('never offers more than three', () => {
@@ -115,7 +117,7 @@ describe('pickSuggestions', () => {
 
   it('judges a chapter by its latest score', () => {
     const s = pickSuggestions([quiz({ id: 'new', topicId: 31, pct: 90, at: now.getTime() - H }), quiz({ id: 'old', topicId: 31, pct: 10, at: now.getTime() - 50 * H })], [])
-    expect(s.find((x) => x.kind === 'retake')).toBeUndefined()
+    expect(s.find((x) => x.kind === 'again')).toBeUndefined()
   })
 
   it('does not suggest one chapter twice', () => {
@@ -135,8 +137,8 @@ describe('pickSuggestions', () => {
 
   it('encodes the subject in the mix link', () => {
     const eng: HomeGap[] = [
-      { topicId: 1, textbookId: 3, name: 'Essays', subject: 'English Language', art: null, score: 10 },
-      { topicId: 2, textbookId: 3, name: 'Summary', subject: 'English Language', art: null, score: 20 },
+      { topicId: 1, textbookId: 3, name: 'Essays', subject: 'English Language', art: null, score: 10, gapCount: 1 },
+      { topicId: 2, textbookId: 3, name: 'Summary', subject: 'English Language', art: null, score: 20, gapCount: 1 },
     ]
     expect(pickSuggestions([], eng).find((x) => x.kind === 'mix')?.href).toBe('/practice?mix=English%20Language')
   })
@@ -168,16 +170,19 @@ describe('pickStarters', () => {
 
 describe('waitingFor', () => {
   it('says what needs the student and what is only for information', () => {
-    const w = waitingFor({ homework: [work('a1', 'Rates of reaction', 15), work('a2', 'Moles', 100)], recallDue: 21, gaps, now })
-    expect(w.map((x) => [x.key, x.n, x.need])).toEqual([['homework', 2, true], ['cards', 21, true], ['gaps', 3, false]])
+    const w = waitingFor({ homework: [work('a1', 'Rates of reaction', 15), work('a2', 'Moles', 100)], recallDue: 21, gaps, now, cardSources: ['Electrical circuits', 'Cells', 'Cells', 'Moles'] })
+    // Gaps as Gap Maps counts them: 2 + 1 + 3 across three chapters.
+    expect(w.map((x) => [x.key, x.n, x.need])).toEqual([['homework', 2, true], ['cards', 21, true], ['gaps', 6, false]])
     expect(w[0].sub).toBe('1 due in the next 2 days')
     expect(w[1].sub).toBe('About 3 min')
-    expect(w[2].sub).toBe('In 2 subjects')
+    expect(w[1].details).toEqual(['From Electrical circuits', 'From Cells'])
+    expect(w[2].sub).toBe('In 3 chapters')
     expect(w[2].details).toEqual(['Plant nutrition', 'Transport in animals'])
   })
   it('says zero plainly', () => {
-    const w = waitingFor({ homework: [], recallDue: 0, gaps: [], now })
+    const w = waitingFor({ homework: [], recallDue: 0, gaps: [], now, cardSources: ['Cells'] })
     expect(w.map((x) => x.sub)).toEqual(['Nothing set right now', 'All caught up', 'None found yet'])
+    expect(w[1].details).toEqual([])
   })
 })
 

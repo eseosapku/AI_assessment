@@ -82,7 +82,9 @@ export function useHome() {
     [books],
   )
 
-  // The Gap Map's gap chapters that are in the class's books, each chapter name once per subject (lowest score kept).
+  // The Gap Map's gap chapters that are in the class's books. A chapter name in two of the subject's books
+  // (a coursebook and its workbook) is listed once, at its lowest score, with both books' gaps counted,
+  // so the total matches what Gap Maps shows for the class.
   const gaps = useMemo<HomeGap[]>(() => {
     const byId = new Map(chapters.map((c) => [c.topicId, c]))
     const kept = new Map<string, HomeGap>()
@@ -91,10 +93,11 @@ export function useHome() {
         if (c.state !== 'gap' || c.ownTopic) continue
         const ch = byId.get(c.topicId)
         if (!ch) continue
-        const g: HomeGap = { topicId: ch.topicId, textbookId: ch.textbookId, name: ch.name, subject: ch.subject, art: ch.art ?? c.art, score: lowestGap(c) ?? 0 }
+        const g: HomeGap = { topicId: ch.topicId, textbookId: ch.textbookId, name: ch.name, subject: ch.subject, art: ch.art ?? c.art, score: lowestGap(c) ?? 0, gapCount: Math.max(1, c.gapCount) }
         const key = `${ch.subject}|${ch.name.toLowerCase()}`
         const was = kept.get(key)
-        if (!was || g.score < was.score) kept.set(key, g)
+        if (!was) kept.set(key, g)
+        else kept.set(key, g.score < was.score ? { ...g, gapCount: g.gapCount + was.gapCount } : { ...was, gapCount: was.gapCount + g.gapCount })
       }
     }
     return [...kept.values()]
@@ -160,13 +163,18 @@ export function useHome() {
     () => pickResume({ paused: pausedAssessment, homework, recallDue: recall.data, gaps, now, chapters }),
     [pausedAssessment, homework, recall.data, gaps, now, chapters],
   )
-  const lead: LeadItem = resume ?? (starters[0] ? startItem(starters[0], first) : openPracticeItem(first))
+  const lead = useMemo<LeadItem>(() => resume ?? (starters[0] ? startItem(starters[0], first) : openPracticeItem(first)), [resume, starters, first])
   // A first quiz's chapter is offered again as "Start with …", as the approved mockup does; otherwise never twice.
   const suggestions = useMemo(
     () => pickSuggestions(recent, gaps, { skip: lead.kind !== 'first' ? [lead.topicId] : [], starters, first }),
     [recent, gaps, lead, starters, first],
   )
-  const waiting = useMemo(() => waitingFor({ homework, recallDue: recall.data, gaps, now, anyWork }), [homework, recall.data, gaps, now, anyWork])
+  // Cards name the latest quizzes, the same basis as the Recall card's fan.
+  const cardSources = useMemo(() => recent.map((q) => q.title), [recent])
+  const waiting = useMemo(
+    () => waitingFor({ homework, recallDue: recall.data, gaps, now, anyWork, cardSources }),
+    [homework, recall.data, gaps, now, anyWork, cardSources],
+  )
   const firstName = user?.name?.split(' ')[0] || 'there'
   const kana = kanaHomeLine(lead, { firstName, first, soonCount: homework.filter((w) => dueSoon(w, now)).length, cards: recall.data })
 
