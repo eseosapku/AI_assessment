@@ -49,14 +49,25 @@ describe('fix round 1', () => {
     ['Entrepreneurship S4_SB', 'Entrepreneurship'],
     ['GENERAL EDU-GSCS-S4-SB', 'General Studies'],
     ['Taxation S4 SB Experimental Version', 'Taxation'],
-    ['Entrep s4SB for ACC proofread(Final)1 experim…', 'Entrepreneurship'],
+    ['Entrep s4SB for ACC proofread(Final)1 experim\u2026', 'Entrepreneurship'],
   ])('tidySubject(%s)', (raw, want) => expect(tidySubject(raw)).toBe(want))
   it('leaves no stray hyphens in a title', () => {
     expect(tidyBookTitle('GENERAL EDU-GSCS-S4-SB', 'GENERAL EDU-GSCS-S4-SB')).toBe('General Studies')
   })
   it.each([
-    ['Cambridge IGCSE™ Chemistry Workbook with Digital Access', 'Chemistry Workbook'],
-    ['Cambridge IGCSE® and O Level Additional Mathematics Coursebook (Sue Pemberton)', 'Additional Mathematics Coursebook · Sue Pemberton'],
-    ['IGCSE-Physics-Coursebook-by-David-Sang', 'Physics Coursebook · David Sang'],
+    ['Cambridge IGCSE\u2122 Chemistry Workbook with Digital Access', 'Chemistry Workbook'],
+    ['Cambridge IGCSE\u00ae and O Level Additional Mathematics Coursebook (Sue Pemberton)', 'Additional Mathematics Coursebook \u00b7 Sue Pemberton'],
+    ['IGCSE-Physics-Coursebook-by-David-Sang', 'Physics Coursebook \u00b7 David Sang'],
   ])('quiet title %s', (raw, want) => expect(tidyBookTitle(raw, 'x')).toBe(want))
+})
+
+describe('fix round 2', () => {
+  it('uses exactly " \u00b7 " between kind and author', () => {
+    expect(tidyBookTitle('IGCSE-Physics-Coursebook-by-David-Sang', 'x')).toBe('Physics Coursebook \u00b7 David Sang')
+    expect(tidyBookTitle('IGCSE-Physics-Coursebook-by-David-Sang', 'x')).not.toContain('\ufffd')
+  })
+  it('lower-cases French function words in all-caps units', () => {
+    expect(tidyChapterName('CONTEXTE 6 : LES DROITS ET LES DEVOIRS DE LA PERSONNE')).toEqual({ number: 6, name: 'Les droits et les devoirs de la personne' })
+    expect(tidyChapterName("UNIT\u00c9 1: L'AMOUR DE SA PATRIE").name).toBe("L'amour de sa patrie")
+  })
 })
