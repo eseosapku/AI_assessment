@@ -73,6 +73,12 @@ export default function SettingsForm() {
     const [passwordSuccess, setPasswordSuccess] = useState('')
     const [isSavingPassword, setIsSavingPassword] = useState(false)
 
+    // A new email needs the current password: the server refuses it otherwise
+    // (anyone who knew a student ID could take the account over by "forgot password").
+    const [emailPassword, setEmailPassword] = useState('')
+    const [showEmailPassword, setShowEmailPassword] = useState(false)
+    const emailChanged = !!email.trim() && email.trim().toLowerCase() !== (user?.email ?? '').trim().toLowerCase()
+
     useEffect(() => {
         if (!user) return
         setName(user.name ?? '')
@@ -167,6 +173,11 @@ export default function SettingsForm() {
             return
         }
 
+        if (emailChanged && !emailPassword) {
+            setProfileError('Enter your current password to change your email.')
+            return
+        }
+
         if (isUni) {
             if (!uniCourse || !uniYear) {
                 setProfileError('Course and year of study are required.')
@@ -181,13 +192,15 @@ export default function SettingsForm() {
 
         setIsSavingProfile(true)
         try {
-            const emailUpdate = trimmedEmail ? { email: trimmedEmail } : {}
+            // The password goes only with a changed email: sent with an unchanged one, the server reads it as a password change.
+            const emailUpdate = trimmedEmail ? { email: trimmedEmail, ...(emailChanged ? { currentPassword: emailPassword } : {}) } : {}
             if (isUni) {
                 await updateProfile({ name: trimmedName, subjects, universityCourse: uniCourse, universityYear: uniYear, ...emailUpdate })
             } else {
                 await updateProfile({ name: trimmedName, className: trimmedClass, subjects, country, ...emailUpdate })
             }
             setProfileSuccess('Profile updated successfully.')
+            setEmailPassword('')
         } catch (error: any) {
             setProfileError(error.message || 'Failed to update profile.')
         } finally {
@@ -325,6 +338,37 @@ export default function SettingsForm() {
                             <p id="set-email-hint" className="mt-1 text-[12px] font-semibold text-ss-slate">
                                 Required for payment receipts and subscription checkout. Your student ID still works for login.
                             </p>
+                            {emailChanged && (
+                                <div className="mt-3">
+                                    <label htmlFor="set-email-current-password" className="text-[12px] font-black uppercase tracking-widest text-ss-slate">
+                                        Current password
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            id="set-email-current-password"
+                                            type={showEmailPassword ? 'text' : 'password'}
+                                            value={emailPassword}
+                                            onChange={event => setEmailPassword(event.target.value)}
+                                            className={`${inputClass} pr-10`}
+                                            placeholder="Enter current password"
+                                            autoComplete="current-password"
+                                            aria-describedby="set-email-current-password-hint"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowEmailPassword(value => !value)}
+                                            aria-label="Show current password"
+                                            aria-pressed={showEmailPassword}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-ss-slate hover:text-ss-ink"
+                                        >
+                                            {showEmailPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    <p id="set-email-current-password-hint" className="mt-1 text-[12px] font-semibold text-ss-slate">
+                                        Needed to change your email.
+                                    </p>
+                                </div>
+                            )}
                         </div>
                         <div>
                             <label htmlFor="set-full-name" className="text-[12px] font-black uppercase tracking-widest text-ss-slate">

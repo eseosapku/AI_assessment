@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import SettingsForm from '@/components/SettingsForm'
+import StudentSettings from '@/components/settings/StudentSettings'
 import ThemeToggle from '@/components/ThemeToggle'
 import { useAuth } from '@/components/AuthProvider'
 import { Wordmark } from '@/components/Brand'
@@ -48,16 +49,6 @@ export default function SettingsPage() {
     )
   }
 
-  return (
-    <div className="mx-auto max-w-3xl">
-      <div className="mb-8">
-        <p className="text-[12px] font-bold uppercase tracking-[0.3em] text-ss-accent">Settings</p>
-        <h1 className="mt-2 text-[32px] font-extrabold tracking-tight text-ss-ink">Profile &amp; security</h1>
-        <p className="mt-2 max-w-2xl text-sm font-semibold text-ss-slate">
-          Update your profile and password. Your student ID stays your primary identifier.
-        </p>
-      </div>
-      <SettingsForm />
-    </div>
-  )
+  // Students get the new Settings; teachers keep the form above.
+  return <StudentSettings />
 }

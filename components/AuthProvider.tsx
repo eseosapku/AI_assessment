@@ -30,6 +30,8 @@ interface User {
   profileComplete: boolean
   /** null means never asked -- what GenderPrompt reads. */
   gender?: Gender | null
+  /** 'google' (no password of its own), 'both' or 'password'; absent on sessions saved before it was sent. */
+  authProvider?: string
 }
 
 interface AuthContextType {
@@ -68,7 +70,8 @@ interface UpdateProfilePayload {
   name?: string
   email?: string
   className?: string
-  curriculum?: number
+  /** null puts back "not chosen" (Settings' Undo). */
+  curriculum?: number | null
   subjects?: string[]
   country?: CountryCode
   universityCourse?: string
