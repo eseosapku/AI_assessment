@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import bcrypt from 'bcryptjs'
 import { normalizeCountry, countryToDb } from '@/lib/countries'
+import { normalizeClassName } from '@/lib/student-class'
+import { mapAuthUser } from '@/lib/auth-user'
+
+const EMAIL_PASSWORD_MESSAGE = 'Enter your current password to change your email.'
 
 function normalizeStudentId(value: unknown) {
     const trimmed = String(value ?? '').trim()
@@ -43,7 +47,8 @@ export async function POST(request: NextRequest) {
         const name = String(body.name ?? '').trim()
         const hasEmailUpdate = Object.prototype.hasOwnProperty.call(body, 'email')
         const email = hasEmailUpdate ? normalizeEmail(body.email) : ''
-        const className = String(body.className ?? '').trim()
+        const hasClassUpdate = Object.prototype.hasOwnProperty.call(body, 'className') || Object.prototype.hasOwnProperty.call(body, 'class')
+        const className = normalizeClassName(String(body.className ?? body.class ?? ''))
         const subjects = parseSubjects(body.subjects)
         const currentPassword = String(body.currentPassword ?? '')
         const newPassword = String(body.newPassword ?? '')
@@ -58,6 +63,11 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 })
         }
 
+        const hasCurriculum = Object.prototype.hasOwnProperty.call(body, 'curriculum')
+        if (hasCurriculum && body.curriculum !== null && ![0, 1, 2].includes(body.curriculum as number)) {
+            return NextResponse.json({ error: 'Choose a valid curriculum' }, { status: 400 })
+        }
+
         const userResult = userId
             ? await db.query('SELECT * FROM users WHERE id = $1 LIMIT 1', [userId])
             : await db.query('SELECT * FROM users WHERE student_id = $1 LIMIT 1', [studentId])
@@ -68,6 +78,19 @@ export async function POST(request: NextRequest) {
         }
 
         const updatePayload: Record<string, unknown> = {}
+        const emailChanging = hasEmailUpdate
+            && email !== String(userData.email ?? '').trim().toLowerCase()
+
+        if (emailChanging) {
+            // Anyone who knows a student ID could otherwise swap the email and
+            // take the account over through "forgot password".
+            const canVerify = userData.auth_provider !== 'google' && Boolean(userData.password_hash)
+            const passwordOk = canVerify && Boolean(currentPassword)
+                && await bcrypt.compare(currentPassword, userData.password_hash)
+            if (!passwordOk) {
+                return NextResponse.json({ error: EMAIL_PASSWORD_MESSAGE }, { status: 403 })
+            }
+        }
 
         if (hasEmailUpdate) {
             const duplicate = await db.query(
@@ -87,11 +110,15 @@ export async function POST(request: NextRequest) {
             updatePayload.name = name
         }
 
-        if (Object.prototype.hasOwnProperty.call(body, 'className')) {
+        if (hasClassUpdate) {
             if (!className) {
                 return NextResponse.json({ error: 'Class cannot be empty' }, { status: 400 })
             }
             updatePayload.class = className
+        }
+
+        if (hasCurriculum) {
+            updatePayload.curriculum = body.curriculum
         }
 
         if (subjects !== null) {
@@ -110,7 +137,8 @@ export async function POST(request: NextRequest) {
             if (uc && uy) updatePayload.class = `${uc} · Year ${uy}`
         }
 
-        const wantsPasswordChange = Boolean(newPassword || currentPassword || confirmPassword)
+        // currentPassword alone with an email change is just the proof for that change.
+        const wantsPasswordChange = Boolean(newPassword || confirmPassword || (currentPassword && !emailChanging))
 
         if (wantsPasswordChange) {
             if (!currentPassword || !newPassword) {
@@ -149,51 +177,48 @@ export async function POST(request: NextRequest) {
             password_hash: 'password_hash',
             university_course: 'university_course',
             university_year: 'university_year',
+            curriculum: 'curriculum',
         }
 
-        const setClauses: string[] = []
-        const values: unknown[] = [userData.id]
-        let paramIndex = 2
-
-        for (const [key, value] of Object.entries(updatePayload)) {
-            const column = columnMap[key]
-            if (!column) continue
-            setClauses.push(`${column} = $${paramIndex}`)
-            values.push(value)
-            paramIndex += 1
+        const buildUpdate = (skipCurriculum: boolean) => {
+            const setClauses: string[] = []
+            const values: unknown[] = [userData.id]
+            let paramIndex = 2
+            for (const [key, value] of Object.entries(updatePayload)) {
+                const column = columnMap[key]
+                if (!column) continue
+                if (skipCurriculum && key === 'curriculum') continue
+                setClauses.push(`${column} = $${paramIndex}`)
+                values.push(value)
+                paramIndex += 1
+            }
+            setClauses.push('updated_at = NOW()')
+            return {
+                sql: `UPDATE users SET ${setClauses.join(', ')} WHERE id = $1 RETURNING *`,
+                values,
+            }
         }
 
-        setClauses.push('updated_at = NOW()')
-
-        const updateResult = await db.query(
-            `UPDATE users
-             SET ${setClauses.join(', ')}
-             WHERE id = $1
-             RETURNING id, name, email, student_id, class, subjects, role, country, education_level, university_course, university_year, gender`,
-            // avatar_url is deliberately not returned here: it is written and
-            // read through /api/user/avatar, and naming it in this RETURNING
-            // list would make every profile save fail before the migration runs.
-            values,
-        )
+        let updateResult
+        try {
+            const attempt = buildUpdate(false)
+            updateResult = await db.query(attempt.sql, attempt.values)
+        } catch (error) {
+            // 42703: users.curriculum is missing on an older database. Save the rest.
+            if ((error as { code?: string })?.code === '42703' && hasCurriculum) {
+                const attempt = buildUpdate(true)
+                updateResult = await db.query(attempt.sql, attempt.values)
+            } else {
+                throw error
+            }
+        }
         const updatedUser = updateResult.rows[0]
 
         if (!updatedUser) {
             return NextResponse.json({ error: 'Failed to update profile' }, { status: 500 })
         }
 
-        const user = {
-            id: updatedUser.id,
-            name: updatedUser.name,
-            email: updatedUser.email,
-            studentId: updatedUser.student_id,
-            class: updatedUser.class,
-            subjects: updatedUser.subjects,
-            role: updatedUser.role ?? 'student',
-            country: normalizeCountry(updatedUser.country),
-            educationLevel: updatedUser.education_level ?? 'school',
-            universityCourse: updatedUser.university_course ?? null,
-            universityYear: updatedUser.university_year ?? null,
-        }
+        const user = mapAuthUser(updatedUser)
 
         return NextResponse.json({ success: true, user, message: 'Profile updated successfully' })
     } catch (error) {

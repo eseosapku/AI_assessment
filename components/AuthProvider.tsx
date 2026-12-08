@@ -24,6 +24,8 @@ interface User {
   universityYear?: number | null
   /** Server-stored profile photo. Undefined until the avatar migration runs. */
   avatarUrl?: string | null
+  /** 0 REB, 1 Cambridge, 2 NERDC; null means not chosen. */
+  curriculum?: number | null
   /** False until a first-time Google user finishes role/class. */
   profileComplete: boolean
   /** null means never asked -- what GenderPrompt reads. */

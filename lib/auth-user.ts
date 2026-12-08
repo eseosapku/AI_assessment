@@ -26,6 +26,8 @@ export type AuthUser = {
   universityCourse?: string | null
   universityYear?: number | null
   avatarUrl?: string | null
+  /** 0 REB, 1 Cambridge, 2 NERDC; null/absent means not chosen. */
+  curriculum?: number | null
   /** null means never asked -- that is what triggers the one-time prompt. */
   gender: Gender | null
   profileComplete: boolean
@@ -46,6 +48,7 @@ export function mapAuthUser(row: Record<string, unknown>): AuthUser {
     educationLevel: row.education_level === 'university' ? 'university' : 'school',
     universityCourse: (row.university_course as string | null | undefined) ?? null,
     universityYear: (row.university_year as number | null | undefined) ?? null,
+    curriculum: typeof row.curriculum === 'number' ? row.curriculum : null,
     avatarUrl: (row.avatar_url as string | null | undefined) ?? null,
     // Missing column (pre-migration) reads as null, i.e. not asked yet.
     gender: normalizeGender(row.gender),
