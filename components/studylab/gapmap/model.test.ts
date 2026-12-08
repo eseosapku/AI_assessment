@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { buildRack, nextFix, type RackChapter } from '@/lib/studylab/rack'
 import {
   allLine, chapterHref, chapterStateWord, chapterTileLabel, lastQuizLabel, noteLines, pickQuiz, plateFace, quizFix, quizLine, quizView, quizzesOf,
-  sheetWords, splitByClass, stageOf, stateLabel,
+  sheetWords, splitByClass, trayLocation, stageOf, stateLabel,
 } from './model'
 
 // Two books and a typed topic. Scores are the latest attempt; `lowest` the lowest it has been.
@@ -265,5 +265,15 @@ describe('splitByClass', () => {
     const { mine, other } = splitByClass(trays.filter((t) => !t.chapters.every((c) => c.ownTopic)), new Set([99]))
     expect(mine).toEqual([])
     expect(other.length).toBeGreaterThan(0)
+  })
+})
+
+describe('trayLocation', () => {
+  it('finds a tray in mine or other, and null before the map has loaded', () => {
+    const phys = trays.find((t) => t.subject === 'Physics')!
+    const split = splitByClass(trays, new Set([1]))
+    expect(trayLocation(split, phys.key)).toBe('other')
+    expect(trayLocation(split, trays.find((t) => t.subject === 'Biology')!.key)).toBe('mine')
+    expect(trayLocation(splitByClass([], new Set([1])), phys.key)).toBeNull()
   })
 })

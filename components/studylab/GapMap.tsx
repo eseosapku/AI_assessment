@@ -19,7 +19,7 @@ import { GapHome, type GapView } from '@/components/studylab/gapmap/Home'
 import { GapChapter } from '@/components/studylab/gapmap/Chapter'
 import { classLabel } from '@/lib/student-class'
 import { useActiveClass } from '@/lib/hooks/useActiveClass'
-import { allLine, pickQuiz, quizFix, quizLine, quizView, splitByClass, loadingLine, waitLine } from '@/components/studylab/gapmap/model'
+import { allLine, pickQuiz, quizFix, quizLine, quizView, splitByClass, trayLocation, loadingLine, waitLine } from '@/components/studylab/gapmap/model'
 import '@/components/studylab/gapmap/gapmap.css'
 
 /** The node shape the study and quiz actions speak. */
@@ -137,10 +137,11 @@ export default function GapMap({
       .then(async (res) => {
         const json = await res.json().catch(() => null)
         // A failed fetch leaves the ids as they were (null at first): everything shows.
-        if (res.ok && Array.isArray(json?.books)) setClassBookIds(new Set(json.books.map((b: { id: number }) => Number(b.id))))
+        // A failed fetch clears the ids, so it never filters by the previous class.
+        setClassBookIds(res.ok && Array.isArray(json?.books) ? new Set(json.books.map((b: { id: number }) => Number(b.id))) : null)
         setClassLoaded(true)
       })
-      .catch(() => { if (!ctrl.signal.aborted) setClassLoaded(true) })
+      .catch(() => { if (!ctrl.signal.aborted) { setClassBookIds(null); setClassLoaded(true) } })
     return () => ctrl.abort()
   }, [saved.className, saved.curriculum])
   const split = useMemo(() => (classBookIds ? splitByClass(trays, classBookIds) : null), [trays, classBookIds])
@@ -254,10 +255,12 @@ export default function GapMap({
   // Applied once, so "Back to my class" is not undone by a later reload of the tree.
   const focusApplied = useRef(false)
   useEffect(() => {
-    if (focusApplied.current || !focusTrayKey || !classTrays) return
+    if (focusApplied.current || !focusTrayKey || !classTrays || !tree) return
+    const where = trayLocation(classTrays, focusTrayKey)
+    if (!where) return
     focusApplied.current = true
-    if (classTrays.otherTrays.some((t) => t.key === focusTrayKey)) setShowOther(true)
-  }, [focusTrayKey, classTrays])
+    if (where === 'other') setShowOther(true)
+  }, [focusTrayKey, classTrays, tree])
 
   // The link has landed once the address carries the chapter (or the chapter turned out not to exist).
   useEffect(() => {

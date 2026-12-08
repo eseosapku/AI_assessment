@@ -426,3 +426,10 @@ export function otherClassLine(other: readonly { label: string }[]): string {
   const rest = other.length - names.length
   return `You also have results from ${names.join(' and ')}${rest > 0 ? ` and ${rest} more` : ''}`
 }
+
+/** Where a tray lives once the class is split: with my class, with another's, or nowhere (not loaded yet). */
+export function trayLocation(split: { mine: readonly RackTray[]; otherTrays: readonly RackTray[] }, key: string): 'mine' | 'other' | null {
+  if (split.mine.some((t) => t.key === key)) return 'mine'
+  if (split.otherTrays.some((t) => t.key === key)) return 'other'
+  return null
+}
