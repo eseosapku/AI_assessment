@@ -22,7 +22,10 @@ describe('student class model', () => {
 
   it('labels classes', () => {
     expect(classLabel({ className: 'Grade 10', curriculum: 1 })).toBe('Grade 10 · Cambridge IGCSE')
-    expect(classLabel({ className: 'Grade 9', curriculum: 1 })).toBe('Grade 9 · Lower Secondary')
+    // Cambridge is named by its course, always with "Cambridge" (a Rwandan "Primary" is another thing).
+    expect(classLabel({ className: 'Grade 9', curriculum: 1 })).toBe('Grade 9 · Cambridge Lower Secondary')
+    expect(classLabel({ className: 'Grade1', curriculum: 1 })).toBe('Grade 1 · Cambridge Primary')
+    expect(classLabel({ className: 'Grade 12', curriculum: 1 })).toBe('Grade 12 · Cambridge AS Level')
     expect(classLabel({ className: 'Grade 10', curriculum: 0 })).toBe('Grade 10 · REB (S4)')
     expect(classLabel({ className: 'Grade 7', curriculum: 0 })).toBe('Grade 7 · REB (S1)')
     expect(classLabel({ className: 'SS1', curriculum: 2 })).toBe('SS1 · NERDC')

@@ -480,6 +480,10 @@ export function kanaLine(o: {
   noBooks: boolean
   /** The way in that is open, when it is not the syllabus. */
   other?: WaySay
+  /** A class change took the old books' chapters off the paper. */
+  cleared?: boolean
+  /** The class borrowed just for this quiz, as a label; none when it is the student's own. */
+  borrowed?: string | null
 }): KanaSay {
   if (o.phase === 'writing') return { pose: 'think', line: ['Writing your questions now. ', { b: `About ${o.typicalSeconds} seconds.` }] }
   if (o.phase === 'ready') return { pose: 'celebrate', line: ['Done! ', { b: `${plural(o.marks, 'mark')}` }, ', ready when you are.'] }
@@ -489,6 +493,8 @@ export function kanaLine(o: {
   if (o.nudge && !o.lines.length) return { pose: 'point', line: ['Tap a chapter first. ', { b: 'It goes on the paper.' }] }
   if (o.note) return { pose: 'point', line: ['A paper is one book, so I started ', { b: 'a new one' }, '.'] }
   if (!o.lines.length) {
+    if (o.cleared) return { pose: 'point', line: ['New class, new books, ', { b: 'so I cleared your paper' }, '.'] }
+    if (o.borrowed) return { pose: 'point', line: ['Just for this quiz: your ', { b: `${o.borrowed} books` }, '. Tap a chapter to start.'] }
     return o.hasResults
       ? { pose: 'point', line: ['Tap a chapter to put it ', { b: 'on your paper' }, '.'] }
       : { pose: 'wave', line: [`Hi ${o.firstName}! `, { b: 'Tap a chapter' }, ' and I’ll write the paper.'] }

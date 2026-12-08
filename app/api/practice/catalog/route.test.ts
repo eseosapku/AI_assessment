@@ -70,6 +70,14 @@ describe('practice catalog route', () => {
     expect(body.books.map((b: any) => b.id)).toEqual([1, 2])
   })
 
+  // The class picker sends tidied names ('Grade 1'); the live table stores 'Grade1'.
+  it('finds a class by its name whatever its spaces and case', async () => {
+    db()
+    await get('class_name=Grade%201&curriculum=2')
+    const sql = String(query.mock.calls.find((c) => /FROM classes/.test(String(c[0])))?.[0])
+    expect(sql).toContain("lower(replace(c.name, ' ', '')) = lower(replace($1, ' ', ''))")
+  })
+
   it('returns 500 on a database failure', async () => {
     query.mockRejectedValue(new Error('boom'))
     const res = await get('class_name=G&curriculum=2')

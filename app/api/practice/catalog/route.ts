@@ -19,13 +19,14 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'Invalid curriculum' }, { status: 400 })
         }
 
-        // The class (by name) and its books, for this curriculum only.
+        // The class (by name) and its books, for this curriculum only. Names compare without spaces or case:
+        // the class picker sends 'Grade 1', the table stores 'Grade1'.
         const linked = await db.query(
             `SELECT c.id, ct.textbook_id, t.textbook_name, t.curriculum
              FROM classes c
              JOIN class_textbooks ct ON ct.class_id = c.id
              JOIN textbooks t ON t.textbook_id = ct.textbook_id
-             WHERE c.name = $1 AND t.curriculum = $2
+             WHERE lower(replace(c.name, ' ', '')) = lower(replace($1, ' ', '')) AND t.curriculum = $2
              ORDER BY c.id, ct.textbook_id`,
             [className, curriculum],
         )

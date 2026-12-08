@@ -154,9 +154,18 @@ export function useTypeTopic(books: CatalogBook[], onEdit: () => void) {
     setScoping(false)
   }, [typed])
 
+  /**
+   * Another class: a match picked from the old class's books comes off, and the phrase is matched
+   * again in the new ones (an automatic pick follows the books by itself). A topic of its own stays.
+   */
+  const resetPick = useCallback(() => {
+    frozen.current = null
+    setChoice((c) => (c.mode === 'picked' ? { mode: 'auto', hit: null } : c))
+  }, [])
+
   const line: PaperLine | null = pick ? hitLine(pick) : null
   const custom: CustomSource | null = !pick && usable ? { kind: 'topic', topic: typed, ...(scope ? { scope: scope.scope } : {}), areas } : null
-  return { q, typed, usable, settled, hits, pick, line, custom, scope, scoping, areas, setQ, toggle, unpick, chooseChapter, toggleArea, freeze }
+  return { q, typed, usable, settled, hits, pick, line, custom, scope, scoping, areas, setQ, toggle, unpick, chooseChapter, toggleArea, freeze, resetPick }
 }
 
 export type TypeTopicState = ReturnType<typeof useTypeTopic>

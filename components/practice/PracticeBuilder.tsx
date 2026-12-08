@@ -8,11 +8,13 @@ import ProductTour from '@/components/studio/ProductTour'
 import { Kana } from '@/components/studylab/kana/Kana'
 import { useActiveClass } from '@/lib/hooks/useActiveClass'
 import { usePracticeCatalog, type CatalogBook, type CatalogChapter } from '@/lib/hooks/usePracticeCatalog'
-import { classLabel } from '@/lib/student-class'
+import { classLabel, type ClassChoice } from '@/lib/student-class'
 import { buildPayload, type Paper as PaperModel } from '@/lib/practice/paper'
 import { slugForTextbookCurriculum } from '@/lib/curriculum-registry'
 import { normalizeCountry } from '@/lib/countries'
 import ChapterGrid from './ChapterGrid'
+import { ClassButton, ClassNote, ClassPopover } from './ClassPicker'
+import { classNote, sameClass } from './classChoice'
 import ClassWork, { classView, useClassWork } from './ClassWork'
 import NotesOrPdf, { notesView, useNotesOrPdf } from './NotesOrPdf'
 import Paper, { type PaperView } from './Paper'
@@ -23,7 +25,7 @@ import { fly } from './fly'
 import { Tab, WAYS, type Way } from './Ways'
 import { usePracticePaper } from './usePracticePaper'
 import { useQuizWriter } from './useQuizWriter'
-import { dueWords, findChapters, kanaLine, mixBook, mixPicks, paperMeta, paperShown, subjectKey, subjectsOf, summarise, topSubjects, type WaySay } from './model'
+import { dueWords, findChapters, kanaLine, mixBook, mixPicks, paperMeta, paperShown, subjectKey, subjectsOf, summarise, topSubjects, type Line, type WaySay } from './model'
 import './practice.css'
 
 /** The same model FlowForm writes with. */
@@ -44,8 +46,11 @@ export default function PracticeBuilder() {
   const { user } = useAuth()
   const router = useRouter()
   const params = useSearchParams()
-  // One instance owns the class; children get it as props (Task 2's note).
-  const { active } = useActiveClass()
+  // One instance owns the class; children get it as props (Task 2's note: each instance keeps its own borrowed class).
+  const cls = useActiveClass()
+  const { active, saved } = cls
+  // Borrowed means another class than the student's own is showing, just for this quiz.
+  const borrowed = cls.borrowed && !sameClass(active, saved)
   const catalog = usePracticeCatalog(active, user?.id)
   const writer = useQuizWriter()
   const [nudge, setNudge] = useState(false)
@@ -91,16 +96,92 @@ export default function PracticeBuilder() {
   const viewSubject = viewBook ? subjectOfBook(viewBook.id) : null
   const hits = useMemo(() => findChapters(books, query), [books, query])
 
-  // A new class brings new books: nothing from the old ones stays in view or on the paper.
+  // A new class brings new books: nothing from the old ones stays in view or on the paper (the paper says
+  // so), a typed topic's match from them comes off, and a quiz written for the old class is dropped.
   const classKey = `${active.className}|${active.curriculum}`
   const lastClass = useRef(classKey)
+  const [cleared, setCleared] = useState(false)
   useEffect(() => {
     if (lastClass.current === classKey) return
     lastClass.current = classKey
     setViewBookId(null)
     setQuery('')
+    setCleared(pp.paper.lines.length > 0)
     pp.clear()
-  }, [classKey, pp])
+    typed.resetPick()
+    onChange()
+  }, [classKey, pp, typed, onChange])
+  useEffect(() => {
+    if (lines.length) setCleared(false)
+  }, [lines.length])
+
+  // The class picker, and the note with Undo after a change. Undo puts back the class shown and the class saved.
+  const [picking, setPicking] = useState(false)
+  const clsBtn = useRef<HTMLButtonElement>(null)
+  const closePicker = useCallback((refocus: boolean) => {
+    setPicking(false)
+    if (refocus) requestAnimationFrame(() => clsBtn.current?.focus({ preventScroll: true }))
+  }, [])
+  const [clsNote, setClsNote] = useState<{ line: Line; undo: () => Promise<void> | void } | null>(null)
+  const [undoing, setUndoing] = useState(false)
+  const was = () => ({ active, saved, borrowed, savedName: user?.class || saved.className })
+  const putBack = (w: ReturnType<typeof was>) => (w.borrowed ? cls.borrow(w.active) : cls.clearBorrow())
+  const onBorrow = (c: ClassChoice) => {
+    const w = was()
+    const home = sameClass(c, saved)
+    if (home) cls.clearBorrow()
+    else cls.borrow(c)
+    closePicker(true)
+    setClsNote({ line: classNote(home ? 'back' : 'borrow', c, saved), undo: () => putBack(w) })
+  }
+  const onBack = () => {
+    const w = was()
+    cls.clearBorrow()
+    closePicker(true)
+    setClsNote({ line: classNote('back', saved, saved), undo: () => putBack(w) })
+  }
+  /** Saves the class on the profile. A failure rejects: the picker says so, and a borrowed class stays borrowed. */
+  const onMakeMine = async (c: ClassChoice) => {
+    const w = was()
+    await cls.makeMine(c)
+    closePicker(true)
+    setClsNote({
+      line: classNote('mine', c, saved),
+      undo: async () => {
+        await cls.makeMine({ className: w.savedName, curriculum: w.saved.curriculum })
+        if (w.borrowed) cls.borrow(w.active)
+      },
+    })
+  }
+  const onUndo = async () => {
+    const n = clsNote
+    if (!n || undoing) return
+    setUndoing(true)
+    try {
+      await n.undo()
+      setClsNote(null)
+      clsBtn.current?.focus({ preventScroll: true })
+    } catch {
+      setClsNote({ line: classNote('failed', saved, saved), undo: n.undo })
+    } finally {
+      setUndoing(false)
+    }
+  }
+  // The note sits at the top of the grid: under the subject chips on the syllabus way, never over them.
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const [noteTop, setNoteTop] = useState(6)
+  useLayoutEffect(() => {
+    if (!clsNote) return
+    const measure = () => {
+      const body = bodyRef.current
+      if (!body) return
+      const bar = way === 'syllabus' ? body.querySelector<HTMLElement>('#pb-panel-syllabus .pb-sbar') : null
+      setNoteTop(bar ? Math.round(bar.getBoundingClientRect().bottom - body.getBoundingClientRect().top) + 6 : 6)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [clsNote, way, catalog.loading, books])
 
   // Home's links: ?chapter=<topicId>&textbook=<bookId> puts that chapter on the paper with its parts open;
   // ?mix=<subject> puts up to five of that subject's gaps on it. Applied once: a chapter as soon as the
@@ -160,10 +241,10 @@ export default function PracticeBuilder() {
     if (first) flyFrom.current = { el: first, id: picks[0].id }
   }
 
-  const [clsName, ...clsRest] = classLabel(active).split(' · ')
+  const clsName = classLabel(active).split(' · ')[0]
   const view: PaperView = way === 'syllabus'
     ? {
-        kind: pp.note ?? 'Practice quiz',
+        kind: pp.note ?? (cleared ? `New paper for ${classLabel(active)}` : 'Practice quiz'),
         title: (paperBook ?? viewBook)?.subject ?? 'Your quiz',
         ghost: !paperBook && !viewBook,
         meta: (() => {
@@ -219,6 +300,8 @@ export default function PracticeBuilder() {
     typicalSeconds: writer.typical,
     marks: summary?.marks ?? 0,
     noBooks: !catalog.loading && !books.length,
+    cleared,
+    borrowed: borrowed ? classLabel(active) : null,
   })
 
   const onGo = () => {
@@ -305,9 +388,33 @@ export default function PracticeBuilder() {
               <Tab k="class" {...tab} badge={work.toDo ? `${work.toDo} to do` : undefined} />
             </span>
           </div>
-          <p className="pb-cl"><span>{clsName}</span>{clsRest.length > 0 && <small>{clsRest.join(' · ')}</small>}</p>
+          <ClassButton
+            choice={active}
+            borrowed={borrowed}
+            open={picking}
+            locked={busy}
+            onOpen={() => setPicking((o) => !o)}
+            buttonRef={clsBtn}
+            country={user?.country}
+          />
+          {picking && (
+            <ClassPopover
+              anchor={clsBtn}
+              onClose={closePicker}
+              country={user?.country}
+              active={active}
+              saved={saved}
+              borrowed={borrowed}
+              onBorrow={onBorrow}
+              onMakeMine={onMakeMine}
+              onBack={onBack}
+            />
+          )}
         </header>
-        <div className="pb-body">
+        <div className="pb-body" ref={bodyRef}>
+          <div className="pb-cznote-at" aria-live="polite" style={{ top: noteTop }}>
+            {clsNote && <ClassNote line={clsNote.line} busy={undoing} wait={catalog.loading} onUndo={onUndo} onDone={() => setClsNote(null)} />}
+          </div>
           <div
             id="pb-panel-syllabus"
             role="tabpanel"

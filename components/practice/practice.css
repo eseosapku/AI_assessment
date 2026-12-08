@@ -22,7 +22,8 @@
 .pb button { text-align: left; }
 .pb [hidden] { display: none !important; }
 .pb-l { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
-.pb-body { min-height: 0; min-width: 0; }
+/* the note after a class change sits in here, at the top of the grid */
+.pb-body { position: relative; min-height: 0; min-width: 0; }
 .pb-r { display: flex; flex-direction: column; min-height: 0; padding: 0 10px 12px 0; margin-right: -10px; }
 .pb-say { flex: none; display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; min-height: 64px; padding: 2px 0 6px; }
 .pb-perch { flex: none; display: block; width: 52px; height: 64px; margin-bottom: -14px; position: relative; z-index: 2; }
@@ -35,8 +36,8 @@
 /* the head: the title, the ways in as tabs, the class */
 .pb-ph { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; min-height: 64px; padding: 4px 0 6px; }
 .pb-ph-h { font-size: 30px; font-weight: 800; letter-spacing: -.025em; line-height: 1.05; }
-.pb-cl { margin-left: auto; display: inline-flex; flex-direction: column; line-height: 1.2; font-size: 14px; font-weight: 800; white-space: nowrap; padding: 6px 14px; border-radius: 14px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line); }
-.pb-cl small { font-size: 12.5px; font-weight: 600; color: var(--ss-slate); }
+/* the class button (its look is in class-picker.css) */
+.pb-cl { margin-left: auto; flex: none; min-width: 0; }
 .pb-ways { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: var(--ss-chip); overflow-x: auto; scrollbar-width: none; }
 .pb-way-grp { display: inline-flex; gap: 4px; }
 .pb-way { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--ss-slate); transition: background-color .15s, color .15s; }
@@ -444,13 +445,15 @@
 /* ---------- laptop: the head stays one line; the class takes the title's room ---------- */
 @media (max-width: 1599px) and (min-width: 901px) {
   .pb-ph-h { display: none; }
-  .pb-ph { column-gap: 12px; }
-  .pb-way { padding: 0 10px; font-size: 13.5px; }
+  .pb-ph { column-gap: 10px; }
+  /* tabs a little closer, so the class button (with "this quiz") still fits beside them */
+  .pb-way { padding: 0 8px; font-size: 13px; }
   .pb-sbar > .pb-fi { flex-basis: 200px; }
 }
 @media (min-width: 1600px) {
   .pb { column-gap: 36px; }
   .pb-grid { --tg: 112px; --cw: 144px; }
+  .pb-way { padding: 0 12px; }
 }
 /* a laptop under 920px tall: the paper's rows sit closer, so all five fit under the app's top bar */
 @media (max-height: 919px) and (min-width: 901px) {
@@ -567,7 +570,7 @@
 /* ---------- reduced motion (the OS setting; the app's own setting is handled in globals.css): nothing slides, flies or pops.
    Transforms change at once; colour and opacity fades stay. ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .pb *, .pb *::before, .pb *::after, .pb-spick, .pb-spick *, .pb-flyer {
+  .pb *, .pb *::before, .pb *::after, .pb-spick, .pb-spick *, .pb-flyer, .cz-pop, .cz-pop * {
     animation: none !important;
     transition-property: opacity, color, background-color, box-shadow !important;
   }

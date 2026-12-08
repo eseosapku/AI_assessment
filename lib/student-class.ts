@@ -27,12 +27,13 @@ export function curriculumOptions(country: string) {
   }))
 }
 
+/** Cambridge is named by its course, always with "Cambridge" in it: a Rwandan "Primary" is another thing. */
 function cambridgeCourse(grade: number | null): string | null {
   if (grade === null) return null
-  if (grade <= 6) return 'Primary'
-  if (grade <= 9) return 'Lower Secondary'
+  if (grade <= 6) return 'Cambridge Primary'
+  if (grade <= 9) return 'Cambridge Lower Secondary'
   if (grade <= 11) return 'Cambridge IGCSE'
-  if (grade === 12) return 'AS Level'
+  if (grade === 12) return 'Cambridge AS Level'
   return null
 }
 

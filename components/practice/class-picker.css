@@ -1,0 +1,105 @@
+/* The class: the button in Practice's head, its picker (curriculum, then grade), and the note with Undo after a change.
+   Ported from the approved mockup (.superpowers/home-v6/classes.css) onto the app's --ss-* tokens. The picker body (.cz)
+   also stands alone in Settings. Nothing under 12px; only transform and opacity move. */
+
+.cz, .cz-pop, .pb-clb, .pb-cznote { --cz-deep: #1F5F8E; --cz-on: #fff; --cz-faint: #6E7983; --cz-bad: #B42318; }
+.dark .cz, .dark .cz-pop, .dark .pb-clb, .dark .pb-cznote { --cz-deep: #8FD0F2; --cz-on: #06202E; --cz-faint: #8794A0; --cz-bad: #FF8A80; }
+
+/* ---------- the button: the class, and "this quiz" when it is borrowed ---------- */
+.pb-clb { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 8px 4px 12px; border-radius: 14px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 2px 6px rgba(22, 32, 42, .05); color: var(--ss-ink); text-align: left; transition: box-shadow .15s, background-color .15s; }
+.pb-clb:hover { box-shadow: 0 0 0 1.5px var(--ss-accent), 0 2px 6px rgba(22, 32, 42, .05); }
+.pb-clb[aria-expanded=true] { box-shadow: 0 0 0 2px var(--ss-accent); }
+.pb-clb[aria-disabled=true] { cursor: default; opacity: .6; }
+.pb-clb[aria-disabled=true]:hover { box-shadow: 0 0 0 1.5px var(--ss-line); }
+.pb-clb:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: 2px; border-radius: 14px; }
+.pb-clb-cap { width: 20px; height: 20px; flex: none; color: var(--ss-accent); }
+.pb-clb-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.22; }
+.pb-clb-t b { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.pb-clb-t > span { max-width: var(--clw, 110px); font-size: 12.5px; font-weight: 700; color: var(--ss-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-clb-chv { width: 16px; height: 16px; flex: none; color: var(--ss-slate); transition: transform .2s; }
+.pb-clb[aria-expanded=true] .pb-clb-chv { transform: rotate(180deg); }
+.pb-clb.pb-clb-tq { background: var(--ss-accent-soft); }
+.pb-clb.pb-clb-tq .pb-clb-t > span { color: var(--cz-deep); }
+.pb-tq { font-style: normal; font-size: 12px; font-weight: 800; line-height: 1.3; padding: 0 5px; border-radius: 999px; background: var(--ss-accent); color: var(--cz-on); letter-spacing: .01em; }
+@media (min-width: 1600px) { .pb-clb { --clw: 136px; } }
+@media (min-width: 901px) { .pb-clb-cap { display: none; } }
+
+/* ---------- the picker: a popover in Practice ---------- */
+.cz-pop { position: fixed; z-index: 90; overflow: auto; padding: 18px 18px 16px; border-radius: 20px; background: var(--ss-panel); color: var(--ss-ink); box-shadow: 0 0 0 1.5px var(--ss-line), 0 20px 44px rgba(22, 32, 42, .2); animation: cz-drop .18s cubic-bezier(.2, .8, .3, 1); scrollbar-width: thin; }
+.cz-pop:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: 2px; }
+@keyframes cz-drop { from { opacity: 0; transform: translateY(-4px); } }
+.cz-t { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.cz-d { margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--ss-slate); line-height: 1.45; }
+.cz-d b { color: var(--ss-ink); font-weight: 800; }
+
+/* ---------- the chooser: curriculum, then grade ---------- */
+.cz { display: flex; flex-direction: column; gap: 14px; }
+.cz-pop .cz { margin-top: 14px; }
+.cz button { text-align: left; }
+.cz-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; font-size: 12.5px; font-weight: 800; }
+.cz-h small { font-size: 12px; font-weight: 600; color: var(--ss-slate); }
+.cz-curs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.cz-cu { display: flex; flex-direction: column; gap: 2px; min-height: 56px; padding: 9px 12px; border-radius: 13px; box-shadow: inset 0 0 0 1.5px var(--ss-line); background: var(--ss-panel); color: var(--ss-ink); transition: box-shadow .15s, background-color .15s; }
+.cz-cu b { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+.cz-cu small { font-size: 12px; font-weight: 600; color: var(--ss-slate); }
+.cz-cu:hover { box-shadow: inset 0 0 0 1.5px var(--ss-accent); }
+.cz-cu[aria-checked=true] { background: var(--ss-accent-soft); box-shadow: inset 0 0 0 2px var(--ss-accent); }
+.cz-cu[aria-checked=true] b { color: var(--cz-deep); }
+.cz-gs { display: flex; flex-direction: column; gap: 10px; }
+.cz-grp { display: flex; flex-direction: column; gap: 5px; }
+.cz-gh { font-size: 12px; font-weight: 700; color: var(--ss-slate); }
+.cz-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 3px; border-radius: 12px; background: var(--ss-chip); box-shadow: inset 0 0 0 1px var(--ss-line); }
+.cz .cz-g { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; padding: 2px 0; border-radius: 9px; text-align: center; line-height: 1.1; color: var(--ss-ink); transition: background-color .15s, color .15s; }
+.cz-g b { font-size: 14px; font-weight: 800; }
+.cz-g small { font-size: 12px; font-weight: 700; color: var(--ss-slate); }
+.cz-g:hover:not(:disabled) { background: var(--ss-panel); }
+.cz-g[aria-checked=true], .cz-g[aria-checked=true]:hover:not(:disabled) { background: var(--ss-accent); color: var(--cz-on); }
+.cz-g[aria-checked=true] small { color: inherit; opacity: .9; }
+.cz-g:disabled { opacity: .35; cursor: default; }
+/* every option shows where the keys are, on top of its own look */
+.cz-cu:focus-visible, .cz .cz-g:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: 2px; }
+.cz-g[aria-checked=true]:focus-visible { outline-color: var(--ss-ink); }
+.cz-sum { font-size: 13px; font-weight: 600; color: var(--ss-slate); }
+.cz-sum b { color: var(--ss-ink); font-weight: 800; }
+.cz-wait { padding: 18px 2px; font-size: 13.5px; font-weight: 700; color: var(--ss-slate); }
+.cz-lnk { font-weight: 800; color: var(--cz-deep); border-bottom: 2px solid currentColor; line-height: 1.2; }
+.cz-err { font-size: 13px; font-weight: 700; color: var(--cz-bad); }
+
+/* the choice: just for this quiz, or my class */
+.cz-foot { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1.5px solid var(--ss-line); }
+.cz-same { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; min-height: 44px; font-size: 13.5px; font-weight: 700; color: var(--ss-good); }
+.cz-same svg { width: 16px; height: 16px; stroke-width: 3; }
+.cz-same.cz-quiet { color: var(--ss-slate); }
+.cz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 800; white-space: nowrap; transition: box-shadow .15s; }
+.cz .cz-btn { text-align: center; }
+.cz-p { background: var(--ss-accent); color: var(--cz-on); box-shadow: 0 2px 0 rgba(6, 46, 78, .35); }
+.cz-p[aria-disabled=true] { opacity: .45; cursor: default; }
+.cz-s { background: var(--ss-panel); box-shadow: inset 0 0 0 1.5px var(--ss-line); color: var(--ss-ink); }
+.cz-s:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--ss-accent); }
+.cz-s:disabled { opacity: .45; cursor: default; }
+.cz-btn:focus-visible { outline: 2.5px solid var(--ss-accent); outline-offset: 2px; border-radius: 999px; }
+/* "Make it my class" keeps its size while it saves: both words sit in one cell */
+.cz-mk { display: inline-grid; }
+.cz-mk > span { grid-area: 1 / 1; text-align: center; transition: opacity .12s; }
+.cz-mk-b, .cz-mk[data-saving] .cz-mk-a { opacity: 0; }
+.cz-mk[data-saving] .cz-mk-b { opacity: 1; }
+.cz-fine { margin-top: -6px; text-align: right; font-size: 12px; font-weight: 600; color: var(--ss-slate); }
+
+/* ---------- the note after a change: at the top of the grid, never over the subject chips ---------- */
+.pb-cznote-at { position: absolute; left: 0; right: 0; height: 0; z-index: 30; display: flex; align-items: flex-start; justify-content: flex-end; pointer-events: none; }
+.pb-cznote { pointer-events: auto; display: flex; align-items: center; gap: 14px; max-width: min(560px, 100%); padding: 10px 12px 10px 16px; border-radius: 14px; background: var(--ss-ink); color: var(--ss-panel); font-size: 13.5px; font-weight: 600; line-height: 1.4; box-shadow: 0 12px 30px rgba(22, 32, 42, .22); animation: cz-in .22s cubic-bezier(.2, .8, .2, 1); transition: opacity .2s; }
+.pb-cznote b { font-weight: 800; }
+.pb-cznote.pb-out { opacity: 0; }
+@keyframes cz-in { from { opacity: 0; transform: translateY(-4px); } }
+.pb-cznote-u { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 4px; font-size: 13.5px; font-weight: 800; color: #8FD0F2; text-decoration: underline; text-decoration-color: rgba(143, 208, 242, .5); text-underline-offset: 3px; }
+.pb-cznote-u svg { width: 15px; height: 15px; }
+.pb-cznote-u:disabled { opacity: .6; cursor: default; }
+.pb-cznote-u:focus-visible { outline: 2.5px solid #8FD0F2; outline-offset: 2px; border-radius: 6px; }
+/* dark: the note is light, so its Undo is a deep blue */
+.dark .pb-cznote-u { color: #075985; text-decoration-color: rgba(7, 89, 133, .5); }
+.dark .pb-cznote-u:focus-visible { outline-color: #075985; }
+
+@media (max-width: 640px) {
+  .cz-pop { padding: 16px 14px 14px; }
+  .pb-cznote { max-width: none; flex: 1; }
+}

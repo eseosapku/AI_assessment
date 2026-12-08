@@ -115,6 +115,14 @@ describe('kanaLine', () => {
     expect(text({ phase: 'ready', marks: 14 })).toBe('Done! 14 marks, ready when you are.')
   })
 
+  it('says why the paper emptied after a class change, and whose books a borrowed class shows', () => {
+    expect(text({ cleared: true })).toBe('New class, new books, so I cleared your paper.')
+    expect(text({ borrowed: 'Grade 10 · REB (S4)' })).toBe('Just for this quiz: your Grade 10 · REB (S4) books. Tap a chapter to start.')
+    // once a chapter is on, the paper speaks again
+    expect(text({ cleared: true, borrowed: 'Grade 10 · REB (S4)', lines: [line()] })).toBe('Cells is on. Add more, or Create.')
+    expect(text({ cleared: true, nudge: true })).toBe('Tap a chapter first. It goes on the paper.')
+  })
+
   it('sends a class with no books to Type a topic, which works now', () => {
     expect(text({ noBooks: true })).toBe('No books for this class yet. Type a topic works for anything.')
   })

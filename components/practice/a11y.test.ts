@@ -58,6 +58,27 @@ describe('practice accessibility', () => {
     expect(notes).toContain('if (!busyRef.current) edit.current()')
   })
 
+  // Task 8: the class picker is a dialog the focus goes into; its options are radio groups with a visible ring.
+  it('keeps the class picker reachable and calm', () => {
+    const picker = readFileSync('components/practice/ClassPicker.tsx', 'utf8')
+    const pcss = readFileSync('components/practice/class-picker.css', 'utf8')
+    expect(picker).toContain('role="dialog"')
+    expect(picker).toContain('ref.current?.focus({ preventScroll: true })')
+    expect(picker).toMatch(/e\.key !== 'Escape'\) return\s*\/\/[^\n]*\n\s*e\.stopPropagation\(\)\s*close\(true\)/)
+    expect(picker.match(/role="radiogroup"/g)).toHaveLength(2)
+    expect(picker).toContain("querySelectorAll<HTMLButtonElement>('[role=radio]:not(:disabled)')")
+    expect(pcss).toMatch(/\.cz-cu:focus-visible, \.cz \.cz-g:focus-visible \{ outline: 2\.5px solid var\(--ss-accent\)/)
+    expect(pcss).toMatch(/\.cz-btn:focus-visible \{ outline: 2\.5px solid/)
+    expect(pcss).not.toMatch(/outline:\s*none/)
+    // the popover's drop-in stops with the rest of Practice under the OS setting
+    expect(css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))).toContain('.cz-pop, .cz-pop *')
+    // the note waits for the new books, and never sits over the subject chips
+    expect(builder).toContain('wait={catalog.loading}')
+    expect(builder).toContain("body.querySelector<HTMLElement>('#pb-panel-syllabus .pb-sbar')")
+    // the class can't change under a quiz being written
+    expect(builder).toContain('locked={busy}')
+  })
+
   it('never takes an outline away without a ring in its place', () => {
     expect(css).not.toMatch(/outline:\s*none/)
     // the inputs that drop their own outline are inside a box that rings on focus
