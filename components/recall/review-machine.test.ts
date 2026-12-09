@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filedCounts, reviewCount, reviewMachine, startReview, wentSummary, type ReviewEvent, type ReviewState } from './review-machine'
+import { filedCounts, reviewCount, reviewMachine, startReview, unsavedOffToday, wentSummary, type ReviewEvent, type ReviewState } from './review-machine'
 
 const run = (s: ReviewState, ...events: ReviewEvent[]) => events.reduce(reviewMachine, s)
 const SHOW: ReviewEvent = { type: 'SHOW' }
@@ -146,5 +146,38 @@ describe('wentSummary (the done screen)', () => {
       { key: 'later', count: 1 },
       { key: 'kept', count: 1 },
     ])
+  })
+})
+
+describe('a rating that did not save (UNSAVED, after the retry failed)', () => {
+  const unsaved = (index: number): ReviewEvent => ({ type: 'UNSAVED', index })
+
+  it('is never counted as filed: no "+1", not on the done screen, and it stays on Today', () => {
+    let s = run(startReview(['a', 'b', 'c']), SHOW, rate(3, '2026-12-11'), LANDED, SHOW, rate(4, '2026-12-14'), LANDED)
+    s = run(s, unsaved(0))
+    expect(s.unsaved).toEqual([0])
+    expect(filedCounts(s)).toEqual({ '2026-12-14': 1 })
+    expect(unsavedOffToday(s)).toBe(1)
+    s = run(s, SHOW, rate(2, '2026-12-09'), LANDED)
+    expect(s.phase).toBe('done')
+    expect(wentSummary(s)).toEqual({ cards: 2, again: 0, unsaved: 1, piles: [{ key: '2026-12-09', count: 1 }, { key: '2026-12-14', count: 1 }] })
+  })
+
+  it('works in any phase, while the card is still in the air too, and only once per rating', () => {
+    let s = run(startReview(['a', 'b']), SHOW, rate(3, '2026-12-11'))
+    s = run(s, unsaved(0), unsaved(0))
+    expect(s.unsaved).toEqual([0])
+    expect(s.phase).toBe('hopping')
+    s = run(s, LANDED)
+    expect(filedCounts(s)).toEqual({})
+    expect(run(s, unsaved(7))).toBe(s)
+  })
+
+  it('an I forgot that did not save stays in the queue and is not taken off Today twice', () => {
+    let s = run(startReview(['a']), SHOW, rate(1, 'today'), LANDED, unsaved(0))
+    expect(s.queue).toEqual(['a'])
+    expect(unsavedOffToday(s)).toBe(0)
+    s = run(s, SHOW, rate(3, '2026-12-11'), LANDED)
+    expect(wentSummary(s)).toMatchObject({ cards: 1, unsaved: 0 })
   })
 })

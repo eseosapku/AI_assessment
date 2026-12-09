@@ -32,42 +32,62 @@ export async function fetchRecallSummary(userId: string): Promise<RecallSummary>
   throw new Error(`Recall summary failed (${res.status})`)
 }
 
+/**
+ * The cards due now. Local storage stands in only for local mode (the 503 fallback) or no connection at all,
+ * as for the summary. Any other failure throws, so the review can say it couldn't load the cards instead of
+ * "Nothing due".
+ */
 export async function fetchDueCards(userId: string): Promise<RecallCardView[]> {
+  let res: Response
   try {
-    const res = await fetch(`/api/recall/due?user_id=${encodeURIComponent(userId)}`, { cache: 'no-store' })
-    if (res.ok) {
-      const json = await res.json()
-      return json.data ?? json.cards ?? []
-    }
+    res = await fetch(`/api/recall/due?user_id=${encodeURIComponent(userId)}`, { cache: 'no-store' })
   } catch {
-    // local fallback
+    return localDueCards(userId)
   }
-  return localDueCards(userId)
+  if (res.ok) {
+    const json = await res.json()
+    return json.data ?? json.cards ?? []
+  }
+  const body = await res.json().catch(() => null)
+  if (isLocalFallback(res.status, body)) return localDueCards(userId)
+  throw new Error(`Recall due cards failed (${res.status})`)
 }
 
-export async function submitReview(userId: string, card: RecallCard, rating: RecallRating) {
-  const next = scheduleReview(
-    {
-      ease_factor: card.ease_factor,
-      interval_days: card.interval_days,
-      repetitions: card.repetitions,
-      due_at: card.due_at,
-    },
-    rating,
-  )
+/** Where a rating went: the server; this device (local mode, or no connection); or nowhere (a server error). */
+export type ReviewSaved = 'server' | 'local' | 'failed'
 
+/**
+ * Saves one rating. It is kept on this device only in local mode (the 503 fallback) or with no connection at all;
+ * a server error is 'failed', never quietly kept here, where the server would never see it.
+ */
+export async function submitReview(userId: string, card: RecallCard, rating: RecallRating): Promise<ReviewSaved> {
+  const keepHere = (): ReviewSaved => {
+    const next = scheduleReview(
+      {
+        ease_factor: card.ease_factor,
+        interval_days: card.interval_days,
+        repetitions: card.repetitions,
+        due_at: card.due_at,
+      },
+      rating,
+    )
+    localReviewCard(userId, card.id, next, rating)
+    return 'local'
+  }
+
+  let res: Response
   try {
-    const res = await fetch('/api/recall/review', {
+    res = await fetch('/api/recall/review', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, cardId: card.id, rating }),
     })
-    if (res.ok) return
   } catch {
-    // local fallback
+    return keepHere()
   }
-
-  localReviewCard(userId, card.id, next, rating)
+  if (res.ok) return 'server'
+  const body = await res.json().catch(() => null)
+  return isLocalFallback(res.status, body) ? keepHere() : 'failed'
 }
 
 export async function importResultToRecall(userId: string, resultId: string) {

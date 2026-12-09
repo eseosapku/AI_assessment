@@ -402,7 +402,7 @@
 .rv-act { justify-self: center; width: min(800px, 100%); height: 66px; }
 .rv-act > .rc-cta { width: 100%; height: 100%; }
 .rv-rate { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; height: 100%; }
-.rv-rb { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 14px; border-radius: 18px; background: var(--ss-panel); color: var(--ss-ink); text-align: left; box-shadow: inset 0 0 0 2px var(--ss-line), 0 3px 0 var(--ss-line); transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); animation: rv-ans .18s ease-out both; }
+.rv-rb { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 14px; border-radius: 18px; background: var(--ss-panel); color: var(--ss-ink); text-align: left; box-shadow: inset 0 0 0 2px var(--ss-line), 0 3px 0 var(--ss-line); transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); animation: rv-ans .18s ease-out backwards; }
 .rv-rb:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 2px var(--rc-accent-bar), 0 3px 0 var(--rc-accent-bar); }
 .rv-rb:active { transform: translateY(2px); }
 .dark .rv-rb { background: #1C232B; }
@@ -421,7 +421,7 @@
 
 /* the end of a review: where the cards went */
 /* size-contained like the card, so a long summary scrolls inside it and never pushes the button down */
-.rv-done { contain: size; position: relative; display: flex; flex-direction: column; justify-content: safe center; height: 100%; overflow: auto; padding: 28px 40px; border-radius: 28px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 14px 40px rgba(22, 32, 42, .09); }
+.rv-done { contain: size; position: relative; display: flex; flex-direction: column; justify-content: safe center; height: 100%; overflow: auto; overscroll-behavior: contain; padding: 28px 40px; border-radius: 28px; background: var(--ss-panel); box-shadow: 0 0 0 1.5px var(--ss-line), 0 14px 40px rgba(22, 32, 42, .09); }
 .dark .rv-done { box-shadow: 0 0 0 1.5px var(--ss-line), 0 14px 40px rgba(0, 0, 0, .35); }
 .rv-done h2 { margin-top: 6px; font-size: clamp(32px, 2.8vw, 44px); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; }
 .rv-dm { margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--ss-slate); }
@@ -433,6 +433,8 @@
 .rv-went b { display: block; font-size: 15px; font-weight: 800; white-space: nowrap; }
 .rv-went small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ss-slate); }
 .rv-dn { margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--ss-slate); }
+.rv-dn.rv-unsaved { color: var(--ss-ink); }
+.rv-dn.rv-unsaved + .rv-dn { margin-top: 6px; }
 
 /* the next card comes in once the last one is on its way (the delay is set from the hop's length) */
 .rv-enter { animation: rv-in .28s var(--rv-delay, 0ms) cubic-bezier(.2, .8, .3, 1) both; }
@@ -476,7 +478,9 @@
 }
 /* phone: the count and Stop on one row, Kana under them; the card takes the room left, and the page scrolls if it must */
 @media (max-width: 640px) {
-  .rv { row-gap: 10px; height: auto; min-height: 100%; grid-template-rows: auto minmax(292px, 1fr) auto auto; }
+  /* the card's least height gives way on a short phone (360x640: 240px), so the buttons stay above the bottom menu;
+     400px is the phone's top bar, Kana's row, the gaps, the buttons and the menu, with a little room to spare */
+  .rv { row-gap: 10px; height: auto; min-height: 100%; grid-template-rows: auto minmax(clamp(220px, calc(100svh - 400px), 292px), 1fr) auto auto; }
   .rv-top { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; height: auto; }
   /* room for three lines of Kana, so a longer line never moves the card or the buttons */
   .rv-top > .rc-head { grid-column: 1 / -1; grid-row: 2; height: 78px; min-height: 0; padding: 0; }
@@ -519,18 +523,30 @@
   .rv-under.rv-u2 { bottom: -8px; }
 }
 
+/* a short card (a short phone): a smaller picture and answer area, so the question keeps about four lines */
+@container rvc (max-height: 270px) {
+  .rv-h .pb-tile { --t: 32px; }
+  .rv-src b { font-size: 14px; }
+  .rv-src small { font-size: 12px; }
+  .rv-q { padding: 4px 0 6px; }
+  .rv-a { height: 84px; padding-top: 10px; padding-bottom: 10px; }
+  .rv-back { font-size: 15px; }
+}
+
 /* ---------- reduced motion, from the OS or the app's own setting: nothing moves; fades stay ---------- */
 @media (prefers-reduced-motion: reduce) {
   .rc-mc-land, .rc-sn-tick { animation: rc-fi .16s linear both; }
   .rc-cta { transition: none; }
   .rc-cta:hover, .rc-cta:active { transform: none; }
-  .rv-enter, .rv-a.rv-on > *, .rv-rb, .rv-say { animation: rc-fi .16s linear both; }
+  .rv-enter, .rv-a.rv-on > *, .rv-say { animation: rc-fi .16s linear both; }
+  .rv-rb { animation: rc-fi .16s linear backwards; }
   .rv-rb, .rv-bar i { transition: none; }
   .rv-rb:hover, .rv-rb:active { transform: none; }
 }
 :root[data-a11y-motion='reduced'] .rc-mc-land, :root[data-a11y-motion='reduced'] .rc-sn-tick { animation-name: rc-fi; }
 :root[data-a11y-motion='reduced'] .rc-cta { transition: none; }
 :root[data-a11y-motion='reduced'] .rc-cta:hover, :root[data-a11y-motion='reduced'] .rc-cta:active { transform: none; }
-:root[data-a11y-motion='reduced'] :is(.rv-enter, .rv-a.rv-on > *, .rv-rb, .rv-say) { animation: rc-fi .16s linear both; }
+:root[data-a11y-motion='reduced'] :is(.rv-enter, .rv-a.rv-on > *, .rv-say) { animation: rc-fi .16s linear both; }
+:root[data-a11y-motion='reduced'] .rv-rb { animation: rc-fi .16s linear backwards; }
 :root[data-a11y-motion='reduced'] :is(.rv-rb, .rv-bar i) { transition: none; }
 :root[data-a11y-motion='reduced'] :is(.rv-rb:hover, .rv-rb:active) { transform: none; }

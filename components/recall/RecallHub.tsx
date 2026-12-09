@@ -74,6 +74,8 @@ export default function RecallHub() {
   /** Try again: a new attempt, and the button says so while it runs. */
   const [attempt, setAttempt] = useState(0)
   const [retrying, setRetrying] = useState(false)
+  /** Backfill has finished (and, if it carded anything, the summary has been loaded again). */
+  const [settled, setSettled] = useState(false)
 
   // The summary loads straight away; backfill runs beside it (it can wait up to 30 s on its lock) and, only if it
   // carded something new, the summary loads once more. A slow first answer never overwrites a newer one.
@@ -98,10 +100,11 @@ export default function RecallHub() {
       }
     }
     void load()
-    backfillOnce(userId).then(
-      (r) => { if (live && (r.cardsAdded > 0 || r.decksAdded > 0)) void load() },
-      () => undefined,
-    )
+    // A student whose cards only come from backfill has none until it finishes: until then "No cards yet" would be
+    // a flash of the wrong page, so an empty summary counts as still loading (below).
+    backfillOnce(userId)
+      .then(async (r) => { if (live && (r.cardsAdded > 0 || r.decksAdded > 0)) await load() }, () => undefined)
+      .finally(() => { if (live) setSettled(true) })
     return () => {
       live = false
     }
@@ -115,12 +118,13 @@ export default function RecallHub() {
 
   const view = useMemo(() => {
     if (!summary) return null
+    if (!settled && (Number(summary.total_cards) || 0) === 0) return null
     const now = new Date()
     const decks = hubDecks(summary.decks ?? [])
     const state = hubState(summary)
     const line = kanaLine(hubKanaContext(summary, decks, now))
     return { decks, state, line, forecast: summary.forecast ?? EMPTY_FORECAST }
-  }, [summary])
+  }, [summary, settled])
 
   const state = view?.state ?? 'due'
   const ready = Boolean(view) || error

@@ -89,6 +89,8 @@ export type ReviewCardProps = {
   enterDelay: number | null
   cardRef?: Ref<HTMLElement>
   answerRef?: Ref<HTMLDivElement>
+  /** The question text's id: Show answer is described by it, so a screen reader reads each new question. */
+  frontId?: string
 }
 
 /**
@@ -96,7 +98,7 @@ export type ReviewCardProps = {
  * (with its diagram or image), and under a dashed rule the answer once it is shown. Long questions and answers
  * scroll inside the card, so the buttons under it never move. Ported from the approved mockup (rcCard).
  */
-export default function ReviewCard({ card, label, revealed, again, now, enterDelay, cardRef, answerRef }: ReviewCardProps) {
+export default function ReviewCard({ card, label, revealed, again, now, enterDelay, cardRef, answerRef, frontId }: ReviewCardProps) {
   const family = familyFor(card.subject).name
   const subject = subjectOf(card.subject)
   const quiz = card.sourceQuiz ? `from your ${stripQuiz(card.sourceQuiz)} quiz` : ''
@@ -147,7 +149,7 @@ export default function ReviewCard({ card, label, revealed, again, now, enterDel
         role={qOver ? 'region' : undefined}
       >
         <div className="rv-qt">
-          <p className={`rv-front ${frontSize(text)}`}><LatexText>{text}</LatexText></p>
+          <p id={frontId} className={`rv-front ${frontSize(text)}`}><LatexText>{text}</LatexText></p>
           {credit && <p className="rv-credit">{credit}</p>}
         </div>
         {card.front_image_url ? (

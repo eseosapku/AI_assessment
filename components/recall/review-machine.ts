@@ -22,6 +22,8 @@ export type ReviewState = {
   again: string[]
   /** Ended with Stop: what was filed stays filed, the queue stays due. */
   stopped: boolean
+  /** Ratings (indexes into log) that didn't save even after a retry: not filed, still due. */
+  unsaved: number[]
 }
 
 export type ReviewEvent =
@@ -29,15 +31,18 @@ export type ReviewEvent =
   | { type: 'RATE'; rating: RecallRatingValue; key: string }
   | { type: 'LANDED' }
   | { type: 'STOP' }
+  /** The rating at log[index] didn't save, even after a retry. */
+  | { type: 'UNSAVED'; index: number }
 
 export function startReview(ids: readonly string[]): ReviewState {
   const queue = [...ids]
-  return { phase: queue.length ? 'question' : 'done', queue, rated: 0, flying: null, log: [], again: [], stopped: false }
+  return { phase: queue.length ? 'question' : 'done', queue, rated: 0, flying: null, log: [], again: [], stopped: false, unsaved: [] }
 }
 
 /**
  * SHOW only from a question. RATE only from an answer: a second press while the card hops, or a key before the
  * answer shows, changes nothing (one rating per card). LANDED only while hopping. STOP from anywhere but done.
+ * UNSAVED from anywhere (a save can fail after the session ends), once per rating.
  * Unchanged events return the same object, so React skips the render.
  */
 export function reviewMachine(s: ReviewState, e: ReviewEvent): ReviewState {
@@ -64,6 +69,9 @@ export function reviewMachine(s: ReviewState, e: ReviewEvent): ReviewState {
       return { ...s, phase: s.queue.length ? 'question' : 'done', flying: null }
     case 'STOP':
       return s.phase === 'done' ? s : { ...s, phase: 'done', flying: null, stopped: true }
+    case 'UNSAVED':
+      if (!s.log[e.index] || s.unsaved.includes(e.index)) return s
+      return { ...s, unsaved: [...s.unsaved, e.index] }
     default:
       return s
   }
@@ -79,23 +87,37 @@ export function reviewCount(s: ReviewState): { at: number; total: number } {
 export function filedCounts(s: ReviewState): Record<string, number> {
   const out: Record<string, number> = {}
   const inAir = s.phase === 'hopping' ? s.flying : null
-  for (const f of s.log) {
-    if (f === inAir || f.rating === 1) continue
+  for (const [i, f] of s.log.entries()) {
+    if (f === inAir || f.rating === 1 || s.unsaved.includes(i)) continue
     out[f.key] = (out[f.key] ?? 0) + 1
   }
   return out
 }
 
+/** Ratings that took a card off Today but didn't save: the card is still due, so Today counts it again. */
+export function unsavedOffToday(s: ReviewState): number {
+  return s.unsaved.filter((i) => s.log[i] && s.log[i].rating !== 1).length
+}
+
 const rank = (key: string) => (key === 'today' ? 0 : key === 'later' ? 2 : key === 'kept' ? 3 : 1)
 
-/** Where the cards went, for the done screen: each card once, at its last pile, in the strip's order. */
-export function wentSummary(s: ReviewState): { cards: number; again: number; piles: { key: string; count: number }[] } {
-  const last = new Map<string, string>()
-  for (const f of s.log) if (f.rating !== 1) last.set(f.id, f.key)
+/**
+ * Where the cards went, for the done screen: each card once, at its last pile, in the strip's order. A card whose
+ * last rating didn't save is counted in `unsaved`, not filed.
+ */
+export function wentSummary(s: ReviewState): { cards: number; again: number; unsaved: number; piles: { key: string; count: number }[] } {
+  const last = new Map<string, number>()
+  s.log.forEach((f, i) => { if (f.rating !== 1) last.set(f.id, i) })
+  const filed = new Map<string, string>()
+  let unsaved = 0
+  for (const [id, i] of last) {
+    if (s.unsaved.includes(i)) unsaved += 1
+    else filed.set(id, s.log[i].key)
+  }
   const by = new Map<string, number>()
-  for (const key of last.values()) by.set(key, (by.get(key) ?? 0) + 1)
+  for (const key of filed.values()) by.set(key, (by.get(key) ?? 0) + 1)
   const piles = [...by.entries()]
     .map(([key, count]) => ({ key, count }))
     .sort((a, b) => rank(a.key) - rank(b.key) || a.key.localeCompare(b.key))
-  return { cards: last.size, again: s.again.filter((id) => last.has(id)).length, piles }
+  return { cards: filed.size, again: s.again.filter((id) => filed.has(id)).length, unsaved, piles }
 }
