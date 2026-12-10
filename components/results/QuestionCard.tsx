@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import ExamFigure from '@/components/ExamFigure'
+import QuestionText from '@/components/QuestionText'
 import ReportQuestionButton from '@/components/assessment/ReportQuestionButton'
 import GapTile from '@/components/tiles/GapTile'
 import { LatexText as L } from '@/lib/latex-text'
@@ -80,7 +81,7 @@ function McqAnswer({ row }: { row: ResultsQuestion }) {
                 )}
               </span>
               <span className="rs-ot">
-                <L>{opt}</L>
+                <QuestionText>{opt}</QuestionText>
               </span>
               {mine ? (
                 <em className={`rs-who ${right ? 'rs-r' : 'rs-w'}`}>{right ? 'Your answer, right' : 'Your answer'}</em>
@@ -301,7 +302,7 @@ export default function QuestionCard({ row, model, tile, hidden, report }: Quest
           </p>
         )}
         <p className="rs-stem">
-          <L>{q.question}</L>
+          <QuestionText>{q.question}</QuestionText>
         </p>
 
         {answer}

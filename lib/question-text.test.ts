@@ -19,3 +19,11 @@ describe('options the model typed into the question text', () => {
     expect(stripAppendedOptions('What is x$?$')).toBe('What is x?')
   })
 })
+
+describe('a call in code that passes (A)', () => {
+  it('is not taken for the start of an option list', () => {
+    // The quiz page cut this to "... CALL Double": everything from the first "(A)" went.
+    const stem = 'Study this pseudocode.\nA ← 5\nCALL Double(A)\nOUTPUT A\nWhat value is output?'
+    expect(stripAppendedOptions(stem)).toBe(stem)
+  })
+})

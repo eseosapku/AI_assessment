@@ -16,8 +16,9 @@ import { isCompositionQuestion } from '@/lib/slot-shape'
 import { stripPrintedMarks } from '@/lib/demand-variety'
 import type { InteractiveAnswer, InteractiveQuestion, InteractiveGrade } from '@/types/interactive'
 import { createAiJob, triggerAiJobExecution, waitForAiJob } from '@/lib/client-ai-jobs'
-import { LatexText as L } from '@/lib/latex-text'
 import ScenarioText from '@/components/ScenarioText'
+import QuestionText from '@/components/QuestionText'
+import { stripAppendedOptions } from '@/lib/question-text'
 import type { FigureGroupMeta } from '@/lib/assessment-figure-groups'
 import QuizPassage from '@/components/quiz/QuizPassage'
 import { RuledAnswer } from '@/components/quiz/RuledAnswer'
@@ -464,8 +465,10 @@ function AssessmentPageClient() {
           return
         }
         if (!isInteractive(q)) {
-          q.question = q.question.replace(/\s*[\(\[]\s*[Aa]\s*[\)\]]\s*[\s\S]*$/, '').trim()
-          q.question = q.question.replace(/\$\?\$/g, '?')
+          // Only a real appended A, B, C list comes off. Cutting at the first
+          // "(A)" turned "CALL Double(A)\nOUTPUT A\nWhat value is output?" into
+          // "CALL Double", and "In panel (a), ..." into "In panel".
+          q.question = stripAppendedOptions(q.question)
         }
       })
       fixMcqAnswers(assessmentData.questions)
@@ -1453,7 +1456,7 @@ function AssessmentPageClient() {
             {OPTION_LETTERS[index] ?? index + 1}
           </span>
           <span className={sit.optx}>
-            <L>{option}</L>
+            <QuestionText>{option}</QuestionText>
           </span>
         </button>
       )
@@ -1768,7 +1771,7 @@ function AssessmentPageClient() {
                                   id={n === 0 && !('scenario' in question && question.scenario) ? `question-text-${currentQuestion}` : `question-text-${index}`}
                                   className={sit.partStem}
                                 >
-                                  <L>{stripPrintedMarks(partQuestion.question)}</L>
+                                  <QuestionText>{stripPrintedMarks(partQuestion.question)}</QuestionText>
                                 </h3>
                                 {written && writtenBox(partQuestion as LongFormQuestion, index, 4)}
                                 {!written && !interactive && 'options' in partQuestion && (
@@ -1806,7 +1809,7 @@ function AssessmentPageClient() {
                         generation learned to remove "[2]" still carries it. */}
                     {!showPartsTogether && (
                       <h2 id={`question-text-${currentQuestion}`} className={stemClass}>
-                        <L>{stripPrintedMarks(isCurrentInteractive && question.kind === 'fill_blank' ? (question as InteractiveQuestion & { kind: 'fill_blank' }).question : question.question)}</L>
+                        <QuestionText>{stripPrintedMarks(isCurrentInteractive && question.kind === 'fill_blank' ? (question as InteractiveQuestion & { kind: 'fill_blank' }).question : question.question)}</QuestionText>
                       </h2>
                     )}
 

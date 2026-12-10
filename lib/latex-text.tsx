@@ -22,11 +22,37 @@ export function wrapInlineMath(value: unknown): string {
     return `$${text}$`
   }
 
+  // Names from code are set aside first. CHECK_RECORDS was read as maths and
+  // drawn as CHECK with a subscript R, then "ECORDS" in italics.
+  const names: string[] = []
+  const guarded = text.replace(CODE_NAME, (token) => {
+    if (!isCodeName(token)) return token
+    names.push(token)
+    return NAME_MARK + String.fromCharCode(0xe100 + names.length - 1)
+  })
+
   // Within prose, wrap isolated math tokens only.
-  return text.replace(
+  const wrapped = guarded.replace(
     /\\[a-zA-Z]+(?:\{[^{}]*\})*(?:\{[^{}]*\})*|\([^)]{1,50}\)\^[{]?[0-9a-zA-Z+\-]+[}]?|\b[A-Za-z0-9]+(?:\^|_)[{]?[0-9a-zA-Z+\-]+[}]?/g,
     (match) => `$${match}$`,
   )
+  return names.length
+    ? wrapped.replace(/([-])/g, (_m, c: string) => names[c.charCodeAt(0) - 0xe100])
+    : wrapped
+}
+
+/** snake_case and SCREAMING_SNAKE words: READ_RECORD, total_count, x_1, H_2O. */
+const CODE_NAME = /\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b/g
+/** Private-use characters stand in for a set-aside name; nothing typed uses them. */
+const NAME_MARK = ''
+
+/**
+ * A name, not a subscript: some part after an underscore has two or more
+ * letters. V_R, x_1 and H_2O stay maths; READ_RECORD and total_count do not.
+ * (KaTeX subscripts one character anyway, so v_max was never drawn right.)
+ */
+function isCodeName(token: string): boolean {
+  return token.split('_').slice(1).some((part) => (part.match(/[A-Za-z]/g) ?? []).length >= 2)
 }
 
 /**

@@ -59,8 +59,16 @@ export function dropRepeatedSentences(stem: unknown): string {
   const text = String(stem ?? '').trim()
   if (!text) return ''
 
-  const sentences = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean)
-  if (sentences.length < 2) return text
+  // Each sentence keeps the whitespace that came before it. Rejoining with a
+  // space flattened code: "... by value.\n\nPROCEDURE Double(X : INTEGER)"
+  // reached the student as one line.
+  const parts = text.split(/(?<=[.!?])(\s+)/)
+  const pieces: { s: string; before: string }[] = []
+  for (let i = 0; i < parts.length; i += 2) {
+    const s = parts[i].trim()
+    if (s) pieces.push({ s, before: i === 0 ? '' : parts[i - 1] })
+  }
+  if (pieces.length < 2) return text
 
   const content = (s: string) =>
     new Set(
@@ -68,10 +76,11 @@ export function dropRepeatedSentences(stem: unknown): string {
     )
 
   const keptText: string[] = []
+  const keptBefore: string[] = []
   const keptWords: Set<string>[] = []
   const asks = (s: string) => !asksNothing(s)
 
-  for (const s of sentences) {
+  for (const { s, before } of pieces) {
     const words = content(s)
 
     // Few content words ("Look at the graph.") — only a repeat word for word,
@@ -79,6 +88,7 @@ export function dropRepeatedSentences(stem: unknown): string {
     if (words.size < 3) {
       if (keptText.some((k) => k.toLowerCase() === s.toLowerCase())) continue
       keptText.push(s)
+      keptBefore.push(before)
       keptWords.push(words)
       continue
     }
@@ -100,9 +110,10 @@ export function dropRepeatedSentences(stem: unknown): string {
     })
     if (already) continue
     keptText.push(s)
+    keptBefore.push(before)
     keptWords.push(words)
   }
-  return keptText.join(' ')
+  return keptText.map((s, i) => (i === 0 ? '' : keptBefore[i]) + s).join('')
 }
 
 /** "(b)" and "(ii)" belong to the paper's numbering, not inside a sentence. */
@@ -112,7 +123,9 @@ export function stripPartLabels(stem: unknown): string {
     // time this runs the stem should carry none at all.
     .replace(/(?<=[.!?])\s*\((?:[a-z]|i{1,3}|iv|v)\)\s*/gi, ' ')
     .replace(/^\s*\((?:[a-z]|i{1,3}|iv|v)\)\s*/i, '')
-    .replace(/\s{2,}/g, ' ')
+    // Spaces left where a label came out. Not a newline or an indent: those
+    // are the layout of code, and squeezing them put a whole program on one line.
+    .replace(/(?<=\S)[ \t]{2,}/g, ' ')
     .trim()
 }
 
@@ -205,10 +218,14 @@ export function dropRepeatedScenarios<T extends TidyQuestion>(questions: readonl
       used.add(key)
       return q
     }
+    // Everything after the opener, exactly as written: rejoining the rest with
+    // spaces flattened any code under the scenario.
     const text = String(q?.question ?? '').trim()
-    const sentences = text.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean)
-    if (sentences.length < 2) return q
-    return { ...q, question: sentences.slice(1).join(' ') }
+    const end = /(?<=[.!?])\s+/.exec(text)
+    if (!end) return q
+    const rest = text.slice(end.index + end[0].length)
+    if (!rest.trim()) return q
+    return { ...q, question: rest }
   })
 }
 

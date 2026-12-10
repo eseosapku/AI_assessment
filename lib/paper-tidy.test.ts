@@ -175,3 +175,31 @@ describe('a scenario the paper has already set', () => {
     expect(dropRepeatedScenarios(rows).map((r) => r.question)).toEqual(rows.map((r) => r.question))
   })
 })
+
+describe('code in a stem', () => {
+  // A Computer Science quiz shipped this as "... by value. PROCEDURE Double(X : INTEGER) X ← X * 2
+  // ENDPROCEDURE A ← 5 ...": the tidy-up rejoined sentences with spaces and squeezed every
+  // indent and blank line to one space, so the program lost its shape.
+  const program = 'Study this pseudocode, in which the parameter is passed by value.\n\nPROCEDURE Double(X : INTEGER)\n    X ← X * 2\nENDPROCEDURE\n\nA ← 5\nCALL Double(A)\nOUTPUT A\n\nWhat value is output?'
+
+  it('keeps its line breaks, blank lines and indentation', () => {
+    expect(tidyPaper([{ question: program }]).questions[0].question).toBe(program)
+  })
+
+  it('drops a repeated sentence without joining the lines around it', () => {
+    const stem = 'Look at the code.\nLook at the code.\nIF X > 1 THEN\n    OUTPUT X\nENDIF'
+    expect(dropRepeatedSentences(stem)).toBe('Look at the code.\nIF X > 1 THEN\n    OUTPUT X\nENDIF')
+  })
+
+  it('takes out a part label and keeps the indentation', () => {
+    expect(stripPartLabels('Trace the loop. (b) FOR i ← 1 TO 3\n    OUTPUT i\nNEXT i')).toBe('Trace the loop. FOR i ← 1 TO 3\n    OUTPUT i\nNEXT i')
+  })
+
+  it('removes a restated scenario and leaves the code under it as it was', () => {
+    const opener = 'A school stores the marks of every student in a file.'
+    const code = 'Explain what this does.\nFOR i ← 1 TO 3\n    OUTPUT Mark[i]\nNEXT i'
+    const paper = [1, 2, 3].map(() => ({ question: `${opener} ${code}` }))
+    const out = dropRepeatedScenarios(paper)
+    expect(out[1].question).toBe(code)
+  })
+})
