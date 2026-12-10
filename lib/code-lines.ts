@@ -27,6 +27,7 @@ const LOWER_KEYWORD =
 function isCodeLine(line: string): boolean {
   const t = line.trim()
   if (!t) return false
+  if (/^(?:[-*•]|\d{1,2}[.)])\s/.test(t)) return false // a list item, indented or not
   if (/^(?:\t| {2,})\S/.test(line)) return true // indented under something
   if (UPPER_KEYWORD.test(t) || LOWER_KEYWORD.test(t)) return true
   if (/\S\s*(?:←|<-|:=)\s*\S/.test(t)) return true // pseudocode assignment

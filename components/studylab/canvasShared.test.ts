@@ -24,3 +24,21 @@ describe('punctuation after a formula', () => {
     expect(html).not.toContain('>. Then')
   })
 })
+
+describe('code in a card', () => {
+  // Card text drops line breaks and reads *...* as a highlighted term, so a program
+  // in a check question ran onto one line with a bold patch between two "*" signs.
+  const prompt = 'What does this print?\nTotal ← 2 * 3 * Rate\nTotal ← Total * 4\nOUTPUT Total'
+
+  it('keeps its lines in a code block, with no highlight between the * signs', () => {
+    const html = renderToStaticMarkup(createElement(SafeLatex, null, prompt))
+    expect(html).toMatch(/<span[^>]*whitespace-pre-wrap[^>]*font-mono[^>]*>Total ← 2 \* 3 \* Rate\nTotal ← Total \* 4\nOUTPUT Total<\/span>/)
+    expect(html).not.toContain('<strong')
+    expect(html).toContain('What does this print?')
+  })
+
+  it('leaves ordinary card text exactly as before', () => {
+    const plain = 'The *operating system* links hardware and software.'
+    expect(renderToStaticMarkup(createElement(SafeLatex, null, plain))).toContain('<strong class="text-ss-accent">operating system</strong>')
+  })
+})

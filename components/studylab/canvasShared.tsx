@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { StudyNodeData } from '@/lib/studylab/types'
 import { toDollarMath } from '@/lib/studylab/mathText'
 import { splitGlossary } from '@/lib/studylab/glossary'
+import { splitCode } from '@/lib/code-lines'
 import { GlossaryTerm } from './GlossaryTerm'
 
 // Shared canvas primitives used by both the static node renderers (canvasNodes)
@@ -48,6 +49,27 @@ export function SafeLatex({ children }: { children?: unknown }) {
   if (children == null) return null
   const raw = typeof children === 'string' ? children : String(children)
   if (!raw) return null
+  // A program in the text keeps its lines and indents, and skips the emphasis and
+  // maths below: drawn as prose it ran onto one line, and "2 * 3 * Rate" put
+  // "3" in a highlight. Only two or more lines of real code count (lib/code-lines).
+  const segments = raw.includes('\n') ? splitCode(raw) : null
+  if (segments?.some((segment) => segment.kind === 'code')) {
+    return (
+      <>
+        {segments.map((segment, i) =>
+          segment.kind === 'code' ? (
+            <span key={i} translate="no" className="my-2 block whitespace-pre-wrap rounded-xl bg-ss-ink p-2.5 text-left font-mono text-[12px] font-normal leading-relaxed text-ss-panel">
+              {segment.text}
+            </span>
+          ) : (
+            <span key={i} className="block">
+              <SafeLatex>{segment.text}</SafeLatex>
+            </span>
+          ),
+        )}
+      </>
+    )
+  }
   const parts = splitGlossary(raw)
   if (parts.length === 1 && parts[0].kind === 'text') return <LatexText text={parts[0].text} />
   return (

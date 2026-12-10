@@ -29,6 +29,13 @@ describe('code inside question text', () => {
     expect(splitCode('One line with no code in it.')).toEqual([{ kind: 'text', text: 'One line with no code in it.' }])
   })
 
+  it('leaves a bulleted list alone, even an indented one', () => {
+    const list = 'The OS does three jobs:\n  - manages memory\n  - schedules processes\n  - handles files'
+    expect(splitCode(list)).toEqual([{ kind: 'text', text: list }])
+    const numbered = 'Steps:\n  1. Read the record\n  2. Check it'
+    expect(splitCode(numbered)).toEqual([{ kind: 'text', text: numbered }])
+  })
+
   it('needs two lines of code before it draws a code block', () => {
     const stem = 'Consider this line.\nOUTPUT A\nWhat is shown?'
     expect(splitCode(stem)).toEqual([{ kind: 'text', text: stem }])
