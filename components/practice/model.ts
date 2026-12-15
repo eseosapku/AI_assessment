@@ -131,6 +131,19 @@ export function mixPicks(book: CatalogBook, max = 5): CatalogChapter[] {
   return (gaps.length ? gaps : book.chapters.filter((c) => toneOf(c) === 'shaky')).slice(0, max)
 }
 
+/**
+ * A first check on a book: up to `max` chapters spread evenly from its first to its last,
+ * so ten questions touch the whole book rather than its opening chapters.
+ */
+export function spreadPicks<T>(chapters: T[], max = 5): T[] {
+  const n = chapters.length
+  if (n <= max) return [...chapters]
+  if (max <= 1) return chapters.slice(0, Math.max(0, max))
+  const at = new Set<number>()
+  for (let i = 0; i < max; i++) at.add(Math.round((i * (n - 1)) / (max - 1)))
+  return [...at].sort((a, b) => a - b).map((i) => chapters[i])
+}
+
 /** The subject's book to mix from: the one with the most gaps. */
 export function mixBook(subject: Subject): CatalogBook | null {
   return [...subject.books].sort((a, b) => b.chapters.filter((c) => c.gap).length - a.chapters.filter((c) => c.gap).length)[0] ?? null

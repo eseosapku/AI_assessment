@@ -17,6 +17,7 @@ import {
   type WeakArea,
 } from '@/lib/assessment-weak-areas'
 import { hasAnyStoredResponse, mcqResponse } from '@/lib/result-review'
+import { GAP_BELOW, SOLID_FROM } from '@/lib/studylab/mastery-latest'
 import { alignReviewExplanation } from '@/lib/review-explanation'
 import { delexicaliseExplanation } from '@/lib/answer-position'
 import { navLabels } from '@/lib/exam-parts'
@@ -99,8 +100,17 @@ export interface ResultsQuestion {
   interactiveGrade: InteractiveGrade | null
 }
 
+/** The Gap Map's own bands (lib/studylab/mastery-latest): solid from 80%, gap under 50%, shaky between. */
+export type TileBand = 'solid' | 'shaky' | 'gap' | 'pending'
+
 export interface GapTileModel {
   label: string
+  band: TileBand
+  /** Marks lost on this topic. */
+  lost: number
+  /** The chapter (topics.topic_id) and section its questions were tagged with, when they were. */
+  topicId: number | null
+  subtopicId: number | null
   /** One entry per mark, in paper order: true where it was earned. */
   set: boolean[]
   marks: number
@@ -109,7 +119,7 @@ export interface GapTileModel {
   questions: string[]
   /** The app's per-question average, 0..100 (lib/assessment-weak-areas). */
   accuracy: number
-  /** Below the 70% line: a gap to fix. */
+  /** Under the Gap Map's 50% line. */
   isGap: boolean
   whole: boolean
 }
@@ -145,8 +155,11 @@ export interface ResultsModel {
   byKind: Record<QuestionKind, KindTally>
   /** Every topic on the paper, in the order it first appears. */
   tiles: GapTileModel[]
-  /** The topics under 70%, weakest first (the Gap Map's own rule). */
+  /** The topics under the Gap Map's 50% line, weakest first. */
   gaps: WeakArea[]
+  /** Gap and shaky topics, most marks lost first: what to mend, in order. */
+  toMend: GapTileModel[]
+  counts: { solid: number; shaky: number; gap: number }
   /** Marks lost, across the whole paper. */
   lostMarks: number
   feedbackText: string
@@ -401,8 +414,9 @@ export function buildResultsModel(input: ModelInput): ResultsModel {
     credit: r.kind === 'mcq' ? r.earned : creditFromMarks(r.status === 'pending' ? 0 : r.earned, r.marks),
   }))
   const areas = summarizeWeakAreas(outcomes)
-  const gaps = pickProblemAreas(areas)
+  const gaps = pickProblemAreas(areas, GAP_BELOW)
   const accuracyOf = new Map(areas.map((a) => [a.label, a.accuracy]))
+  const pendingTopics = new Set(rows.filter((r) => r.status === 'pending').map((r) => r.topic))
 
   const tileOrder: string[] = []
   const tileRows = new Map<string, ResultsQuestion[]>()
@@ -420,17 +434,37 @@ export function buildResultsModel(input: ModelInput): ResultsModel {
     const marks = set.length
     const earned = set.filter(Boolean).length
     const accuracy = accuracyOf.get(label) ?? 0
+    const band: TileBand = pendingTopics.has(label) ? 'pending' : accuracy >= SOLID_FROM ? 'solid' : accuracy >= GAP_BELOW ? 'shaky' : 'gap'
+    const idOf = (key: 'topic_id' | 'subtopic_id') => {
+      for (const r of qs) {
+        const n = Number(r.q[key])
+        if (Number.isInteger(n) && n > 0) return n
+      }
+      return null
+    }
     return {
       label,
+      band,
+      lost: qs.filter((r) => r.status !== 'pending').reduce((t, r) => t + r.marks - r.earned, 0),
+      topicId: idOf('topic_id'),
+      subtopicId: idOf('subtopic_id'),
       set,
       marks,
       earned,
       questions: qs.map((r) => r.label),
       accuracy,
-      isGap: accuracy < 70,
+      isGap: band === 'gap',
       whole: earned === marks,
     }
   })
+  const toMend = tiles
+    .filter((t) => t.band === 'gap' || t.band === 'shaky')
+    .sort((a, b) => b.lost - a.lost || a.accuracy - b.accuracy)
+  const counts = {
+    solid: tiles.filter((t) => t.band === 'solid').length,
+    shaky: tiles.filter((t) => t.band === 'shaky').length,
+    gap: tiles.filter((t) => t.band === 'gap').length,
+  }
 
   const totalMarks = rows.reduce((t, r) => t + r.marks, 0)
   const earnedMarks = rows.reduce((t, r) => t + r.earned, 0)
@@ -476,6 +510,8 @@ export function buildResultsModel(input: ModelInput): ResultsModel {
     byKind,
     tiles,
     gaps,
+    toMend,
+    counts,
     lostMarks: pending ? rows.filter((r) => r.status !== 'pending').reduce((t, r) => t + r.marks - r.earned, 0) : totalMarks - earnedMarks,
     feedbackText,
     feedback: parseFeedbackCards(feedbackText),
@@ -487,7 +523,7 @@ export function buildResultsModel(input: ModelInput): ResultsModel {
     }),
     assessmentId: input.assessmentId ?? null,
     resultId: input.resultId ?? null,
-    gapMapHref: gapMapHref(input.subject, gaps[0]?.label, input.assessmentId),
+    gapMapHref: gapMapHref(input.subject, toMend[0]?.label, input.assessmentId),
   }
 }
 
@@ -604,31 +640,43 @@ export function modelFromQuizAttempt(input: QuizAttemptInput): ResultsModel {
   })
 }
 
-// ── What Kana says over the shelf ────────────────────────────────────────────
+// ── What Kana says above the result ─────────────────────────────────────────
 
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`
+/** A part of Kana's line: plain words, or a topic set in bold. */
+export type KanaPart = string | { b: string }
+
+/**
+ * Kana's one line: what went well, then where the marks went. Specific, never
+ * a pep talk (chess.com's coach line, research 2026-12-15).
+ */
+export function kanaVerdict(model: ResultsModel, audience: 'student' | 'teacher' = 'student'): KanaPart[] {
+  const they = audience === 'teacher'
+  if (!model.hasResponses) return ['This paper was handed in without answers, so there is nothing to mark yet.']
+  if (model.pending) return [they ? 'I’m still marking their written answers. The result fills in as soon as I’m done.' : 'I’m still marking your written answers. Your result fills in as soon as I’m done.']
+  if (model.lostMarks === 0) return [they ? 'Full marks. Every topic on this paper is solid.' : 'Full marks. Every topic on this paper is solid, well done.']
+
+  const out: KanaPart[] = []
+  // The topic they knew best: full marks, the most marks of those.
+  const best = model.tiles.filter((t) => t.whole && t.marks > 0).sort((a, b) => b.marks - a.marks)[0]
+  if (best) out.push(they ? 'They got every mark on ' : 'You got every mark on ', { b: best.label }, '. ')
+
+  // Where the marks went: the topic (or the topics, when they tie) that lost the most of them.
+  const losing = model.tiles.filter((t) => t.lost > 0).sort((a, b) => b.lost - a.lost || a.accuracy - b.accuracy)
+  if (!losing.length) return out.length ? out : ['Nearly there.']
+  const top = losing.filter((t) => t.lost === losing[0].lost).slice(0, 3)
+  const names: KanaPart[] = []
+  top.forEach((t, i) => {
+    if (i > 0) names.push(i === top.length - 1 ? ' and ' : ', ')
+    names.push({ b: t.label })
+  })
+  const whose = they ? 'their' : 'your'
+  if (losing.length === 1) out.push(`${they ? 'Their' : 'Your'} only lost marks were on `, ...names, '.')
+  else if (top.length === 1 && top[0].lost * 2 >= model.lostMarks) out.push(`Most of ${whose} lost marks were on `, ...names, '.')
+  else out.push(`${they ? 'They' : 'You'} lost the most marks on `, ...names, '.')
+  return out
 }
 
-/** Kana's line over the gaps, from the student's side (or a teacher's). */
+/** Kana's line as plain text (screen readers, tests). */
 export function kanaLine(model: ResultsModel, audience: 'student' | 'teacher' = 'student'): string {
-  if (!model.hasResponses) return 'This paper was handed in without answers, so there is nothing to mark yet.'
-  if (model.pending) return 'I’m still marking the written answers. The gaps fill in as soon as I’m done.'
-  const set = model.earnedMarks
-  const lost = model.lostMarks
-  const you = audience === 'teacher' ? 'They' : 'You'
-  if (lost === 0) return audience === 'teacher' ? 'Every piece is set. Not one gap on this paper.' : 'Every piece is set. Not one gap on this paper, well done.'
-  const isAre = lost === 1 ? 'is' : 'are'
-  const opening = `${you} set ${plural(set, 'piece')}. ${lost} ${isAre} missing`
-  const gaps = model.gaps
-  if (gaps.length === 0) return `${opening}, but no topic fell below 70%, so there are no gaps to fix.`
-  const first = gaps[0]
-  const tile = model.tiles.find((t) => t.label === first.label)
-  const every = tile && tile.earned === 0 && tile.marks > 1 ? (tile.marks === 2 ? ', where both pieces are missing' : ', where every piece is missing') : ''
-  // "across 4 gaps" only when every missing piece is in a gap; a lost mark in
-  // a topic still above 70% is not one of them.
-  const missingInGaps = model.tiles.filter((t) => t.isGap).reduce((s, t) => s + t.marks - t.earned, 0)
-  const across = missingInGaps === lost ? `, across ${plural(gaps.length, 'gap')}` : `. ${plural(gaps.length, 'gap')} to fix`
-  const start = audience === 'teacher' ? `The place to start is ${first.label}` : `Let’s start with ${first.label}`
-  return `${opening}${across}. ${start}${every}.`
+  return kanaVerdict(model, audience).map((p) => (typeof p === 'string' ? p : p.b)).join('')
 }

@@ -116,17 +116,26 @@ describe('buildResultsModel: marks counting', () => {
     expect(photo.set).toEqual([true, false, false])
   })
 
-  it('groups gaps by the 70% rule on per-question credit, weakest first', () => {
-    // Electricity is 3 marks of 3? No: Q3 2/2 and Q4 0/1 average 50%, a gap,
-    // even though 2 of its 3 marks are set.
+  it('bands topics the way the Gap Map does: a gap under 50%, shaky to 79%, solid from 80%', () => {
+    // Electricity: Q3 2/2 and Q4 0/1 average 50% on per-question credit, so shaky, not a gap.
     expect(m.gaps.map((g) => [g.label, g.accuracy])).toEqual([
       ['Enzymes', 0],
       ['Forces and motion', 0],
       ['Photosynthesis', 33],
-      ['Electricity', 50],
     ])
-    expect(m.tiles.filter((t) => t.isGap).map((t) => t.label).sort()).toEqual(['Electricity', 'Enzymes', 'Forces and motion', 'Photosynthesis'])
-    expect(m.tiles.find((t) => t.label === 'Cells')!.whole).toBe(true)
+    expect(m.tiles.filter((t) => t.isGap).map((t) => t.label).sort()).toEqual(['Enzymes', 'Forces and motion', 'Photosynthesis'])
+    expect(m.tiles.find((t) => t.label === 'Electricity')!.band).toBe('shaky')
+    expect(m.tiles.find((t) => t.label === 'Cells')!).toMatchObject({ whole: true, band: 'solid' })
+    expect(m.counts).toEqual({ solid: 4, shaky: 1, gap: 3 })
+  })
+
+  it('orders what to mend by marks lost, then the weaker topic', () => {
+    expect(m.toMend.map((t) => [t.label, t.lost])).toEqual([
+      ['Enzymes', 2],
+      ['Photosynthesis', 2],
+      ['Forces and motion', 1],
+      ['Electricity', 1],
+    ])
   })
 
   it('links the Gap Map to the weakest gap and this paper', () => {
@@ -134,8 +143,9 @@ describe('buildResultsModel: marks counting', () => {
     expect(withId.gapMapHref).toBe('/studylab/gap-map?subject=Science&focus=Enzymes&assessment=abc')
   })
 
-  it('has Kana name the gaps and where to start', () => {
-    expect(kanaLine(m)).toBe('You set 7 pieces. 6 are missing, across 4 gaps. Let’s start with Enzymes, where both pieces are missing.')
+  it('has Kana say what went well and where the marks went, naming a tie', () => {
+    expect(kanaLine(m)).toBe('You got every mark on Cells. You lost the most marks on Enzymes and Photosynthesis.')
+    expect(kanaLine(m, 'teacher')).toBe('They got every mark on Cells. They lost the most marks on Enzymes and Photosynthesis.')
   })
 })
 
@@ -187,12 +197,34 @@ describe('buildResultsModel: edge cases', () => {
     expect(m.grade).toBe('B+')
   })
 
-  it('says there are no gaps when every topic is above 70%', () => {
+  it('calls a topic at 75% shaky, not a gap, and still offers it to mend', () => {
     const qs = [mcq('A'), mcq('A'), mcq('A'), mcq('A')]
     const m = buildResultsModel({ questions: qs, mcqAnswers: { 0: 1, 1: 1, 2: 1, 3: 0 }, title: 'x', subject: 's' })
     expect(m.gaps).toEqual([])
-    expect(kanaLine(m)).toBe('You set 3 pieces. 1 is missing, but no topic fell below 70%, so there are no gaps to fix.')
+    expect(m.tiles[0].band).toBe('shaky')
+    expect(m.toMend.map((t) => t.label)).toEqual(['A'])
+    expect(kanaLine(m)).toBe('Your only lost marks were on A.')
+    expect(m.gapMapHref).toBe('/studylab/gap-map?subject=s&focus=A')
+  })
+
+  it('has nothing to mend when every topic is solid', () => {
+    const qs = [mcq('A'), mcq('B')]
+    const m = buildResultsModel({ questions: qs, mcqAnswers: { 0: 1, 1: 1 }, title: 'x', subject: 's' })
+    expect(m.toMend).toEqual([])
+    expect(m.counts).toEqual({ solid: 2, shaky: 0, gap: 0 })
+    expect(kanaLine(m)).toMatch(/^Full marks/)
     expect(m.gapMapHref).toBe('/studylab/gap-map?subject=s')
+  })
+
+  it('carries the chapter and section a topic was tagged with', () => {
+    const m = buildResultsModel({ questions: [{ ...mcq('A'), topic_id: 6, subtopic_id: 41 }, mcq('A')], mcqAnswers: { 0: 0, 1: 1 }, title: 'x', subject: 's' })
+    expect(m.tiles[0]).toMatchObject({ topicId: 6, subtopicId: 41 })
+  })
+
+  it('keeps a topic still being marked out of the bands', () => {
+    const m = buildResultsModel({ questions: [mcq('A'), written('B', 2)], mcqAnswers: { 0: 1 }, writtenAnswers: { 1: 'x' }, title: 'x', subject: 's', grading: true })
+    expect(m.tiles.find((t) => t.label === 'B')!.band).toBe('pending')
+    expect(m.toMend).toEqual([])
   })
 
   it('labels exam parts the way the paper did', () => {

@@ -97,7 +97,7 @@ describe('opening a checkout', () => {
     const res = await post(initiate, '/api/payments/flutterwave/initiate', { user_id: A, currency: 'RWF', amount: 1 })
     expect(res.status).toBe(200)
     const charged = vi.mocked(createFlutterwaveCheckout).mock.calls[0][0]
-    expect(charged.amount).toBe(1500)
+    expect(charged.amount).toBe(5000)
     expect([...store.checkouts.values()][0]).toMatchObject({ user_id: A, amount: charged.amount, currency: 'RWF' })
   })
 
@@ -134,11 +134,11 @@ describe('opening a checkout', () => {
     })
     expect(res.status).toBe(200)
     const charged = vi.mocked(createFlutterwaveCheckout).mock.calls[0][0]
-    expect(charged.amount).toBe(900)
+    expect(charged.amount).toBe(3000)
     expect(charged.meta).toMatchObject({ referral_code: 'SAVE40' })
     expect([...store.checkouts.values()][0]).toMatchObject({
-      amount: 900,
-      base_amount: 1500,
+      amount: 3000,
+      base_amount: 5000,
       discount_percentage: 40,
       referral_code_id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
     })

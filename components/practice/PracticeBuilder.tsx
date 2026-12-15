@@ -25,7 +25,7 @@ import { fly } from './fly'
 import { Tab, WAYS, type Way } from './Ways'
 import { usePracticePaper } from './usePracticePaper'
 import { useQuizWriter } from './useQuizWriter'
-import { dueWords, findChapters, kanaLine, mixBook, mixPicks, paperMeta, paperShown, subjectKey, subjectsOf, summarise, topSubjects, type Line, type WaySay } from './model'
+import { dueWords, findChapters, kanaLine, mixBook, mixPicks, paperMeta, paperShown, subjectKey, subjectsOf, spreadPicks, summarise, topSubjects, type Line, type WaySay } from './model'
 import './practice.css'
 
 /** The same model FlowForm writes with. */
@@ -207,8 +207,10 @@ export default function PracticeBuilder() {
     const chapterId = Number(params.get('chapter'))
     const textbookId = Number(params.get('textbook'))
     const mix = params.get('mix')
-    if (!chapterId && !mix) return
-    if (!chapterId && catalog.statesLoading) return
+    // ?spread=<bookId>: the first-time setup's "Check what I already know", chapters from across the book.
+    const spreadId = Number(params.get('spread'))
+    if (!chapterId && !mix && !spreadId) return
+    if (!chapterId && !spreadId && catalog.statesLoading) return
     applied.current = true
     if (chapterId) {
       const has = (b: CatalogBook) => b.chapters.some((c) => c.id === chapterId)
@@ -217,6 +219,12 @@ export default function PracticeBuilder() {
       if (book && chapter) {
         setViewBookId(book.id)
         pp.pick(book, chapter, true)
+      }
+    } else if (spreadId) {
+      const book = books.find((b) => b.id === spreadId)
+      if (book && book.chapters.length) {
+        setViewBookId(book.id)
+        pp.replaceWith(book, spreadPicks(book.chapters))
       }
     } else if (mix) {
       const s = subjects.find((x) => x.key === subjectKey(mix))

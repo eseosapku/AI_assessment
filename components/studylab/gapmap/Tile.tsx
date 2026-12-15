@@ -58,7 +58,7 @@ export function TileChip({ state, className = 'gm-chip' }: { state: ChapterState
  * A glazed chapter tile: its picture on the subject's glaze, a clay edge, and a
  * chipped corner while it has a gap or is shaky. The caller sizes it with `--t`.
  */
-export function TileBody({ chapter, subject, state, className = '' }: { chapter: RackChapter; subject: string; state: ChapterState; className?: string }) {
+export function TileBody({ chapter, subject, state, className = '' }: { chapter: Pick<RackChapter, 'art' | 'ownTopic'>; subject: string; state: ChapterState; className?: string }) {
   return (
     <span className={`gm-tile ss-lesson ${glazeClass(subject, chapter.ownTopic)} s-${state} ${className}`} style={subjectStyle(subject)}>
       <span className="gm-face">

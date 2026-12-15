@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<g fill="none" stroke="#FFFFFF" stroke-width="27" stroke-linejoin="round">
+<circle cx="52" cy="80" r="26"/>
+<circle cx="104" cy="80" r="26"/>
+</g>
+<rect x="65" y="57" width="26" height="48" rx="8" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+<polygon points="62,64 94,64 87,46 69,46" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+<rect x="20" y="53.5" width="27" height="16" rx="8" transform="rotate(-45 33.6 61.6)" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+<g fill="none" stroke="#0C7A6C" stroke-width="15">
+<circle cx="52" cy="80" r="26"/>
+<circle cx="104" cy="80" r="26"/>
+</g>
+<g fill="none" stroke="#0B5F55" stroke-width="4">
+<path d="M52,102 A22,22 0 0 1 74,80"/>
+<path d="M104,102 A22,22 0 0 1 126,80"/>
+</g>
+<g fill="none" stroke="#3FD1B8" stroke-width="4">
+<path d="M22,80 A30,30 0 0 1 52,50"/>
+<path d="M74,80 A30,30 0 0 1 104,50"/>
+</g>
+<g fill="none" stroke="#0B5F55" stroke-width="2">
+<circle cx="52" cy="80" r="18.5"/>
+<circle cx="52" cy="80" r="33.5"/>
+<circle cx="104" cy="80" r="18.5"/>
+<circle cx="104" cy="80" r="33.5"/>
+</g>
+<g fill="none" stroke="#BDEBE1" stroke-width="1.6" stroke-dasharray="5 6">
+<circle cx="52" cy="80" r="26"/>
+<circle cx="104" cy="80" r="26"/>
+</g>
+<g stroke="#BDEBE1" stroke-width="2.5" stroke-linecap="round">
+<line x1="26" y1="73" x2="26" y2="87"/>
+<line x1="130" y1="73" x2="130" y2="87"/>
+</g>
+<g fill="#BDEBE1">
+<polygon points="58,51 58,57 50,54"/>
+<polygon points="98,51 98,57 106,54"/>
+<polygon points="46,103 46,109 54,106"/>
+<polygon points="110,103 110,109 102,106"/>
+<circle cx="52" cy="46.5" r="1.4"/>
+<circle cx="18.5" cy="80" r="1.4"/>
+<circle cx="52" cy="113.5" r="1.4"/>
+<circle cx="104" cy="46.5" r="1.4"/>
+<circle cx="137.5" cy="80" r="1.4"/>
+<circle cx="104" cy="113.5" r="1.4"/>
+</g>
+<polygon points="66,62 90,62 84,50 72,50" fill="#0B5F55" stroke="#0B5F55" stroke-width="2" stroke-linejoin="round"/>
+<rect x="68" y="60" width="20" height="42" rx="6" fill="#0B5F55"/>
+<rect x="72" y="66" width="12" height="24" rx="3" fill="#0C7A6C"/>
+<polyline points="73.5,80 76,80 77.5,73 79.5,85 81.5,77 82.5,80" fill="none" stroke="#F2B632" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#BDEBE1">
+<circle cx="72" cy="64" r="1.2"/>
+<circle cx="84" cy="64" r="1.2"/>
+<circle cx="72" cy="98" r="1.2"/>
+<circle cx="84" cy="98" r="1.2"/>
+<circle cx="75" cy="57" r="1.2"/>
+<circle cx="81" cy="57" r="1.2"/>
+</g>
+<g transform="rotate(-45 33.6 61.6)">
+<rect x="24" y="57" width="19" height="9" rx="4.5" fill="#F2B632"/>
+<rect x="27" y="59.3" width="6" height="4.2" rx="1.5" fill="#B57F12"/>
+<rect x="36.5" y="59.3" width="3.5" height="4.2" rx="1.2" fill="#B57F12"/>
+</g>
+</svg>

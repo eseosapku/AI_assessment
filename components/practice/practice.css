@@ -2,14 +2,14 @@
    every class under .pb-, its tokens mapped onto the app's --ss-* ones. Nothing smaller than 12px; only transform and opacity move. */
 
 /* ---------- tokens ---------- */
-.pb, .pb-spick, .pb-flyer, .hm {
+.pb, .pb-spick, .pb-flyer, .hm, .rs {
   --pb-faint: #6E7983; --pb-accent-ink: #fff; --pb-accent-deep: #1F5F8E; --pb-accent-bar: #B5DCF3; --pb-rule: #B9D3E6; --pb-sky: #E6F2FB;
   --pb-good-w: #E3F5EC; --pb-bad-w: #FDECEA; --pb-bad: #B42318;
   --pb-paper: #FFFEFA; --pb-paper2: #F4F1E8; --pb-prule: #E6ECF0;
   --pb-sheet-sh: 0 0 0 1px rgba(22, 32, 42, .06), 10px 18px 36px rgba(22, 32, 42, .10), 2px 3px 8px rgba(22, 32, 42, .05);
   --pb-pw: 372px; --pb-nav: 86px;
 }
-.dark .pb, .dark .pb-spick, .dark .pb-flyer, .dark .hm {
+.dark .pb, .dark .pb-spick, .dark .pb-flyer, .dark .hm, .dark .rs {
   --pb-faint: #8794A0; --pb-accent-ink: #06202E; --pb-accent-deep: #8FD0F2; --pb-accent-bar: rgba(43, 180, 238, .34); --pb-rule: #3D6A8A; --pb-sky: #0F1C27;
   --pb-good-w: rgba(93, 211, 158, .13); --pb-bad-w: rgba(255, 138, 128, .12); --pb-bad: #FF8A80;
   --pb-paper: #192028; --pb-paper2: #141A21; --pb-prule: rgba(255, 255, 255, .08);

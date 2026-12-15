@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-at="/home/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudySquare: find the gaps in what you know, and close them</title>
+<meta name="description" content="StudySquare finds what you don’t know, teaches it with lessons you can play with, and brings it back until it stays. REB, Cambridge, NERDC, WAEC and JAMB. Two quizzes free, no card.">
+<meta name="theme-color" content="#0c6a9f">
+<link rel="canonical" href="https://www.studysquare.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StudySquare">
+<meta property="og:url" content="https://www.studysquare.org/">
+<meta property="og:title" content="StudySquare: find the gaps in what you know, and close them">
+<meta property="og:description" content="StudySquare finds what you don’t know, teaches it with lessons you can play with, and brings it back until it stays. Two quizzes free, no card.">
+<meta property="og:image" content="https://www.studysquare.org/home/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A wave of StudySquare chapter tiles and the words: Somewhere in here is what you don’t know.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/home/a/studysquare-mark.svg">
+<link rel="preload" href="/home/a/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// someone signed in goes straight to their own page, and old links to the sign-in box go to the new sign-in pages
+// then: computers draw the page live; phones, tablets and old machines get short films of the same thing
+(function(){var d=document.documentElement,q=location.search,m=function(x){return matchMedia(x).matches},c=navigator.connection||{},at=d.dataset.at||'',go=function(u){window.__away=1;location.replace(u)};
+try{sessionStorage.removeItem('ss_home_hop')}catch(e){}
+try{var u=JSON.parse(localStorage.getItem('user')||'null');if(u&&u.id)return go(u.profileComplete===false?'/complete-profile':u.role==='teacher'||localStorage.getItem('ss_onboarding_done:'+u.id)==='1'?'/dashboard':'/welcome')}catch(e){}
+var a=/[?&]auth=(login|signup)(&|$)/.exec(q);if(a)return go('/'+a[1]);
+var o={'#pricing':'#price','#features':'#practice','#how':'#practice','#studylab':'#learn','#exam-prep':'#price'}[location.hash];if(o)history.replaceState(null,'',o);
+var live=/[?&]live/.test(q)||(!/[?&]clips/.test(q)&&!!window.WebGL2RenderingContext&&m('(hover:hover) and (min-width:900px) and (min-aspect-ratio:6/5)')&&!m('(prefers-reduced-motion:reduce)')&&!c.saveData&&!/2g/.test(c.effectiveType||'')&&(navigator.deviceMemory||8)>=4);
+d.className=live?'live':'clips';if(live){window.__list=fetch(at+'d/chapters.json')}})()
+</script>
+<link rel="stylesheet" href="/home/site.css">
+</head>
+<body id="top">
+<a class="skip" href="#practice">Skip to what it does</a>
+<header>
+  <a class="logo" href="#top"><img src="/home/a/studysquare-mark.svg" width="30" height="30" alt="">StudySquare</a>
+  <nav aria-label="On this page"><a href="#practice">Practice</a><a href="#gaps">Gap Maps</a><a href="#learn">LearnSpace</a><a href="#recall">Recall</a><a href="#teachers">Teachers</a><a href="#price">Price</a></nav>
+  <a class="login" href="/login">Log in</a><a class="btn" href="/signup">Start free</a>
+</header>
+
+<div id="stage" aria-hidden="true"><picture><source media="(max-aspect-ratio:1/1)" srcset="/home/c/hero-p.avif" type="image/avif"><source media="(max-aspect-ratio:1/1)" srcset="/home/c/hero-p.webp"><source srcset="/home/d/poster-1500.avif 1500w,/home/d/poster-2400.avif 2400w" sizes="135vw" type="image/avif"><img srcset="/home/d/poster-1500.webp 1500w,/home/d/poster-2400.webp 2400w" sizes="135vw" src="/home/d/poster-1500.webp" width="1500" height="931" alt="" fetchpriority="high"></picture><canvas></canvas></div>
+
+<main>
+<section id="hero" style="--h:165">
+  <div class="words big" id="w-hero"><h1>Somewhere in<br>here is what<br>you don’t know.</h1>
+  <p>StudySquare finds it, teaches it,<br>and brings it back until it stays.</p>
+  <div class="act"><a class="btn" href="/signup">Find your gaps</a><span>Two quizzes free. No card.</span></div></div>
+  <div class="clip" data-clip="hero"></div>
+</section>
+
+<section id="practice" style="--h:180">
+  <div class="words" id="w-practice"><h2>Your whole year, chapter by chapter.</h2>
+  <p>Pick your syllabus and class. Put any chapters on a paper and it’s ready in seconds.</p></div>
+  <div class="clip" data-clip="practice" data-alt="Chapter tiles sorted into trays by subject. Two are picked and a practice paper fills in."></div>
+</section>
+
+<section id="quiz">
+  <div class="sheet quiz">
+  <h2>Pick a chapter. Get a quiz from your textbook, marked for you.</h2>
+  <p class="lede">Each quiz is written fresh from the chapters you choose, so no two are the same.</p>
+  <ol class="steps">
+    <li>
+      <div class="pane pick" aria-hidden="true">
+        <p class="pt"><span>Biology</span><span>2 picked</span></p>
+        <ul class="tiles">
+          <li><i><img src="/home/d/t-cells.svg" alt="" width="160" height="160"></i>Cells</li>
+          <li><i><img src="/home/d/t-enzymes.svg" alt="" width="160" height="160"></i>Enzymes</li>
+          <li class="on"><i><img src="/home/d/t-plant-nutrition.svg" alt="" width="160" height="160"></i>Plant nutrition</li>
+          <li><i><img src="/home/d/t-transport-in-plants.svg" alt="" width="160" height="160"></i>Transport in plants</li>
+          <li class="on"><i><img src="/home/d/t-transport-in-animals.svg" alt="" width="160" height="160"></i>Transport in animals</li>
+          <li><i><img src="/home/d/t-diseases-and-immunity.svg" alt="" width="160" height="160"></i>Diseases and immunity</li>
+        </ul>
+        <p class="set"><span class="on">10 questions</span><span>20</span><span>40</span><b>Create</b></p>
+      </div>
+      <h3><span class="n">1</span>Pick your chapters</h3>
+      <p>Choose your syllabus, your class and any chapters, and how many questions you want.</p>
+    </li>
+    <li>
+      <div class="pane paper">
+        <p class="pt"><span>Question 1 of 10</span><span>1 mark</span></p>
+        <p class="stem" id="q-try">A plant is kept in the dark for two days. Then one of its leaves is tested with iodine. What colour does the leaf turn?</p>
+        <div class="abcd" role="group" aria-labelledby="q-try">
+          <button type="button"><span>A</span>Blue-black</button>
+          <button type="button" data-right><span>B</span>Orange-brown</button>
+          <button type="button"><span>C</span>Green</button>
+          <button type="button"><span>D</span>Purple</button>
+        </div>
+        <p class="why" aria-live="polite">Pick one to see if you’re right.</p>
+      </div>
+      <h3><span class="n">2</span>Answer the quiz</h3>
+      <p>Every question comes from the chapters you picked. Try this one.</p>
+    </li>
+    <li>
+      <div class="pane marked">
+        <p class="pt"><span>Question 6</span><b class="score">1 of 3 marks</b></p>
+        <p class="stem">Explain why only the green parts of a variegated leaf turn blue-black with iodine.</p>
+        <p class="said">The green parts have chlorophyll in them, so they go blue-black.</p>
+        <ul class="points">
+          <li class="y"><span class="unseen">Mark given: </span>The green parts have chlorophyll</li>
+          <li class="x"><span class="unseen">Mark missed: </span>Chlorophyll lets them photosynthesise and make starch</li>
+          <li class="x"><span class="unseen">Mark missed: </span>The white parts have no chlorophyll, so no starch</li>
+        </ul>
+        <p class="map"><i><img src="/home/d/t-plant-nutrition.svg" alt="" width="160" height="160"></i><span>Plant nutrition<small>on your Gap Map</small></span><b>Gap</b></p>
+      </div>
+      <h3><span class="n">3</span>See your marks</h3>
+      <p>Written answers are marked point by point. Your Gap Map shows what to fix.</p>
+    </li>
+  </ol>
+  </div>
+</section>
+
+<section id="gaps" style="--h:180">
+  <div class="words" id="w-gaps"><h2>Your Gap Map shows what’s broken.</h2>
+  <p>Every quiz you take updates it. Solid, shaky, or a gap, down to the part of the chapter.</p></div>
+  <div class="clip" data-clip="gap" data-alt="A shelf of chapter tiles. Plant nutrition has a corner broken off and a red tag that says Gap."></div>
+</section>
+
+<section id="learn" style="--h:235">
+  <div class="words" id="w-learn"><h2>LearnSpace teaches it<br>by letting you try it.</h2>
+  <p>Move the lamp. Bend the light. Grow the bean. <br>Kana is beside you the whole way.</p></div>
+  <div id="pads" class="off" role="group" aria-label="Pondweed lesson"><button aria-label="Move the lamp further away" disabled></button><button aria-label="Move the lamp nearer"></button><button aria-label="Less carbon dioxide" disabled></button><button aria-label="More carbon dioxide"></button></div>
+  <p id="lesson-says" class="unseen" aria-live="polite"></p>
+  <div class="clip" data-clip="learn" data-alt="Kana the owl hops along a trail to a lesson where a lamp shines on pondweed in water."></div>
+  <div class="words" id="w-try"><h3 class="task">Go on, try this one.</h3><h3 class="won-says">You got it.</h3>
+  <p class="task">It’s a real lesson. Get the pondweed to 24 bubbles a minute without wasting light or carbon dioxide.</p><p class="won-says">You worked out what was holding the plant back, and nobody had to tell you.</p></div>
+  <div id="try"></div>
+</section>
+
+<section id="closed" style="--h:245">
+  <div class="words" id="w-mend"><h2>Prove it, and the gap closes.</h2>
+  <p>Show you’ve got it and the chapter goes back to solid.</p></div>
+  <div class="clip" data-clip="mend" data-alt="The broken pieces fly back onto the Plant nutrition tile and its tag turns to Solid."></div>
+</section>
+
+<section id="recall" style="--h:375">
+  <div class="words" id="w-recall"><h2>Recall brings it back just before you forget.</h2>
+  <p>Get a card right and it waits longer. Miss it and it’s back today.</p></div>
+  <div class="clip" data-clip="recall" data-alt="Question cards hop along a bench from Today to the day they come back."></div>
+</section>
+
+<section id="teachers" style="--h:150">
+  <div class="words" id="w-teachers"><h2>Set the work. See who did it.</h2>
+  <p>Teachers make a class, invite students, and set a quiz from the syllabus or their own PDF. It comes back marked. <a href="/signup">Start a class</a></p></div>
+  <div class="clip" data-clip="teachers" data-alt="An example class: students’ marked papers hanging on a rail, with empty pegs for the three who haven’t started."></div>
+</section>
+
+<section id="price" style="--h:140">
+  <div class="words" id="w-price"><h2>Made for the exam you’re sitting.</h2>
+  <div id="countries" role="group" aria-label="Your country"><button aria-pressed="true">Rwanda</button><button aria-pressed="false">Nigeria</button><button aria-pressed="false">Uganda</button><button aria-pressed="false">Kenya</button><button aria-pressed="false">Ghana</button><button aria-pressed="false">Somewhere else</button></div>
+  <dl aria-live="polite"><div><dt>Price</dt><dd id="pay-price">FRw 5,000 a month</dd></div><div><dt>Syllabuses</dt><dd id="pay-exams">REB and Cambridge</dd></div><div><dt>Pay with</dt><dd id="pay-how">Card, or MTN and Airtel mobile money</dd></div></dl></div>
+  <div class="clip" data-clip="price" data-alt=""></div>
+</section>
+
+<section id="questions">
+  <div class="sheet"><h2>Questions people ask</h2>
+  <div class="qs">
+    <div><h3>Do I need a bank card to start?</h3><p>No. Your first two quizzes are free and we don’t ask for one.</p></div>
+    <div><h3>Can I pay with mobile money?</h3><p>Yes, in Rwanda, Uganda, Ghana and Kenya. In Nigeria you can use bank transfer or USSD.</p></div>
+    <div><h3>Is it all multiple choice?</h3><p>No. You also match, sort, put things in order, fill gaps, and write short and long answers.</p></div>
+    <div><h3>Will it do my homework for me?</h3><p>No. Take a photo of it and Kana works through it with you. The answer has to be yours.</p></div>
+    <div><h3>Can I use it with my class?</h3><p>Yes. Teachers can set work, see who has finished, read the scores and feedback, and make report cards.</p></div>
+    <div><h3>What does a month cost?</h3><p>$5, or 5,000 francs in Rwanda. Everything is in that price.</p></div>
+  </div></div>
+</section>
+
+<section id="end">
+  <div class="words mid" id="w-last"><h2>Let’s go and find it.</h2>
+  <div class="act"><a class="btn" href="/signup">Find your gaps</a><span>Two quizzes free. No card.</span></div></div>
+  <div class="clip" data-clip="end" data-alt=""></div>
+</section>
+</main>
+<footer><span>© 2026 Brain Ink</span><a href="/login">Log in</a><a href="/signup">Create an account</a><a href="#top">Back to the top</a></footer>
+<script type="module">
+// the page is readable first; then the graphics chip is woken while the code arrives
+const d = document.documentElement, clips = () => { d.className = 'clips'; import('/home/clips.js') }
+// the question on the quiz sheet: one go, then the reason
+for (const g of document.querySelectorAll('.abcd')) g.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || g.dataset.done) return; g.dataset.done = 1; const right = b.hasAttribute('data-right'); b.classList.add(right ? 'right' : 'wrong'); b.setAttribute('aria-pressed', 'true'); g.querySelector('[data-right]').classList.add('right'); g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-disabled', 'true')); g.nextElementSibling.textContent = (right ? 'Right. ' : 'Not this one, it’s B. ') + 'In the dark the plant can’t photosynthesise, so it uses up its starch. With no starch, iodine stays orange-brown.' })
+if (window.__away) { /* on its way to another page */ }
+else if (!d.classList.contains('live')) clips()
+else { const js = import('/home/j/live.js?v=a320e4ceb5'); requestAnimationFrame(() => setTimeout(() => { window.__gl = document.querySelector('#stage canvas').getContext('webgl2', { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !/[?&]live/.test(location.search) }); window.__gl ? js.then((m) => m.start()) : clips() })) }
+</script>
+</body>
+</html>

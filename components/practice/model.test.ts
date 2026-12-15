@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS, type PaperLine } from '@/lib/practice/paper'
 import type { TopicMatch } from '@/app/api/quiz-topic/match/route'
 import {
   autoPick, bookChipLabel, bookLabel, classWork, dueWords, findChapters, gapsFirst, kanaLine, mixBook, mixPicks, paperMeta, paperShown, settingsWords,
-  subjectGroup, subjectsOf, summarise, topicHits, topSubjects,
+  spreadPicks, subjectGroup, subjectsOf, summarise, topicHits, topSubjects,
 } from './model'
 
 const ch = (id: number, name: string, tone: 'gap' | 'shaky' | 'solid' | 'fixed' | null = null): CatalogChapter => ({
@@ -254,5 +254,17 @@ describe('Class work', () => {
     expect(dueWords('2026-12-09T09:00:00', NOW)).toBe('tomorrow')
     expect(dueWords('2026-12-11T09:00:00', NOW)).toBe('Fri 11 Dec')
     expect(dueWords(null, NOW)).toBeNull()
+  })
+})
+
+describe('a first check on a book', () => {
+  const nums = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
+  it('spreads five chapters from the first to the last', () => {
+    expect(spreadPicks(nums(20))).toEqual([1, 6, 11, 15, 20])
+    expect(spreadPicks(nums(6))).toEqual([1, 2, 4, 5, 6])
+  })
+  it('takes every chapter of a short book, and nothing from an empty one', () => {
+    expect(spreadPicks(nums(4))).toEqual([1, 2, 3, 4])
+    expect(spreadPicks([])).toEqual([])
   })
 })

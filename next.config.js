@@ -1,6 +1,28 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // The home page is a plain page in public/home (made in .superpowers/website-v4, copied in by its ship.mjs),
+  // so a visitor gets it as built: no app code, a few KB of HTML, films only for screens that need them.
+  // Only a browser opening "/" gets it. Moves inside the app ask with an RSC header and still reach
+  // app/page.tsx, which sends a signed-in person on to their own page.
+  // The page itself is sent by app/website/route.ts, not straight from public/: on Amplify public/
+  // goes to the CDN and may not sit beside the server, where a rewrite to a file would look for it.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: '/', destination: '/website', missing: [{ type: 'header', key: 'rsc' }] },
+      ],
+    }
+  },
+  async headers() {
+    return [
+      {
+        // The site's pictures, films and code: kept a day, then checked again in the background.
+        source: '/home/:dir(a|c|d|j)/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
+    ]
+  },
   // Server source maps were 37 MB of the 50 MB server output, and Amplify
   // counts them against its 220 MB build-output limit (it rejected a 280 MB
   // build). Production stack traces point at compiled code instead.
@@ -48,6 +70,8 @@ const nextConfig = {
       // every route that touches the database failed in production (HTTP 500,
       // 2026-10-07). Only patterns no installed package can match.
       './public/art/**/*',
+      // The home page's films and pictures (25 MB), served by the CDN.
+      './public/home/**/*',
       './data/textbook-images/manifest.json',
       './data/textbook-images/vision-descriptions.json',
       // The old picture library's index and its descriptions (32 MB). On the

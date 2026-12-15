@@ -1,253 +1,511 @@
 'use client'
 
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, ArrowRight, BookOpen, Check, FlaskConical, Sparkles, Target } from 'lucide-react'
-import { useState } from 'react'
-import { SquareMark } from '@/components/Brand'
 import { useAuth } from '@/components/AuthProvider'
-import Avatar from '@/components/studio/Avatar'
-import { completeOnboarding, type FocusId } from '@/lib/onboarding'
-import { examPrepAvailable } from '@/lib/countries'
+import { loadClasses } from '@/components/practice/ClassPicker'
+import { curriculumCards, gradeGroups, sameClass, sameName, switchCurriculum, type CountryClass } from '@/components/practice/classChoice'
+import { subjectKey } from '@/components/practice/model'
+import { Kana } from '@/components/studylab/kana/Kana'
+import type { KanaPose } from '@/lib/studylab/kana/poses'
+import { TileBody } from '@/components/studylab/gapmap/Tile'
+import { calm } from '@/components/studylab/gapmap/motion'
+import { useActiveClass } from '@/lib/hooks/useActiveClass'
+import { CURRICULUM_REGISTRY, getCurriculumMeta } from '@/lib/curriculum-registry'
+import { classLabel, type ClassChoice } from '@/lib/student-class'
+import { completeOnboarding } from '@/lib/onboarding'
+import { DEFAULT_SETTINGS } from '@/lib/practice/paper'
+import type { PracticeBook } from '@/app/api/practice/catalog/route'
+import '@/components/studylab/gapmap/gapmap.css'
+import s from './welcome.module.css'
 
-type Goal = {
-  id: FocusId
-  label: string
-  desc: string
-  icon: typeof Target
-  art: string
-  grad: string
-  echo: string
-}
+/** A save that hasn't answered by now counts as failed, so a stalled connection can't hold the page. */
+const SAVE_TIMEOUT_MS = 15000
+/** The first check: Practice's ?spread= puts this many chapters on the paper, at Practice's usual count. */
+const CHECK_CHAPTERS = 5
+const CHECK_QUESTIONS = DEFAULT_SETTINGS.count
 
-const GOALS: Goal[] = [
-  {
-    id: 'grades',
-    label: 'Boost my grades',
-    desc: 'Practice, track your scores, and climb.',
-    icon: Target,
-    art: '/art/trophy.png',
-    grad: 'linear-gradient(135deg,#0C74B4,#2ACBF2)',
-    echo: 'grade-boosting practice',
-  },
-  {
-    id: 'exams',
-    label: 'Crush national exams',
-    desc: 'Targeted prep for your national exams.',
-    icon: BookOpen,
-    art: '/art/exam.png',
-    grad: 'linear-gradient(135deg,#C77B16,#F0A93E)',
-    echo: 'exam preparation',
-  },
-  {
-    id: 'explore',
-    label: 'Explore & learn',
-    desc: 'Tutor, flashcards, and free exploration.',
-    icon: FlaskConical,
-    art: '/art/studylab.png',
-    grad: 'linear-gradient(135deg,#0E7A5A,#3FD08F)',
-    echo: 'open exploration in LearnSpace',
-  },
-]
+type Part = string | { b: string }
+type Load<T> = { data: T; loading: boolean; error: boolean }
+type Chapter = PracticeBook['chapters'][number]
 
-const QUICK_LINKS = [
-  { label: 'Practice', href: '/practice', icon: Target },
-  { label: 'LearnSpace', href: '/studylab', icon: FlaskConical },
-  { label: 'Recall', href: '/recall', icon: Sparkles },
-]
-
+/**
+ * A student's first minute: one page on a wall with the Gap Map's racks. Kana asks which class
+ * they are in and answers every choice with a real number from their books; the chosen book's
+ * chapters stand on the shelf as the same tiles their Gap Map shows, unglazed until tested.
+ * Two ways in, both into Practice with the paper already set: a check across the whole book,
+ * or its first unit. The class is saved (as the shell's class question saves it) on the way out.
+ */
 export default function WelcomeFlow() {
   const { user } = useAuth()
   const router = useRouter()
-  const [step, setStep] = useState(0)
-  const [goal, setGoal] = useState<FocusId | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [burstOk, setBurstOk] = useState(true)
+  const cls = useActiveClass()
+  const country = user?.country ?? null
+  const university = user?.educationLevel === 'university'
 
-  const firstName = user?.name?.split(' ')[0] ?? 'there'
-  // National-exam prep is only live in some countries — don't offer it elsewhere.
-  const goals = GOALS.filter((g) => g.id !== 'exams' || examPrepAvailable(user?.country))
-  const chosen = GOALS.find((g) => g.id === goal) ?? null
+  // ── the country's classes ──
+  const [classes, setClasses] = useState<Load<CountryClass[]>>({ data: [], loading: true, error: false })
+  const [classTries, setClassTries] = useState(0)
+  useEffect(() => {
+    if (university) return
+    let live = true
+    setClasses((c) => ({ ...c, loading: true, error: false }))
+    loadClasses(country)
+      .then((data) => {
+        if (live) setClasses({ data, loading: false, error: false })
+      })
+      .catch(() => {
+        if (live) setClasses({ data: [], loading: false, error: true })
+      })
+    return () => {
+      live = false
+    }
+  }, [country, university, classTries])
 
-  const finish = async () => {
-    if (!user?.id || !goal) return
-    setSaving(true)
-    await completeOnboarding(user.id, goal)
-    router.replace('/dashboard')
+  // ── the class being looked at: the saved (or likely) one until the student picks ──
+  const [draft, setDraft] = useState<ClassChoice>(cls.saved)
+  const [touched, setTouched] = useState(false)
+  const savedKey = `${cls.saved.className}|${cls.saved.curriculum}`
+  useEffect(() => {
+    if (!touched) setDraft(cls.saved)
+  }, [savedKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The country's own syllabus first (REB in Rwanda, NERDC in Nigeria), then Cambridge.
+  const syllabi = useMemo(() => {
+    const everywhere = (n: number) => (CURRICULUM_REGISTRY[n]?.countries === 'all' ? 1 : 0)
+    return [...curriculumCards(country, classes.data, [draft.curriculum])].sort((a, b) => everywhere(a.numeric) - everywhere(b.numeric))
+  }, [country, classes.data, draft.curriculum])
+  const groups = useMemo(() => gradeGroups(country, classes.data, draft.curriculum), [country, classes.data, draft.curriculum])
+  const groupAt = Math.max(0, groups.findIndex((g) => g.grades.some((o) => sameName(o.className, draft.className))))
+  const [groupPick, setGroupPick] = useState<number | null>(null)
+  const group = groups[groupPick ?? groupAt] ?? null
+
+  // ── the class's books ──
+  const [books, setBooks] = useState<Load<PracticeBook[]>>({ data: [], loading: true, error: false })
+  const [bookTries, setBookTries] = useState(0)
+  useEffect(() => {
+    if (university) return
+    const ctrl = new AbortController()
+    setBooks((b) => ({ ...b, loading: true, error: false }))
+    fetch(`/api/practice/catalog?class_name=${encodeURIComponent(draft.className)}&curriculum=${draft.curriculum}`, { signal: ctrl.signal })
+      .then(async (res) => {
+        const json = await res.json().catch(() => null)
+        if (!res.ok) throw new Error('books')
+        setBooks({ data: Array.isArray(json?.books) ? json.books : [], loading: false, error: false })
+      })
+      .catch(() => {
+        if (!ctrl.signal.aborted) setBooks({ data: [], loading: false, error: true })
+      })
+    return () => ctrl.abort()
+  }, [draft.className, draft.curriculum, university, bookTries])
+
+  // One choice per subject, its fullest book behind it (a class can list a subject's coursebook and
+  // workbook, or the same book twice); the student's own subjects first, then the catalog's order.
+  const ownSubjects = (user?.subjects ?? []).map((x) => subjectKey(x)).join('|')
+  const shelfBooks = useMemo(() => {
+    const own = ownSubjects ? ownSubjects.split('|') : []
+    const best = new Map<string, { b: PracticeBook; i: number }>()
+    books.data.forEach((b, i) => {
+      if (!b.chapters.length) return
+      const k = subjectKey(b.subject)
+      const had = best.get(k)
+      if (!had) best.set(k, { b, i })
+      else if (b.chapters.length > had.b.chapters.length) best.set(k, { b, i: had.i })
+    })
+    const rank = (b: PracticeBook) => {
+      const i = own.indexOf(subjectKey(b.subject))
+      return i < 0 ? own.length : i
+    }
+    return [...best.values()].sort((x, y) => rank(x.b) - rank(y.b) || x.i - y.i).map((x) => x.b)
+  }, [books.data, ownSubjects])
+  const bookName = (b: PracticeBook) => b.subject
+  const [allSubjects, setAllSubjects] = useState(false)
+
+  const [bookId, setBookId] = useState<number | null>(null)
+  const book = shelfBooks.find((b) => b.id === bookId) ?? shelfBooks[0] ?? null
+  // Seven subjects to start (one line on a laptop), the chosen one always among them; the rest on request.
+  const SHOWN = 7
+  const shownBooks = allSubjects || shelfBooks.length <= SHOWN + 1 ? shelfBooks : shelfBooks.filter((b, i) => i < SHOWN || b.id === book?.id)
+  const chapters = useMemo(() => (book ? [...book.chapters].sort(byNumber) : []), [book])
+
+  // ── what Kana says ──
+  const unitWord = draft.curriculum === 0 ? 'unit' : 'chapter'
+  const units = (n: number) => `${n} ${unitWord}${n === 1 ? '' : 's'}`
+  const where = `${draft.className} on ${syllabusName(draft)}`
+  const first = user?.name?.trim().split(/\s+/)[0] || ''
+  const firstUnit = chapters[0] ?? null
+
+  let line: Part[]
+  let pose: KanaPose = 'wave'
+  if (university) {
+    line = [first ? `Welcome, ${first}. ` : 'Welcome. ', 'Pick a chapter or type any topic, and I’ll write you a quiz on it.']
+  } else if (classes.error || books.error) {
+    line = ['Your books didn’t load. Check your connection and try again.']
+    pose = 'concerned'
+  } else if (classes.loading || books.loading) {
+    line = [first ? `Hi ${first}. ` : 'Hi. ', 'Let me find your books.']
+    pose = 'think'
+  } else if (!book) {
+    line = ['I don’t have books for ', { b: where }, ' yet. Try a class next to it.']
+    pose = 'concerned'
+  } else {
+    line = [`${where}. That’s `, { b: `${units(chapters.length)} of ${bookName(book)}` }, ', all on your shelf now. Let’s find out which ones you already know.']
+    pose = touched ? 'happy' : 'wave'
   }
 
+  // ── leaving ──
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const unset = (user as { curriculum?: number | null } | null)?.curriculum == null
+  const needsSave = !!user && user.role === 'student' && !university && (unset || !sameClass(draft, cls.saved))
+
+  const choose = (next: ClassChoice) => {
+    setTouched(true)
+    setDraft(next)
+    setGroupPick(null)
+    setBookId(null)
+    setAllSubjects(false)
+    setError(null)
+  }
+
+  const go = async (to: string, key: string, save: boolean) => {
+    if (!user?.id || leaving) return
+    setLeaving(key)
+    setError(null)
+    if (save && needsSave) {
+      const stop = new AbortController()
+      const timer = window.setTimeout(() => stop.abort(), SAVE_TIMEOUT_MS)
+      try {
+        await cls.makeMine(draft, { signal: stop.signal })
+      } catch {
+        setError('Your class wasn’t saved. Check your connection and try again.')
+        setLeaving(null)
+        return
+      } finally {
+        window.clearTimeout(timer)
+      }
+    }
+    await completeOnboarding(user.id)
+    router.replace(to)
+  }
+
+  const off = !book || !!leaving
+
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-ss-canvas px-4 py-10">
-      <div className="w-full max-w-lg overflow-hidden rounded-[28px] border border-ss-line bg-ss-panel p-7 shadow-ss-panel sm:p-9">
-        {/* Step indicator */}
-        <div className="mb-7 flex items-center justify-center gap-1.5">
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className={`h-1.5 rounded-full transition-all ${i === step ? 'w-6 bg-ss-accent' : i < step ? 'w-1.5 bg-ss-accent' : 'w-1.5 bg-ss-line'}`}
-            />
-          ))}
-        </div>
+    <div className={s.page}>
+      <header className={s.bar}>
+        <span className={s.logo}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/home/a/studysquare-mark.svg" width={30} height={30} alt="" />
+          StudySquare
+        </span>
+        <button type="button" className={s.skip} onClick={() => void go('/dashboard', 'skip', false)} disabled={!!leaving}>
+          Skip for now
+        </button>
+      </header>
 
-        <AnimatePresence mode="wait">
-          {/* ── Step 0: Welcome ── */}
-          {step === 0 && (
-            <motion.div
-              key="welcome"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.22 }}
-              className="text-center"
-            >
-              <div className="mb-5 flex justify-center">
-                <SquareMark className="h-14 w-14" />
-              </div>
-              <h1 className="font-display text-[28px] font-black tracking-tight text-ss-ink sm:text-[32px]">
-                Hey {firstName} <span className="inline-block">👋</span>
-              </h1>
-              <p className="mt-2 text-[15px] font-bold text-ss-ink">Welcome to Study<span className="text-ss-accent">Square</span></p>
-              <p className="mx-auto mt-2 max-w-sm text-sm font-semibold text-ss-slate">
-                Your space for practice, progress, and getting unstuck. Let&apos;s set it up — it takes ten seconds.
-              </p>
+      <main className={s.main}>
+        <section className={`${s.top}${university ? ` ${s.solo}` : ''}`} aria-label="Kana">
+          <div className={s.bub} aria-live="polite">
+            <p>{line.map((p, i) => (typeof p === 'string' ? <span key={i}>{p}</span> : <b key={i}>{p.b}</b>))}</p>
+          </div>
+          {!university && <Shelf bookKey={book?.id ?? null} subject={book?.subject ?? ''} chapters={chapters} pose={pose} />}
+          {university && (
+            <div className={s.kanaSolo} aria-hidden="true">
+              <Kana pose="wave" size={132} />
+            </div>
+          )}
+        </section>
 
-              <div className="relative mt-6 overflow-hidden rounded-[20px] px-6 py-7 text-white" style={{ background: 'linear-gradient(115deg,#0C74B4,#0E94D6 52%,#2ACBF2)' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/art/hero-motif.png" alt="" aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-[55%] object-cover opacity-90 mix-blend-screen" />
-                <div className="relative flex items-center gap-3">
-                  <Avatar userId={user?.id} name={user?.name} size={48} className="ring-2 ring-white/40" />
-                  <div className="text-left">
-                    <p className="text-[12px] font-bold uppercase tracking-[0.18em] opacity-85">Signed in as</p>
-                    <p className="text-[16px] font-extrabold">{user?.name ?? 'Student'}</p>
-                  </div>
-                </div>
-              </div>
-
-              <button type="button" onClick={() => setStep(1)} className="btn-primary mt-7 w-full justify-center">
-                Let&apos;s go
-                <ArrowRight className="h-4 w-4" />
+        {university ? (
+          <section className={s.ask} aria-labelledby="wf-h">
+            <h1 id="wf-h" className={s.h}>
+              Your first quiz
+            </h1>
+            <div className={s.doors}>
+              <button type="button" className={s.door} onClick={() => void go('/practice', 'go', false)} disabled={!!leaving} aria-busy={leaving === 'go'}>
+                Make my first quiz
               </button>
-            </motion.div>
-          )}
+            </div>
+          </section>
+        ) : (
+          <section className={s.ask} aria-labelledby="wf-h">
+            <h1 id="wf-h" className={s.h}>
+              Which class are you in?
+            </h1>
 
-          {/* ── Step 1: Focus ── */}
-          {step === 1 && (
-            <motion.div
-              key="focus"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.22 }}
-            >
-              <div className="text-center">
-                <h1 className="font-display text-[26px] font-black tracking-tight text-ss-ink sm:text-[30px]">What&apos;s your focus?</h1>
-                <p className="mx-auto mt-2 max-w-sm text-sm font-semibold text-ss-slate">
-                  Pick one to personalize your dashboard. You can change this anytime in settings.
-                </p>
-              </div>
-
-              <div className="mt-6 space-y-3">
-                {goals.map((g) => {
-                  const selected = goal === g.id
-                  return (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() => setGoal(g.id)}
-                      className={`flex w-full items-center gap-4 rounded-[18px] border-2 p-3 text-left transition-all ${
-                        selected ? 'border-ss-accent bg-[color:var(--ss-accent)]/[0.06]' : 'border-ss-line bg-ss-panel hover:border-[color:var(--ss-accent)]/40'
-                      }`}
-                    >
-                      <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl" style={{ background: g.grad }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={g.art} alt="" aria-hidden className="h-[88%] w-[88%] object-contain drop-shadow" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[15.5px] font-extrabold text-ss-ink">{g.label}</span>
-                        <span className="block text-[12.5px] font-semibold text-ss-slate">{g.desc}</span>
-                      </span>
-                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-all ${selected ? 'border-ss-accent bg-ss-accent text-white' : 'border-ss-line text-transparent'}`}>
-                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-
-              <div className="mt-7 flex items-center gap-3">
-                <button type="button" onClick={() => setStep(0)} className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-bold text-ss-slate transition-colors hover:text-ss-ink">
-                  <ArrowLeft className="h-4 w-4" />
-                  Back
+            {classes.error ? (
+              <p className={s.note} role="alert">
+                The classes didn’t load.{' '}
+                <button type="button" className={s.again} onClick={() => setClassTries((t) => t + 1)}>
+                  Try again
                 </button>
-                <button type="button" onClick={() => setStep(2)} disabled={!goal} className="btn-primary flex-1 justify-center disabled:cursor-not-allowed disabled:opacity-60">
-                  Continue
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </motion.div>
-          )}
+              </p>
+            ) : (
+              <div className={s.rows}>
+                <Row label="Syllabus" id="wf-syl">
+                  {classes.loading ? (
+                    <div className={s.radios} aria-hidden="true">
+                      <span className={`${s.chip} ${s.sk} ${s.skn}`} />
+                      <span className={`${s.chip} ${s.sk} ${s.skn}`} />
+                    </div>
+                  ) : (
+                    <Radios labelledBy="wf-syl" seg>
+                      {syllabi.map((c) => (
+                        <Radio key={c.numeric} on={c.numeric === draft.curriculum} className={s.segb} onPick={() => choose(switchCurriculum(draft, c.numeric, classes.data))}>
+                          {getCurriculumMeta(c.numeric)?.shortLabel ?? c.name}
+                        </Radio>
+                      ))}
+                    </Radios>
+                  )}
+                </Row>
 
-          {/* ── Step 2: All set ── */}
-          {step === 2 && (
-            <motion.div
-              key="done"
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.22 }}
-              className="text-center"
-            >
-              <div className="relative mx-auto mb-5 grid h-28 w-28 place-items-center">
-                {burstOk && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/art/celebration.svg" alt="" aria-hidden onError={() => setBurstOk(false)} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
-                )}
-                {!burstOk &&
-                  [0, 1, 2, 3, 4, 5].map((i) => (
-                    <motion.span
-                      key={i}
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: [0, 1, 0], x: Math.cos((i / 6) * Math.PI * 2) * 46, y: Math.sin((i / 6) * Math.PI * 2) * 46 }}
-                      transition={{ duration: 1, delay: 0.15 + i * 0.04, repeat: Infinity, repeatDelay: 0.6 }}
-                      className="absolute h-2.5 w-2.5 rounded-full"
-                      style={{ background: ['#0E8FD1', '#2ACBF2', '#16B67A', '#F0A93E', '#E2645F', '#2ACBF2'][i] }}
-                    />
-                  ))}
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-                  className="grid h-16 w-16 place-items-center rounded-full bg-ss-accent text-white shadow-[0_12px_30px_-10px_rgba(14,143,209,.8)]"
+                <Row
+                  label="Class"
+                  id="wf-cls"
+                  extra={
+                    groups.length > 1 ? (
+                      <span className={s.bands}>
+                        {groups.map((g, i) => (
+                          <button key={g.head} type="button" className={s.band} aria-pressed={g === group} onClick={() => setGroupPick(i)}>
+                            {g.head}
+                          </button>
+                        ))}
+                      </span>
+                    ) : null
+                  }
                 >
-                  <Check className="h-8 w-8" strokeWidth={3} />
-                </motion.div>
+                  {classes.loading ? (
+                    <div className={s.radios} aria-hidden="true">
+                      {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <span key={i} className={`${s.chip} ${s.sk}`} />
+                      ))}
+                    </div>
+                  ) : (
+                    <Radios labelledBy="wf-cls">
+                      {group?.grades.map((o) => (
+                        <Radio
+                          key={o.className}
+                          on={sameName(o.className, draft.className)}
+                          off={!o.has}
+                          className={s.chip}
+                          label={o.has ? o.label : `${o.label}, no books yet`}
+                          onPick={() => choose({ className: o.className, curriculum: draft.curriculum })}
+                        >
+                          <b>{/^\d+$/.test(o.short) ? `Grade ${o.short}` : o.short}</b>
+                          {o.sub && <small>{o.sub}</small>}
+                        </Radio>
+                      ))}
+                    </Radios>
+                  )}
+                </Row>
+
+                <Row label="Start with" id="wf-sub">
+                  {books.error ? (
+                    <p className={s.note} role="alert">
+                      Your books didn’t load.{' '}
+                      <button type="button" className={s.again} onClick={() => setBookTries((t) => t + 1)}>
+                        Try again
+                      </button>
+                    </p>
+                  ) : books.loading || classes.loading ? (
+                    <div className={s.radios} aria-hidden="true">
+                      {[0, 1, 2, 3].map((i) => (
+                        <span key={i} className={`${s.chip} ${s.sk} ${s.skw}`} />
+                      ))}
+                    </div>
+                  ) : shelfBooks.length ? (
+                    <>
+                    <Radios labelledBy="wf-sub">
+                      {shownBooks.map((b) => (
+                        <Radio
+                          key={b.id}
+                          on={b.id === book?.id}
+                          className={s.chip}
+                          label={`${bookName(b)}, ${units(b.chapters.length)}`}
+                          onPick={() => {
+                            setTouched(true)
+                            setBookId(b.id)
+                          }}
+                        >
+                          <b>{bookName(b)}</b>
+                          <small>{units(b.chapters.length)}</small>
+                        </Radio>
+                      ))}
+                    </Radios>
+                    {shownBooks.length < shelfBooks.length && (
+                      <button type="button" className={s.more} onClick={() => setAllSubjects(true)}>
+                        Show all {shelfBooks.length} subjects
+                      </button>
+                    )}
+                    </>
+                  ) : (
+                    <p className={s.note}>No books for this class yet. Try a class next to it.</p>
+                  )}
+                </Row>
               </div>
+            )}
 
-              <h1 className="font-display text-[26px] font-black tracking-tight text-ss-ink sm:text-[30px]">You&apos;re all set, {firstName}!</h1>
-              <p className="mx-auto mt-2 max-w-sm text-sm font-semibold text-ss-slate">
-                We&apos;ll put <span className="font-extrabold text-ss-ink">{chosen?.echo ?? 'your goals'}</span> front and center on your dashboard.
-              </p>
-
-              <div className="mt-6 flex items-center justify-center gap-2">
-                {QUICK_LINKS.map((q) => {
-                  const Icon = q.icon
-                  return (
-                    <span key={q.label} className="inline-flex items-center gap-1.5 rounded-full bg-ss-chip px-3 py-1.5 text-[12px] font-bold text-ss-ink">
-                      <Icon className="h-3.5 w-3.5 text-ss-accent" />
-                      {q.label}
-                    </span>
-                  )
-                })}
-              </div>
-
-              <button type="button" onClick={finish} disabled={saving} className="btn-primary mt-7 w-full justify-center disabled:opacity-60">
-                {saving ? 'Setting up…' : 'Go to dashboard'}
-                {!saving && <ArrowRight className="h-4 w-4" />}
+            <div className={s.doors}>
+              <button
+                type="button"
+                className={s.door}
+                onClick={() => {
+                  if (!off && book) void go(`/practice?spread=${book.id}`, 'check', true)
+                }}
+                aria-disabled={off || undefined}
+                aria-busy={leaving === 'check'}
+              >
+                Check what I already know <small>{CHECK_QUESTIONS} questions</small>
               </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <button
+                type="button"
+                className={s.door2}
+                onClick={() => {
+                  if (!off && book && firstUnit) void go(`/practice?chapter=${firstUnit.id}&textbook=${book.id}`, 'unit', true)
+                }}
+                aria-disabled={off || !firstUnit || undefined}
+                aria-busy={leaving === 'unit'}
+              >
+                Start with {unitWord === 'unit' ? 'Unit' : 'Chapter'} {firstUnit?.number ?? 1}
+              </button>
+            </div>
+            {error ? (
+              <p className={s.err} role="alert">
+                {error}
+              </p>
+            ) : (
+              book && (
+                <p className={s.fine}>
+                  The check asks {CHECK_QUESTIONS} questions from {units(Math.min(CHECK_CHAPTERS, chapters.length))} across the book.
+                  {needsSave ? ` We’ll save ${where} as your class; you can change it in Settings.` : ''}
+                </p>
+              )
+            )}
+          </section>
+        )}
+      </main>
+    </div>
+  )
+}
+
+/** The wall alone, while the account is still being read: the page stands on it, so nothing flashes. */
+export function WelcomeWall() {
+  return <div className={s.page} aria-busy="true" />
+}
+
+/** "REB", "Cambridge IGCSE", "NERDC": the syllabus as Kana says it. */
+function syllabusName(c: ClassChoice): string {
+  const label = classLabel(c).split(' · ')[1] ?? ''
+  return label.replace(/\s*\(S\d\)$/, '') || getCurriculumMeta(c.curriculum)?.shortLabel || ''
+}
+
+const byNumber = (a: Chapter, b: Chapter) => (a.number ?? 1e9) - (b.number ?? 1e9)
+
+function Row({ label, id, extra, children }: { label: string; id: string; extra?: ReactNode; children: ReactNode }) {
+  return (
+    <div className={s.row}>
+      <div className={s.lab}>
+        <span id={id}>{label}</span>
+        {extra}
       </div>
-    </main>
+      <div className={s.val}>{children}</div>
+    </div>
+  )
+}
+
+/** Arrow keys, Home and End move through a radio group and choose, as radios do. Options that are off are skipped. */
+function radioKeys(e: KeyboardEvent<HTMLElement>) {
+  const step: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+  const opts = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role=radio]:not([aria-disabled=true])'))
+  if (!opts.length) return
+  const at = opts.indexOf(document.activeElement as HTMLButtonElement)
+  let to: number
+  if (e.key in step) to = at < 0 ? 0 : (at + step[e.key] + opts.length) % opts.length
+  else if (e.key === 'Home') to = 0
+  else if (e.key === 'End') to = opts.length - 1
+  else return
+  e.preventDefault()
+  opts[to].focus()
+  opts[to].click()
+}
+
+function Radios({ labelledBy, seg = false, children }: { labelledBy: string; seg?: boolean; children: ReactNode }) {
+  return (
+    <div role="radiogroup" aria-labelledby={labelledBy} className={seg ? s.seg : s.radios} onKeyDown={radioKeys}>
+      {children}
+    </div>
+  )
+}
+
+function Radio({ on, off = false, className, label, onPick, children }: { on: boolean; off?: boolean; className: string; label?: string; onPick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      aria-disabled={off || undefined}
+      aria-label={label}
+      tabIndex={on ? 0 : -1}
+      className={className}
+      onClick={() => {
+        if (!off && !on) onPick()
+      }}
+    >
+      {children}
+    </button>
+  )
+}
+
+/**
+ * The shelf: Kana at the end of the top rack, then the book's chapters as Gap Map tiles in oak
+ * racks, in book order, one rack up to twelve chapters and two for a longer book. Unglazed, because
+ * nothing is tested yet. A new book's tiles arrive one after another (not with reduced motion).
+ */
+function Shelf({ bookKey, subject, chapters, pose }: { bookKey: number | null; subject: string; chapters: Chapter[]; pose: KanaPose }) {
+  const [moving] = useState(() => !calm())
+  const empty = chapters.length === 0
+  // One rack up to twelve chapters, two after that, so the question below stays in view.
+  const rows = chapters.length > 12 ? 2 : 1
+  const per = empty ? 8 : Math.ceil(chapters.length / rows)
+  const split = empty ? [null] : Array.from({ length: rows }, (_, r) => chapters.slice(r * per, (r + 1) * per))
+
+  return (
+    <div className={`gm ${s.shelf}`} style={{ '--k': per } as CSSProperties}>
+      {split.map((row, r) => (
+        <div key={`${bookKey ?? 'wait'}-${r}`} className={s.rack}>
+          <i className="gm-board" aria-hidden="true">
+            <i className="gm-rail" />
+          </i>
+          {r === 0 && (
+            <span className={s.kana} aria-hidden="true">
+              <Kana pose={pose} size={106} />
+            </span>
+          )}
+          <ol className={s.tiles} aria-label={empty ? undefined : `${subject}, in book order`}>
+            {row
+              ? row.map((c, i) => (
+                  <li key={c.id} className={`gm-t s-none ${s.t}${moving ? ` ${s.arrive}` : ''}`} style={{ '--i': r * per + i } as CSSProperties}>
+                    <span className="gm-slot" aria-hidden="true">
+                      <span className="gm-well" />
+                      <span className="gm-lift">
+                        <TileBody chapter={{ art: c.art, ownTopic: false }} subject={subject} state="none" />
+                      </span>
+                    </span>
+                    <span className="gm-nm">{c.name}</span>
+                  </li>
+                ))
+              : Array.from({ length: per }, (_, i) => (
+                  <li key={i} className={`gm-t s-none ${s.t}`} aria-hidden="true">
+                    <span className="gm-slot">
+                      <span className="gm-well" />
+                    </span>
+                    <span className="gm-nm" />
+                  </li>
+                ))}
+          </ol>
+        </div>
+      ))}
+    </div>
   )
 }

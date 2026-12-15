@@ -4,15 +4,13 @@ import { useState, type ReactNode } from 'react'
 import ExamFigure from '@/components/ExamFigure'
 import QuestionText from '@/components/QuestionText'
 import ReportQuestionButton from '@/components/assessment/ReportQuestionButton'
-import GapTile from '@/components/tiles/GapTile'
 import { LatexText as L } from '@/lib/latex-text'
 import { describeSource } from '@/lib/question-source'
 import { honestWrittenFeedback } from '@/lib/result-review'
-import type { GapTileModel, ResultsModel, ResultsQuestion } from './model'
+import type { ResultsModel, ResultsQuestion } from './model'
 
 export const TICK = 'M6 15 L13 22 L28 5'
 export const CROSS = 'M7 7 L25 25 M25 7 L7 25'
-const RING = 'M10 30 C8 14 24 6 34 7 C50 8 56 22 53 34 C50 48 36 55 24 52 C12 49 7 38 11 27'
 const LETTERS = 'ABCDEFGHIJ'
 
 const KIND_LABEL: Record<string, string> = {
@@ -70,16 +68,10 @@ function McqAnswer({ row }: { row: ResultsQuestion }) {
         {(q.options ?? []).map((opt, i) => {
           const mine = row.mcqAnswer === i
           const right = i === correct
+          const cls = right ? ' rs-oright' : mine ? ' rs-owrong' : ''
           return (
-            <div key={i} className={`rs-opt${mine ? ' rs-mine' : ''}`}>
-              <span className="rs-loz">
-                <b>{LETTERS[i] ?? i + 1}</b>
-                {right && (
-                  <svg className="rs-rring" viewBox="0 0 60 60" aria-hidden="true">
-                    <path d={RING} />
-                  </svg>
-                )}
-              </span>
+            <div key={i} className={`rs-opt${cls}${mine ? ' rs-mine' : ''}`}>
+              <span className="rs-lt">{LETTERS[i] ?? i + 1}</span>
               <span className="rs-ot">
                 <QuestionText>{opt}</QuestionText>
               </span>
@@ -88,7 +80,7 @@ function McqAnswer({ row }: { row: ResultsQuestion }) {
               ) : right ? (
                 <em className="rs-who rs-r">Right answer</em>
               ) : null}
-              {mine && <PenMark ok={right} />}
+              {(mine || right) && <PenMark ok={right} />}
             </div>
           )
         })}
@@ -110,18 +102,15 @@ function WrittenAnswer({ row }: { row: ResultsQuestion }) {
 
   return (
     <>
-      <div className="rs-lines">
-        <div className="rs-pen-wrap">
-          <div className="rs-dots">
-            <Pen text={row.writtenAnswer} highlight={highlight} />
-          </div>
-          {grade && <PenMark ok={full} />}
-        </div>
+      <p className="rs-alab">Your answer</p>
+      <div className={`rs-abox${grade ? (full ? ' rs-aok' : row.status === 'part' ? ' rs-apart' : ' rs-ano') : ''}`}>
+        <Pen text={row.writtenAnswer} highlight={highlight} />
+        {grade && <PenMark ok={full} />}
       </div>
       {short && grade && !full && (
-        <p className="rs-redline">
-          <span>{q.short_answer!.accepted![0]}</span>
+        <p className="rs-rightline">
           <em className="rs-who rs-r">Right answer</em>
+          <span>{q.short_answer!.accepted![0]}</span>
         </p>
       )}
 
@@ -203,45 +192,34 @@ function InteractiveAnswer({ row }: { row: ResultsQuestion }) {
   )
 }
 
-/** The marks at the top right of a question: [2] and the hand mark. */
+/** The marks earned, top right: "1 of 3 marks", coloured by how it went. */
 function MarkTag({ row }: { row: ResultsQuestion }) {
   if (row.status === 'pending') {
     return (
-      <div className="rs-mm" aria-label="Being marked">
-        <span>[{row.marks}]</span>
-        <b className="rs-wait">
-          <span className="rs-spin" aria-hidden="true" />
-        </b>
-      </div>
+      <span className="rs-got rs-wait" aria-label="Being marked">
+        <span className="rs-spin" aria-hidden="true" />
+        Marking
+      </span>
     )
   }
   const cls = row.status === 'right' ? 'rs-ok' : row.status === 'part' ? 'rs-part' : 'rs-no'
   return (
-    <div className="rs-mm" aria-label={`${row.earned} of ${row.marks} mark${row.marks === 1 ? '' : 's'}`}>
-      <span>[{row.marks}]</span>
-      <b className={cls}>
-        {row.marks === 1 ? (
-          <svg viewBox="0 0 34 30" aria-hidden="true" className={cls}>
-            <path d={row.earned ? TICK : CROSS} />
-          </svg>
-        ) : (
-          row.earned
-        )}
-      </b>
-    </div>
+    <span className={`rs-got ${cls}`}>
+      <PenMark ok={row.status === 'right'} className="rs-gotm" />
+      {row.earned} of {row.marks} mark{row.marks === 1 ? '' : 's'}
+    </span>
   )
 }
 
 export interface QuestionCardProps {
   row: ResultsQuestion
   model: ResultsModel
-  tile: GapTileModel | undefined
   hidden: boolean
   /** Shows "Report a problem" when given. */
   report?: { userId?: string | null } | null
 }
 
-export default function QuestionCard({ row, model, tile, hidden, report }: QuestionCardProps) {
+export default function QuestionCard({ row, model, hidden, report }: QuestionCardProps) {
   const q = row.q
   const group = q.figureGroup
   const showImage = !!q.image_url && (!group || row.index === group.startIndex)
@@ -266,17 +244,14 @@ export default function QuestionCard({ row, model, tile, hidden, report }: Quest
     <section
       id={`question-${row.index + 1}`}
       data-qi={row.index}
-      className={`rs-rq rs-paper${hidden ? ' rs-hid' : ''}`}
+      className={`rs-card rs-q${hidden ? ' rs-hid' : ''}`}
       aria-label={`Question ${row.label}`}
     >
-      <div className="rs-qn" aria-hidden="true">
-        {row.label}
-      </div>
       <div className="rs-rqm">
-        <div className="rs-rqt">
-          <span className="rs-ttag">
-            {tile && <GapTile topic={tile.label} set={tile.set} />}
-            <span>{row.topic}</span>
+        <div className="rs-qtop">
+          <span className="rs-qno">Question {row.label}</span>
+          <span className="rs-mk">
+            {row.marks} mark{row.marks === 1 ? '' : 's'}
           </span>
           <MarkTag row={row} />
         </div>
@@ -309,13 +284,12 @@ export default function QuestionCard({ row, model, tile, hidden, report }: Quest
 
         {(why || kana) && (
           <div className="rs-why">
-            <span className="rs-pin" aria-hidden="true" />
             {why && (
-              <>
+              <p>
                 <b>{row.status === 'right' ? 'Why it’s right' : 'Why'}</b> <L>{why}</L>
-              </>
+              </p>
             )}
-            {kana && <span className="rs-kn">{kana}</span>}
+            {kana && <p className="rs-kn">{kana}</p>}
           </div>
         )}
 
@@ -323,7 +297,7 @@ export default function QuestionCard({ row, model, tile, hidden, report }: Quest
           <div className="rs-rqf">
             {source ? (
               <span className="rs-src">
-                <svg className="rs-i" viewBox="0 0 24 24" aria-hidden="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
                   <path d="M8 7h7" />
                 </svg>

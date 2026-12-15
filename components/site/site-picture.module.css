@@ -1,0 +1,44 @@
+/* The website's opening picture, fixed behind a page (SitePicture.tsx). */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  /* the home page's sky, top to horizon, sampled from its picture */
+  background: linear-gradient(#00488b 0%, #005b98 11%, #006ea5 21%, #0583b4 32%, #1c96c3 43%, #2ea8cf 54%, #46b2cf 59%, #74bbc5 64%, #84c0c4 67%);
+  background-size: 100% 150vh;
+}
+.scene,
+.scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene img {
+  object-fit: cover;
+  object-position: 100% 50%;
+}
+.scene { opacity: 0; transition: opacity 0.5s ease; }
+.scene[data-on='true'] { opacity: 1; }
+
+/* Narrow screens: sky at the top, the wave across the bottom, as on the home page. */
+@media (max-width: 899px) {
+  .world { background-size: 100% 100%; }
+  .scene {
+    inset: auto 0 0 auto;
+    width: 200vw;
+    height: auto;
+    aspect-ratio: 1500 / 931;
+    -webkit-mask-image: linear-gradient(#0000, #000 22%);
+    mask-image: linear-gradient(#0000, #000 22%);
+  }
+  .scene img { object-position: 100% 100%; }
+}
+@media (max-width: 899px) and (min-aspect-ratio: 3/4) {
+  .scene { width: 170vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene { transition: none; }
+}

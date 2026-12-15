@@ -1,0 +1,311 @@
+/* The sign-in pages: the website's opening picture behind, a plain white card in front.
+   The card stays in the same place on every page; only what's on it changes. */
+
+.page {
+  --deep: #0a527f;
+  --ink: #0b3550;
+  --edge: clamp(18px, 3vw, 60px);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #0583b4;
+  color: var(--ink);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------- the bar */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(12px, 1.6vw, 24px) var(--edge);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  text-shadow: 0 0 12px #07385acc, 0 1px 3px #07385a88;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-decoration: none;
+}
+.side {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pill {
+  display: inline-block;
+  background: #fff;
+  color: var(--ink);
+  border: 0;
+  border-radius: 99px;
+  padding: 0.62em 1.25em;
+  font: inherit;
+  font-weight: 800;
+  text-shadow: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s;
+}
+.pill:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #07385a55; }
+.pill:active { transform: scale(0.97); box-shadow: none; }
+
+/* ---------------------------------------------------------------- the card */
+.main {
+  padding: clamp(8px, 4vh, 56px) var(--edge) 56px;
+}
+.card {
+  width: min(440px, 100%);
+  background: #fff;
+  border-radius: 24px;
+  box-shadow:
+    0 30px 70px -30px #04253f99,
+    0 10px 24px -12px #04253f59;
+  overflow: hidden;
+  transition: height 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.inner { padding: 34px 36px 30px; }
+.fresh { animation: fresh 0.32s ease both; }
+@keyframes fresh { from { opacity: 0; } }
+
+@media (max-width: 899px) {
+  .main { display: flex; justify-content: center; padding-top: clamp(8px, 3vh, 32px); }
+}
+@media (max-width: 520px) {
+  .bar { font-size: 14px; gap: 10px; }
+  .logo { font-size: 17px; }
+  .sideWords { display: none; }
+  .main { padding-left: 12px; padding-right: 12px; }
+  .card { border-radius: 22px; }
+  .inner { padding: 26px 22px 24px; }
+}
+
+/* ---------------------------------------------------------------- words on the card */
+.title {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.lead {
+  margin-top: 8px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #0b3550b8;
+  text-wrap: pretty;
+}
+.form {
+  margin-top: 22px;
+  display: grid;
+  gap: 16px;
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.hint {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #0b355099;
+}
+.input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid #0b355033;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder { color: #0b355066; }
+.input:hover { border-color: #0b355055; }
+.input:focus { outline: none; border-color: var(--deep); box-shadow: 0 0 0 4px #2d8fc038; }
+select.input {
+  appearance: none;
+  padding-right: 42px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%230b3550' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center;
+  cursor: pointer;
+}
+.pw { position: relative; }
+.pw .input { padding-right: 70px; }
+.show {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 44px; /* a full-size target inside the 48px field */
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--deep);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.show:hover { background: #0a527f12; }
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--deep);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.small { font-size: 14px; }
+
+/* two answers side by side: student or teacher, school or university */
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #0b35500f;
+}
+.choice button {
+  height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #0b3550b0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.choice button:hover { color: var(--ink); }
+.choice button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px #06304f33, 0 4px 10px -4px #06304f40;
+}
+
+.go {
+  height: 52px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--deep);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s, background-color 0.2s;
+}
+.go:hover { background: #0b5d90; transform: translateY(-1px); box-shadow: 0 8px 20px -6px #0a527f99; }
+.go:active { transform: scale(0.98); box-shadow: none; }
+.go:disabled { opacity: 0.65; cursor: default; transform: none; box-shadow: none; }
+a.go { display: grid; place-items: center; text-decoration: none; }
+
+.error {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: #9f2419;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.foot {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 15px;
+  color: #0b3550cc;
+}
+.foot + .foot { margin-top: 8px; }
+
+.page :focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 2px;
+}
+.bar :focus-visible { outline-color: #fff; box-shadow: 0 0 0 5px var(--ink); border-radius: 8px; }
+.input:focus-visible { outline: none; }
+
+/* ---------------------------------------------------------------- the six-digit code, typed onto tiles */
+.code {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.code input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  letter-spacing: 2em;
+  opacity: 0.01;
+  cursor: text;
+  z-index: 1;
+}
+.slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.15;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #0b355033;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.slot[data-full='true'] {
+  background: #eef6fb;
+  box-shadow: inset 0 0 0 1.5px #0a527f66;
+  animation: settle 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.slot[data-here='true'] { box-shadow: inset 0 0 0 2px var(--deep), 0 0 0 4px #2d8fc038; }
+@keyframes settle { from { transform: scale(0.9); } }
+
+.done {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.done img { margin-bottom: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .fresh, .slot[data-full='true'] { animation: none; }
+}

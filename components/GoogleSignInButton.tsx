@@ -22,6 +22,7 @@ declare global {
               shape?: 'rectangular' | 'pill' | 'circle' | 'square'
               width?: number
               logo_alignment?: 'left' | 'center'
+              locale?: string
             },
           ) => void
         }
@@ -30,7 +31,8 @@ declare global {
   }
 }
 
-const GSI_SRC = 'https://accounts.google.com/gsi/client'
+// hl=en as well as locale: 'en' below; on its own the locale option is ignored and the button follows the computer's language.
+const GSI_SRC = 'https://accounts.google.com/gsi/client?hl=en'
 
 function loadGsiScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve()
@@ -91,9 +93,10 @@ export default function GoogleSignInButton({
           theme: 'outline',
           size: 'large',
           text: label,
-          shape: 'rectangular',
+          shape: 'pill',
           width,
           logo_alignment: 'left',
+          locale: 'en', // the page is in English; without this Google follows the browser's language
         })
       } catch {
         if (!cancelled) setUnavailable(true)
@@ -109,19 +112,19 @@ export default function GoogleSignInButton({
   if (!clientId) return null
   if (unavailable) {
     return (
-      <p className="text-center text-xs text-slate-500">
-        Google sign-in could not load. Use email or student ID instead.
+      <p className="text-center text-[13px] text-[#0b3550a0]">
+        Google sign-in didn’t load. Use your email or student ID below.
       </p>
     )
   }
 
   return (
     <div className="space-y-4">
-      <div ref={hostRef} className="flex min-h-[40px] w-full justify-center overflow-hidden" />
+      <div ref={hostRef} className="flex min-h-[44px] w-full justify-center overflow-hidden" />
       <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-slate-400">or</span>
-        <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+        <div className="h-px flex-1 bg-[#0b355024]" />
+        <span className="text-[14px] font-semibold text-[#0b355099]">or</span>
+        <div className="h-px flex-1 bg-[#0b355024]" />
       </div>
     </div>
   )
