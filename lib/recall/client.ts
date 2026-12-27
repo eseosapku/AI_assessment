@@ -1,5 +1,6 @@
 'use client'
 
+import { browserTimeZone } from '@/lib/time-zone'
 import type { RecallCard, RecallCardView, RecallSummary } from '@/lib/recall/types'
 import { buildMissedRecallCards } from '@/lib/recall/build-missed-cards'
 import { localAddCards, localDueCards, localReviewCard, localSummary } from '@/lib/recall/local-store'
@@ -80,7 +81,7 @@ export async function submitReview(userId: string, card: RecallCard, rating: Rec
     res = await fetch('/api/recall/review', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, cardId: card.id, rating }),
+      body: JSON.stringify({ userId, cardId: card.id, rating, tz: browserTimeZone() }),
     })
   } catch {
     return keepHere()

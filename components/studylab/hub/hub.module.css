@@ -265,6 +265,8 @@
   color: var(--ss-slate);
 }
 .say[data-tone='bad'] { color: var(--ss-bad); }
+/* Before paying: the free lesson, said where it is started. */
+.free { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--ss-slate); }
 
 /* ---------- bring an assignment: the ways in, in plain sight under the box ---------- */
 

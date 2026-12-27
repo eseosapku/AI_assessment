@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSubscriptionSnapshot, settleSubscriptionPayment } from '@/lib/subscription-server'
 import { findTransactionByTxRef, verifyTransactionById } from '@/lib/flutterwave'
+import { readPayToken } from '@/lib/pay-link'
 import { isPaidFlutterwaveStatus, type FlutterwaveTransaction } from '@/lib/subscription-payment'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const userId = String(body.user_id ?? '').trim()
+    const fromLink = Boolean(body.pay_token)
+    const userId = fromLink ? readPayToken(body.pay_token) ?? '' : String(body.user_id ?? '').trim()
     const reference = String(body.reference ?? body.tx_ref ?? '').trim()
     const transactionId = String(body.transaction_id ?? '').trim()
 
@@ -31,7 +33,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            'Payment not confirmed. If you completed payment, wait a minute and refresh — webhook confirmation may still be pending.',
+            'The payment hasn’t come through yet. If you’ve paid, give it a minute and check again.',
         },
         { status: 402 },
       )
@@ -45,6 +47,8 @@ export async function POST(request: NextRequest) {
     }
 
     const snapshot = await getSubscriptionSnapshot(settled.userId)
+    // Whoever pays by link learns that it worked and until when, nothing about the account.
+    if (fromLink) return NextResponse.json({ active: true, verified: true, expiresAt: snapshot?.expiresAt ?? undefined })
     return NextResponse.json({
       active: true,
       verified: true,

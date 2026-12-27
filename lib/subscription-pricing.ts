@@ -37,53 +37,56 @@ export type PaymentPlan = {
   methods: PaymentMethod[]
 }
 
+/** Only a dollar plan is taken again each month. Every other payment buys 30 days and stops there. */
+export const renewsByItself = (currency: string) => currency.toUpperCase() === 'USD'
+
 const PAYMENT_PLANS: Record<SubscriptionCurrency, PaymentPlan> = {
   USD: {
     currency: 'USD',
     regionLabel: 'International',
-    methods: [{ id: 'card', label: 'Debit or credit card', description: 'Visa, Mastercard, and more' }],
+    methods: [{ id: 'card', label: 'Card', description: 'Visa or Mastercard' }],
   },
   NGN: {
     currency: 'NGN',
     regionLabel: 'Nigeria',
     methods: [
-      { id: 'card', label: 'Debit or credit card', description: 'Visa, Mastercard, Verve' },
-      { id: 'bank', label: 'Bank transfer', description: 'Pay directly from your bank' },
-      { id: 'ussd', label: 'USSD', description: 'Dial your bank code on your phone' },
-      { id: 'account', label: 'Bank account', description: 'Pay from a linked Nigerian bank account' },
-      { id: 'nqr', label: 'NQR', description: 'Scan to pay with Nigerian QR' },
+      { id: 'card', label: 'Card', description: 'Visa, Mastercard or Verve' },
+      { id: 'bank', label: 'Bank transfer', description: 'From your bank’s app' },
+      { id: 'ussd', label: 'USSD', description: 'Dial your bank’s code' },
+      { id: 'account', label: 'Bank account', description: 'Straight from the account' },
+      { id: 'nqr', label: 'NQR', description: 'Scan a code to pay' },
     ],
   },
   RWF: {
     currency: 'RWF',
     regionLabel: 'Rwanda',
     methods: [
-      { id: 'card', label: 'Debit or credit card', description: 'Local or international Visa, Mastercard' },
-      { id: 'momo', label: 'MTN / Airtel Mobile Money', description: 'OTP sent to WhatsApp or email on your number during checkout' },
+      { id: 'card', label: 'Card', description: 'Visa or Mastercard' },
+      { id: 'momo', label: 'Mobile Money', description: 'MTN or Airtel. Your code comes by WhatsApp or email, not SMS' },
     ],
   },
   UGX: {
     currency: 'UGX',
     regionLabel: 'Uganda',
     methods: [
-      { id: 'card', label: 'Debit or credit card', description: 'Visa, Mastercard, and more' },
-      { id: 'momo', label: 'Mobile Money', description: 'MTN or Airtel MoMo' },
+      { id: 'card', label: 'Card', description: 'Visa or Mastercard' },
+      { id: 'momo', label: 'Mobile Money', description: 'MTN or Airtel' },
     ],
   },
   KES: {
     currency: 'KES',
     regionLabel: 'Kenya',
     methods: [
-      { id: 'card', label: 'Debit or credit card', description: 'Visa, Mastercard, and more' },
-      { id: 'mpesa', label: 'M-Pesa', description: 'Pay with your M-Pesa wallet' },
+      { id: 'card', label: 'Card', description: 'Visa or Mastercard' },
+      { id: 'mpesa', label: 'M-Pesa', description: 'From your M-Pesa wallet' },
     ],
   },
   GHS: {
     currency: 'GHS',
     regionLabel: 'Ghana',
     methods: [
-      { id: 'card', label: 'Debit or credit card', description: 'Visa, Mastercard, and more' },
-      { id: 'momo', label: 'Mobile Money', description: 'Pay with your mobile wallet' },
+      { id: 'card', label: 'Card', description: 'Visa or Mastercard' },
+      { id: 'momo', label: 'Mobile Money', description: 'From your mobile wallet' },
     ],
   },
 }

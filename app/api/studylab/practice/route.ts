@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const gate = await assertSubscriptionAccess(userId, 'study')
+    const gate = await assertSubscriptionAccess(userId, 'lesson')
     if (!gate.allowed) return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
 
     // The problem, answer and rubric come off the board, which the page owns;

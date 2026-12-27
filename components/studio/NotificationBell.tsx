@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { usePathname, useRouter } from 'next/navigation'
-import { Bell, CalendarClock, Check, Flame, GraduationCap } from 'lucide-react'
+import { Bell, CalendarClock, Check, Flame, Hourglass, GraduationCap } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import { useNotifications } from '@/lib/hooks/useNotifications'
 import { relativeTime, type NotificationKind } from '@/lib/studio/notifications'
@@ -13,6 +13,7 @@ const KIND: Record<NotificationKind, { icon: typeof Bell; chip: string }> = {
   graded: { icon: GraduationCap, chip: 'bg-[color:var(--ss-good)]/15 text-ss-good' },
   due: { icon: CalendarClock, chip: 'bg-[color:var(--ss-warn)]/15 text-ss-warn' },
   streak: { icon: Flame, chip: 'bg-[color:var(--ss-accent)]/15 text-ss-accent' },
+  plan: { icon: Hourglass, chip: 'bg-[color:var(--ss-warn)]/15 text-ss-warn' },
 }
 
 export default function NotificationBell() {

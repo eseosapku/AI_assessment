@@ -13,6 +13,7 @@ vi.mock('@/lib/flutterwave', async (importActual) => ({
 
 import { db } from '@/lib/db'
 import { createFlutterwaveCheckout, ensurePaymentPlan, verifyTransactionById } from '@/lib/flutterwave'
+import { makePayToken } from '@/lib/pay-link'
 import { POST as initiate } from './initiate/route'
 import { POST as verify } from './verify/route'
 import { POST as webhook } from './webhook/route'
@@ -179,6 +180,23 @@ describe('confirming a payment from the success page', () => {
     const res = await post(verify, '/api/payments/flutterwave/verify', { user_id: B, transaction_id: '78' })
     expect(res.status).toBe(403)
     expect(store.extended).toEqual([])
+  })
+
+  it('lets someone else pay by link: it activates the student and tells the payer nothing more', async () => {
+    vi.stubEnv('PAY_LINK_SECRET', 'test-secret')
+    const pay_token = makePayToken(A)
+    const opened = await post(initiate, '/api/payments/flutterwave/initiate', { pay_token, currency: 'RWF' })
+    expect(opened.status).toBe(200)
+    const sent = vi.mocked(createFlutterwaveCheckout).mock.calls.at(-1)![0]
+    expect(JSON.stringify(sent)).not.toContain(A)
+    vi.mocked(verifyTransactionById).mockResolvedValue({ status: 'successful', id: '91', txRef: sent.txRef, amount: sent.amount, currency: 'RWF' })
+    const res = await post(verify, '/api/payments/flutterwave/verify', { pay_token, transaction_id: '91' })
+    expect(res.status).toBe(200)
+    expect(Object.keys(await res.json()).sort().filter((k) => k !== 'expiresAt')).toEqual(['active', 'verified'])
+    expect(store.extended).toEqual([A])
+    const bad = await post(initiate, '/api/payments/flutterwave/initiate', { pay_token: 'nonsense', currency: 'RWF' })
+    expect(bad.status).toBeGreaterThanOrEqual(400)
+    vi.unstubAllEnvs()
   })
 
   it('refuses a payment for less than the recorded price', async () => {

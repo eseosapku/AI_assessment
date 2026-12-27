@@ -63,7 +63,7 @@ export default function SignupForm() {
 
   return (
     <>
-      <Heading title="Create your account" lead="Two quizzes free. No card." />
+      <Heading title="Create your account" lead="Two quizzes and a full lesson free. No card." />
 
       <form onSubmit={handleSubmit} className={s.form}>
         <GoogleSignInButton onCredential={handleGoogle} label="signup_with" disabled={isLoading} />

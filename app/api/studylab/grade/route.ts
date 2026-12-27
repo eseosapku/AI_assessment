@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const userId = String(body?.user_id ?? '').trim()
     if (userId) {
-      const gate = await assertSubscriptionAccess(userId, 'study')
+      const gate = await assertSubscriptionAccess(userId, 'lesson')
       if (!gate.allowed) return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
     }
 

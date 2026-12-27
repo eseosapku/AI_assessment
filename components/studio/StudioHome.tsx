@@ -1,5 +1,7 @@
 'use client'
 
+import { useAuth } from '@/components/AuthProvider'
+import WeekStrip from '@/components/plan/WeekStrip'
 import { Kana } from '@/components/studylab/kana/Kana'
 import CreateCard from '@/components/studio/home/CreateCard'
 import RecentQuizzes from '@/components/studio/home/RecentQuizzes'
@@ -25,6 +27,7 @@ const RESUME_ASSESSMENT_KEY = 'resumeAssessment'
  */
 export default function StudioHome() {
   const h = useHome()
+  const { user } = useAuth()
 
   const onLead = (item: LeadItem) => {
     if (item.kind === 'paused') {
@@ -47,6 +50,7 @@ export default function StudioHome() {
         <p className="hm-bub" aria-live="polite" data-on={h.ready ? 'true' : 'false'}>
           {h.ready && h.kana.line.map((part, i) => (typeof part === 'string' ? <span key={i}>{part}</span> : <b key={i}>{part.b}</b>))}
         </p>
+        {h.week && user && <WeekStrip userId={user.id} {...h.week} />}
       </div>
       <div className="hm-grid">
         <ResumeCard

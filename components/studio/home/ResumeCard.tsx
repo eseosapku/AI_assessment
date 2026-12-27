@@ -51,7 +51,7 @@ export default function ResumeCard({
   const subject = item.subject || fan[0]?.subject || ''
   const family = familyFor(subject).name
   const fanned = item.kind === 'recall' && fan.length > 0
-  const tone = item.topicId !== null && gapIds.has(item.topicId) ? 'gap' : item.kind === 'first' || item.kind === 'next' ? 'none' : 'solid'
+  const tone = item.topicId !== null && gapIds.has(item.topicId) ? 'gap' : item.kind === 'first' || item.kind === 'next' || item.kind === 'plan' ? 'none' : 'solid'
 
   return (
     <section className="hm-resume" aria-labelledby="hm-rt">

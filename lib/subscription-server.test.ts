@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@/lib/db', () => ({ db: { query: vi.fn() } }))
 
 import { db } from '@/lib/db'
+import { FREE_LESSON_MESSAGE_LIMIT } from './subscription'
 import { assertSubscriptionAccess, incrementFreeAssessmentUsage } from './subscription-server'
 
 const USER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -22,11 +23,27 @@ describe('server-side paywall enforcement', () => {
     expect(await assertSubscriptionAccess(USER, 'assessment')).toMatchObject({ allowed: false, reason: 'assessment' })
   })
 
-  it('requires payment for StudyLab even before free assessments are used', async () => {
-    vi.mocked(db.query).mockResolvedValueOnce({
-      rows: [{ id: USER, role: 'student', subscription_status: 'free', free_assessments_used: 0 }],
-    } as any)
+  const learner = (o: object = {}) => ({ rows: [{ id: USER, role: 'student', subscription_status: 'free', free_assessments_used: 0, ...o }] }) as any
+  const said = (n: number) => ({ rows: [{ said: n }] }) as any
+
+  it('lets a new student start one lesson, and asks for payment for the second', async () => {
+    vi.mocked(db.query).mockResolvedValueOnce(learner({ lessons_started: 0 })).mockResolvedValueOnce(learner({ lessons_started: 1, first_lesson_id: 'l1' }))
+    expect((await assertSubscriptionAccess(USER, 'study')).allowed).toBe(true)
     expect(await assertSubscriptionAccess(USER, 'study')).toMatchObject({ allowed: false, reason: 'study' })
+  })
+
+  it('keeps the free lesson open until it has had its share of messages', async () => {
+    const mine = learner({ lessons_started: 1, first_lesson_id: 'l1' })
+    vi.mocked(db.query)
+      .mockResolvedValueOnce(mine).mockResolvedValueOnce(said(FREE_LESSON_MESSAGE_LIMIT - 1))
+      .mockResolvedValueOnce(mine).mockResolvedValueOnce(said(FREE_LESSON_MESSAGE_LIMIT))
+    expect((await assertSubscriptionAccess(USER, 'lesson')).allowed).toBe(true)
+    expect(await assertSubscriptionAccess(USER, 'lesson')).toMatchObject({ allowed: false, reason: 'study' })
+  })
+
+  it('closes lessons for a lapsed student who made several', async () => {
+    vi.mocked(db.query).mockResolvedValueOnce(learner({ lessons_started: 4, first_lesson_id: 'l1', subscription_status: 'active', subscription_expires_at: '2020-01-01T00:00:00Z' }))
+    expect(await assertSubscriptionAccess(USER, 'lesson')).toMatchObject({ allowed: false, reason: 'study' })
   })
 
   it('allows active subscribers and teachers', async () => {

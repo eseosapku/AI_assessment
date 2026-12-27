@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart3, FlaskConical, Home, Mail, Map, Settings, Sparkles, Target, Users } from 'lucide-react'
+import { BarChart3, CalendarDays, FlaskConical, Home, Mail, Map, Settings, Target, Users } from 'lucide-react'
 import { SquareMark } from '@/components/Brand'
 import ThemeToggle from '@/components/ThemeToggle'
 import { useSubscription } from '@/components/SubscriptionProvider'
 import { useAuth } from '@/components/AuthProvider'
+import { freeLeft } from '@/lib/plan-sheet'
 import NotificationBell from '@/components/studio/NotificationBell'
 import { AccountLink, ReferralLink } from '@/components/studio/Account'
 
@@ -15,6 +16,8 @@ type NavItem = {
   label: string
   /** The phone menu's label, where seven share 390px: each cell is 55px and its label may not go under 12px. */
   short?: string
+  /** In the sidebar only. */
+  wideOnly?: boolean
   icon: typeof Home
   match: (p: string) => boolean
 }
@@ -23,6 +26,8 @@ type NavItem = {
 // to be added to the sidebar as well"). Its cards used to light up Practice.
 export const studentNav: NavItem[] = [
   { href: '/dashboard', label: 'Home', icon: Home, match: (p) => p === '/dashboard' },
+  // Not in the phone's menu, where seven already share the width: Home's week leads to it there.
+  { href: '/plan', label: 'Study plan', wideOnly: true, icon: CalendarDays, match: (p) => p.startsWith('/plan') },
   {
     href: '/practice',
     label: 'Practice',
@@ -47,9 +52,11 @@ export function SideNav({ referral, bell }: {
   bell: boolean
 }) {
   const pathname = usePathname()
-  const { openPaywall, snapshot } = useSubscription()
+  const { openPaywall, snapshot, ready: planReady } = useSubscription()
   const { user } = useAuth()
   const firstName = user?.name?.split(' ')[0] ?? 'You'
+  const unpaid = planReady && !snapshot.isSubscribed
+  const left = freeLeft(snapshot)
 
   return (
     // A plain div, not <aside>. The <nav> inside is the landmark that matters;
@@ -66,7 +73,7 @@ export function SideNav({ referral, bell }: {
 
       <nav aria-label="Main" className="flex flex-col gap-1">
         <span className="px-3 pb-1 pt-2.5 text-[12px] font-bold uppercase tracking-[0.16em] text-[color:var(--ss-slate)]/70">Menu</span>
-        {studentNav.map((item) => {
+        {studentNav.filter((item) => item.href !== '/plan' || user?.educationLevel !== 'university').map((item) => {
           const active = item.match(pathname)
           const Icon = item.icon
           return (
@@ -89,6 +96,17 @@ export function SideNav({ referral, bell }: {
       </nav>
 
       <div className="mt-auto flex flex-col gap-2">
+        {/* Before paying: what is still free, said plainly. It only asks once that is used up. */}
+        {unpaid && (
+          <button
+            type="button"
+            onClick={() => openPaywall('plan')}
+            className="mb-1 rounded-[16px] bg-ss-accent-soft px-3.5 py-3 text-left transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--ss-accent)]"
+          >
+            <span className="block text-[13.5px] font-extrabold leading-snug text-ss-ink">{left ? `You have ${left} free` : 'Your free part is used up'}</span>
+            <span className="mt-0.5 block text-[13px] font-bold text-ss-accent">{left ? 'See what a subscription adds' : 'Carry on with a subscription'}</span>
+          </button>
+        )}
         {referral && <ReferralLink withLabel />}
         <Link
           href="/settings"
@@ -101,16 +119,6 @@ export function SideNav({ referral, bell }: {
         </Link>
         <div className="flex items-center justify-between rounded-[13px] bg-ss-chip px-3 py-2">
           <ThemeToggle />
-          {!snapshot.isSubscribed && (
-            <button
-              type="button"
-              onClick={() => openPaywall('assessment')}
-              className="inline-flex items-center gap-1 rounded-full bg-ss-accent px-2.5 py-1 text-[12px] font-bold text-white"
-            >
-              <Sparkles className="h-3 w-3" />
-              Subscribe
-            </button>
-          )}
         </div>
         {/* The account, where the top bar used to have it: the avatar and name open
             Settings (Profile, Subscription, Sign out), the bell beside them. */}
@@ -129,7 +137,7 @@ export function MobileNav() {
     // Named for page moves, so it stays on top of the moving content and never blinks (app/globals.css):
     // the content column runs underneath this bar on a phone.
     <nav aria-label="Main, compact" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 items-stretch [view-transition-name:ss-phone-nav] border-t border-ss-line bg-[color:var(--ss-panel)]/95 px-1 py-2 backdrop-blur-xl lg:hidden">
-      {studentNav.map((item) => {
+      {studentNav.filter((item) => !item.wideOnly).map((item) => {
         const active = item.match(pathname)
         const Icon = item.icon
         return (

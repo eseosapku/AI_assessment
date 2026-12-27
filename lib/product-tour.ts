@@ -255,15 +255,34 @@ export function hasSeenTour(id: TourId = 'home'): boolean {
 export function markTourSeen(id: TourId = 'home'): void {
   try {
     localStorage.setItem(seenKey(id), '1')
+    localStorage.removeItem(askedKey(id))
   } catch {
     /* a tour that reruns is a nuisance, not a failure */
   }
 }
 
-/** Replays every tour — what the Settings control offers. */
+const askedKey = (id: TourId) => `${seenKey(id)}:asked`
+
+/**
+ * A tour runs only when the student asked for it. On a first visit six of them
+ * stood between a new student and the first thing they tried to press; the first
+ * minute (components/studio/WelcomeFlow.tsx) is their introduction now.
+ */
+export function tourAsked(id: TourId = 'home'): boolean {
+  try {
+    return localStorage.getItem(askedKey(id)) === '1'
+  } catch {
+    return false
+  }
+}
+
+/** Asks for every tour: what the Settings control offers. Each plays on the next visit to its page. */
 export function resetTour(): void {
   try {
-    for (const id of Object.keys(TOURS) as TourId[]) localStorage.removeItem(seenKey(id))
+    for (const id of Object.keys(TOURS) as TourId[]) {
+      localStorage.removeItem(seenKey(id))
+      localStorage.setItem(askedKey(id), '1')
+    }
     localStorage.removeItem(LEGACY_HOME_KEY)
   } catch {
     /* replay is best-effort */

@@ -13,6 +13,9 @@ const query = vi.mocked(db.query)
 
 const put = (body: unknown) => PUT(new NextRequest(`http://localhost/api/studylab/${SPACE}`, { method: 'PUT', body: JSON.stringify(body) }), ctx)
 
+const student = ({ paid }: { paid: boolean }) => ({ id: OWNER, role: 'student', subscription_status: paid ? 'active' : 'free', subscription_expires_at: paid ? '2999-01-01T00:00:00Z' : null, lessons_started: 1, first_lesson_id: SPACE })
+const remove = () => DELETE(new NextRequest(`http://localhost/api/studylab/${SPACE}?user_id=${OWNER}`), ctx)
+
 beforeEach(() => query.mockReset())
 
 describe('a LearnSpace belongs to its owner', () => {
@@ -44,10 +47,25 @@ describe('a LearnSpace belongs to its owner', () => {
   })
 
   it("will not delete someone else's lesson", async () => {
-    query.mockResolvedValueOnce({ rows: [], rowCount: 0 } as any)
-    const res = await DELETE(new NextRequest(`http://localhost/api/studylab/${SPACE}?user_id=${OWNER}`), ctx)
+    query.mockResolvedValueOnce({ rows: [student({ paid: true })] } as any).mockResolvedValueOnce({ rows: [], rowCount: 0 } as any)
+    const res = await remove()
     expect(res.status).toBe(404)
-    expect(query.mock.calls[0][0]).toMatch(/AND user_id::text = \$2/)
+    expect(query.mock.calls[1][0]).toMatch(/AND user_id::text = \$2/)
+  })
+
+  it('deletes a paying student’s lesson for good', async () => {
+    query.mockResolvedValueOnce({ rows: [student({ paid: true })] } as any).mockResolvedValueOnce({ rows: [], rowCount: 1 } as any)
+    expect((await remove()).status).toBe(200)
+    expect(query.mock.calls[1][0]).toMatch(/^DELETE FROM learnspaces/)
+  })
+
+  it('empties and hides an unpaid student’s lesson, so deleting it is not a second free one', async () => {
+    query.mockResolvedValueOnce({ rows: [student({ paid: false })] } as any).mockResolvedValueOnce({ rows: [{ id: SPACE }], rowCount: 1 } as any)
+    expect((await remove()).status).toBe(200)
+    const [sql, params] = query.mock.calls[1]
+    expect(sql).not.toMatch(/DELETE FROM learnspaces\b/)
+    expect(sql).toMatch(/DELETE FROM learnspace_messages/)
+    expect(params).toEqual([SPACE, OWNER, 'removed'])
   })
 })
 

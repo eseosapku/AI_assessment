@@ -11,6 +11,8 @@ import { LatexText as L } from '@/lib/latex-text'
 import { splitQuestionRefs } from '@/lib/feedback-question-refs'
 import { familyFor, type FamilyName } from '@/lib/studylab/subjectFamily'
 import { openLearnSpace } from '@/lib/studylab/openSpace'
+import { createLesson, LessonNeedsPlanError } from '@/lib/studylab/startLesson'
+import { useSubscription } from '@/components/SubscriptionProvider'
 import QuestionCard from './QuestionCard'
 import { GRADE_BOUNDARIES, hasFeedbackCards, kanaLine, kanaVerdict, type FeedbackCards, type GapTileModel, type ResultsModel, type TileBand } from './model'
 import { openPrintableReport } from './print-report'
@@ -202,6 +204,7 @@ function NextCard({
   audience,
   starting,
   error,
+  free,
   onStart,
   onRetake,
   retaking,
@@ -211,6 +214,8 @@ function NextCard({
   audience: 'student' | 'teacher'
   starting: string | null
   error: string | null
+  /** The student's free lesson is still to come: this would be it. */
+  free: boolean
   onStart: (tile: GapTileModel) => void
   onRetake?: () => void
   retaking: boolean
@@ -285,7 +290,7 @@ function NextCard({
             {starting !== first.label && <ArrowRight aria-hidden="true" />}
           </button>
           <p className="rs-nnote">
-            Kana teaches it in LearnSpace, in a new tab.
+            {free ? 'Your first full lesson with Kana is free. It opens in a new tab.' : 'Kana teaches it in LearnSpace, in a new tab.'}
             {more > 0 && ` ${more} more ${more === 1 ? 'topic' : 'topics'} to mend below.`}
           </p>
           {error && (
@@ -461,6 +466,7 @@ export default function ResultsView({
   beforeLeave,
 }: ResultsViewProps) {
   const router = useRouter()
+  const { snapshot, ready: planReady, openPaywall, refresh: refreshPlan } = useSubscription()
   const student = audience === 'student'
   const stageRef = useRef<HTMLDivElement>(null)
   const [leaving, setLeaving] = useState(false)
@@ -544,11 +550,14 @@ export default function ResultsView({
       const payload: Record<string, unknown> = { user_id: userId, title: `Mastering ${tile.label}`, subject: model.subject || null, origin: 'gap' }
       if (tile.topicId) payload.topic_id = tile.topicId
       if (tile.subtopicId) payload.subtopic_id = tile.subtopicId
-      const res = await fetch('/api/studylab', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok || !json?.data?.id) throw new Error(json?.error || 'start failed')
-      openLearnSpace(json.data.id, router)
-    } catch {
+      openLearnSpace(await createLesson(payload), router)
+      void refreshPlan()
+    } catch (e) {
+      if (e instanceof LessonNeedsPlanError) {
+        void refreshPlan()
+        openPaywall('study', { topic: tile.label })
+        return
+      }
       setStartError('The lesson didn’t open. Try again in a moment.')
     } finally {
       setStarting(null)
@@ -608,6 +617,7 @@ export default function ResultsView({
               audience={audience}
               starting={starting}
               error={startError}
+              free={planReady && !snapshot.isSubscribed && snapshot.freeLesson === 'available'}
               onStart={(t) => void startLesson(t)}
               onRetake={onRetake ? () => setAskRetake(true) : undefined}
               retaking={retaking}

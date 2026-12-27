@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     // alone and charged the owner's rate limit and subscription, so anyone
     // holding a student's lesson id could spend the student's tutor allowance.
     const caller = String(body?.userId ?? '').trim()
-    const { rows } = await db.query('SELECT * FROM learnspaces WHERE id = $1 LIMIT 1', [learnspaceId])
+    const { rows } = await db.query("SELECT * FROM learnspaces WHERE id = $1 AND status <> 'removed' LIMIT 1", [learnspaceId])
     const space = rows[0]
     if (!space || !caller || String(space.user_id ?? '') !== caller) {
       return NextResponse.json({ error: 'Lesson not found' }, { status: 404 })
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (userId) {
-      const gate = await assertSubscriptionAccess(userId, 'study')
+      const gate = await assertSubscriptionAccess(userId, 'lesson')
       if (!gate.allowed) return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
     }
 

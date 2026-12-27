@@ -33,7 +33,9 @@ describe('recall review', () => {
       .mockResolvedValueOnce({ rows: [{ id: CARD }] } as never)
     const res = await post(2)
     expect(res.status).toBe(200)
-    expect(vi.mocked(db.query)).toHaveBeenCalledTimes(3)
+    // The card, the refused write, the write that worked, then the day for the streak.
+    expect(vi.mocked(db.query)).toHaveBeenCalledTimes(4)
+    expect(vi.mocked(db.query).mock.calls[3][0]).toContain('recall_days')
     const [sql, params] = vi.mocked(db.query).mock.calls[2]
     expect(sql).not.toContain('last_rating')
     expect(params).toHaveLength(6)

@@ -10,6 +10,8 @@ import { subjectStyle } from '@/lib/studylab/subjectFamily'
 import { unshout } from '@/lib/studylab/hubLessons'
 import { fileKind, gapLessonBody, glyphFor, homeworkTitle, isQuestionPaste } from './hubModel'
 import { GlazedTile } from './HubTile'
+import { createLesson, LessonNeedsPlanError } from '@/lib/studylab/startLesson'
+import { useSubscription } from '@/components/SubscriptionProvider'
 import s from './hub.module.css'
 
 /** Something handed to the box from the page: a topic to fill, or a gap to aim at. */
@@ -71,6 +73,8 @@ export function HubAsk({
   const input = useRef<HTMLInputElement>(null)
   const startBtn = useRef<HTMLButtonElement>(null)
   const phone = usePhone()
+  const { snapshot, ready: planReady, openPaywall, refresh: refreshPlan } = useSubscription()
+  const unpaid = planReady && !snapshot.isSubscribed
 
   useEffect(() => {
     if (!seedSubject) return
@@ -223,17 +227,6 @@ export function HubAsk({
     setAttachment(null)
   }
 
-  const post = async (body: Record<string, unknown>, failure: string): Promise<string> => {
-    const res = await fetch('/api/studylab', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    const json = await res.json().catch(() => null)
-    if (!res.ok || !json?.data?.id) throw new Error(json?.error || failure)
-    return json.data.id as string
-  }
-
   const startHomework = async (att: Attachment) => {
     const note = title.trim()
     const text = [att.text, note].filter(Boolean).join('\n\n')
@@ -249,14 +242,14 @@ export function HubAsk({
         body: JSON.stringify({ user_id: userId, image: att.image }),
       }).catch(() => null)
       const json = res ? await res.json().catch(() => null) : null
-      if (res?.status === 402) throw new Error(json?.error || 'Your plan does not include LearnSpace.')
+      if (res?.status === 402) throw new LessonNeedsPlanError()
       if (res?.ok && json) {
         name = json.title || name
         homeworkSubject = json.subject || ''
       }
     }
     setStage('building')
-    const id = await post({ user_id: userId, title: name, subject: homeworkSubject, origin: 'homework' }, 'Couldn’t build that lesson. Try again.')
+    const id = await createLesson({ user_id: userId, title: name, subject: homeworkSubject, origin: 'homework' }, 'Couldn’t build that lesson. Try again.')
     if (att.image) setHomeworkImage(id, att.image)
     if (text) setHomeworkText(id, text)
     return id
@@ -274,11 +267,17 @@ export function HubAsk({
     try {
       let id: string
       if (attachment) id = await startHomework(attachment)
-      else if (gap && title.trim() === gap.label) id = await post(gapLessonBody(gap, userId), 'Couldn’t start that lesson. Check your connection and try again.')
-      else id = await post({ user_id: userId, title: title.trim(), subject: subject.trim(), origin: 'scratch' }, 'Couldn’t build that lesson. Try again.')
+      else if (gap && title.trim() === gap.label) id = await createLesson(gapLessonBody(gap, userId), 'Couldn’t start that lesson. Check your connection and try again.')
+      else id = await createLesson({ user_id: userId, title: title.trim(), subject: subject.trim(), origin: 'scratch' }, 'Couldn’t build that lesson. Try again.')
       reset()
       onCreated(id)
+      void refreshPlan()
     } catch (err) {
+      if (err instanceof LessonNeedsPlanError) {
+        void refreshPlan()
+        openPaywall('study', { topic: title.trim() || undefined })
+        return
+      }
       setError(err instanceof Error && err.message ? err.message : 'Something went wrong. Try again.')
     } finally {
       setStage('idle')
@@ -369,6 +368,24 @@ export function HubAsk({
       {(error || hint) && (
         <p id="hub-ask-say" role={error ? 'alert' : 'status'} className={s.say} data-tone={error ? 'bad' : undefined}>
           {error || hint}
+        </p>
+      )}
+
+      {unpaid && !error && !hint && (
+        <p className={s.free}>
+          {snapshot.freeLesson === 'available' ? (
+            'Your first full lesson is free.'
+          ) : snapshot.freeLessonId && !snapshot.freeLessonDone ? (
+            <>
+              Your free lesson is still open.{' '}
+              <button type="button" className={s.lnk} onClick={() => onCreated(snapshot.freeLessonId!)}>Carry on with it</button>
+            </>
+          ) : (
+            <>
+              You’ve had your free lesson.{' '}
+              <button type="button" className={s.lnk} onClick={() => openPaywall('study')}>See what comes next</button>
+            </>
+          )}
         </p>
       )}
 

@@ -80,7 +80,7 @@ export async function POST(request: NextRequest, { params }: Params) {
         { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
       )
     }
-    const gate = await assertSubscriptionAccess(station.userId, 'study')
+    const gate = await assertSubscriptionAccess(station.userId, 'lesson')
     if (!gate.allowed) return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
 
     const { spaceId, version } = station

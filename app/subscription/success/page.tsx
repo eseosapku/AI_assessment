@@ -1,87 +1,150 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
-import { verifyPayment } from '@/lib/flutterwave-client'
+import { SquareMark } from '@/components/Brand'
 import { useSubscription } from '@/components/SubscriptionProvider'
+import { DayTiles } from '@/components/plan/DayTiles'
+import { PENDING_REF, PENDING_USER } from '@/components/plan/usePay'
+import { oneADay, useShownPlan } from '@/components/plan/useShownPlan'
+import { Kana } from '@/components/studylab/kana/Kana'
+import type { KanaPose } from '@/lib/studylab/kana/poses'
+import { verifyPayment } from '@/lib/flutterwave-client'
+import { longDay } from '@/lib/study-days'
+import '@/components/practice/practice.css'
+import '@/components/plan/plan.css'
 
+type State = 'checking' | 'paid' | 'waiting' | 'stopped' | 'signedOut'
+
+/** Mobile money can take a minute to be confirmed: ask again this often, this many times. */
+const AGAIN_MS = 6000
+const TRIES = 20
+
+const read = (key: string) => {
+  try {
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+/** Back from Flutterwave: did it work, and what to do next. */
 export default function SubscriptionSuccessPage() {
-  const { user } = useAuth()
-  const { refresh } = useSubscription()
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
-  const [message, setMessage] = useState('Confirming your payment…')
+  const { user, isLoading } = useAuth()
+  const { snapshot, refresh, openPaywall } = useSubscription()
+  const [state, setState] = useState<State>('checking')
+  const [until, setUntil] = useState<string | null>(null)
+  const [reference, setReference] = useState<string | null>(null)
+  const [round, setRound] = useState(0)
+  const { plan, today, waiting } = useShownPlan()
+  const refreshRef = useRef(refresh)
+  refreshRef.current = refresh
 
   useEffect(() => {
+    if (isLoading) return
     const params = new URLSearchParams(window.location.search)
-    const txRef =
-      params.get('tx_ref') ??
-      params.get('reference') ??
-      (typeof window !== 'undefined' ? sessionStorage.getItem('flw_pending_tx_ref') : null)
+    const txRef = params.get('tx_ref') ?? params.get('reference') ?? read(PENDING_REF)
     const transactionId = params.get('transaction_id')
-    const flwStatus = params.get('status')
-    const storedUserId =
-      typeof window !== 'undefined' ? sessionStorage.getItem('flw_pending_user_id') : null
-    const userId = user?.id ?? storedUserId
+    const said = params.get('status')
+    const userId = user?.id ?? read(PENDING_USER)
+    setReference(txRef ?? transactionId)
 
-    if (!userId) {
-      setStatus('error')
-      setMessage('Please log in, then open this page again from your payment email or try Subscribe once more.')
-      return
-    }
+    if (said && said !== 'successful' && said !== 'completed' && said !== 'pending') return setState('stopped')
+    if (!userId) return setState('signedOut')
+    if (!txRef && !transactionId) return setState('stopped')
 
-    if (flwStatus && flwStatus !== 'successful' && flwStatus !== 'completed') {
-      setStatus('error')
-      setMessage('Payment was not completed. You can try again from the dashboard.')
-      return
-    }
-
-    if (!txRef && !transactionId) {
-      setStatus('error')
-      setMessage('Missing payment reference. If you paid, wait a minute and refresh — webhook confirmation may still be pending.')
-      return
-    }
-
-    ;(async () => {
+    let live = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const ask = async (n: number) => {
       try {
-        await verifyPayment(userId, txRef ?? '', transactionId ?? undefined)
-        await refresh()
+        const paid = await verifyPayment({ userId }, txRef ?? '', transactionId ?? undefined)
+        if (!live) return
+        await refreshRef.current()
         try {
-          sessionStorage.removeItem('flw_pending_user_id')
-          sessionStorage.removeItem('flw_pending_tx_ref')
+          sessionStorage.removeItem(PENDING_USER)
+          sessionStorage.removeItem(PENDING_REF)
         } catch {
-          // ignore
+          /* nothing to clear */
         }
-        setStatus('success')
-        setMessage('Your subscription is active. You can generate assessments again.')
-      } catch (e: unknown) {
-        const errMsg = e instanceof Error ? e.message : 'Activation failed'
-        await refresh()
-        setStatus('error')
-        setMessage(
-          errMsg.includes('DATABASE_URL') || errMsg.includes('migration')
-            ? `${errMsg} Ensure DATABASE_URL is set and run migrations/full-platform-schema.sql on RDS.`
-            : `Payment received but activation failed: ${errMsg}. Try refreshing in a minute or contact support with reference ${txRef ?? transactionId}.`,
-        )
+        setUntil(paid.expiresAt ?? null)
+        setState('paid')
+      } catch {
+        if (!live) return
+        setState('waiting')
+        if (n < TRIES) timer = setTimeout(() => void ask(n + 1), AGAIN_MS)
       }
-    })()
-  }, [user?.id, refresh])
+    }
+    void ask(1)
+    return () => {
+      live = false
+      if (timer) clearTimeout(timer)
+    }
+  }, [isLoading, user?.id, round])
+
+  const again = useCallback(() => {
+    setState('checking')
+    setRound((n) => n + 1)
+  }, [])
+
+  const end = until ?? snapshot.expiresAt
+  const name = user?.name?.trim().split(/\s+/)[0]
+  const next = state === 'paid' && !waiting && plan ? oneADay(plan.sessions, 4) : []
+  const first = next[0] ?? null
+  const WORDS: Record<State, { pose: KanaPose; title: string; body: string }> = {
+    checking: { pose: 'think', title: 'Checking your payment', body: 'This takes a few seconds.' },
+    paid: {
+      pose: 'celebrate',
+      title: name ? `You’re all set, ${name}` : 'You’re all set',
+      body: end ? `Every quiz and every lesson is open until ${longDay(new Date(end).toISOString().slice(0, 10), today)}.` : 'Every quiz and every lesson is open.',
+    },
+    waiting: { pose: 'think', title: 'Your payment is on its way', body: 'Mobile money can take a minute or two. This page keeps checking, and your subscription opens by itself even if you leave.' },
+    stopped: { pose: 'concerned', title: 'The payment didn’t finish', body: 'Your subscription hasn’t started. You can try again, or pay another way.' },
+    signedOut: { pose: 'wave', title: 'Sign in to finish', body: 'If you’ve paid, your subscription opens by itself in a minute. Sign in to see it.' },
+  }
+  const w = WORDS[state]
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F3F4F6] dark:bg-[#0C0C0E] px-5">
-      <div className="max-w-md w-full rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white dark:bg-[#161617] p-8 text-center shadow-lg">
-        {status === 'loading' && <Loader2 className="w-10 h-10 text-emerald-600 animate-spin mx-auto mb-4" />}
-        {status === 'success' && <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-4" />}
-        {status === 'error' && <AlertCircle className="w-10 h-10 text-amber-600 mx-auto mb-4" />}
-        <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-          {status === 'loading' ? 'Processing payment' : status === 'success' ? 'Subscription active' : 'Payment status'}
-        </h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{message}</p>
-        <Link href="/" className="inline-flex px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-          Back to dashboard
-        </Link>
-      </div>
+    <div className="pl pl-page">
+      <Link href="/dashboard" className="pl-logo"><SquareMark className="h-8 w-8" />StudySquare</Link>
+      <main className="pl-card">
+        <span className="pl-ck" aria-hidden="true"><Kana pose={w.pose} size={112} /></span>
+        <div role="status">
+          <h1>{w.title}</h1>
+          <p className="pl-body">{w.body}</p>
+        </div>
+        {next.length > 0 && (
+          <div className="pl-next">
+            <DayTiles sessions={next} today={today} size={84} />
+          </div>
+        )}
+        <div className="pl-acts">
+          {state === 'paid' && (
+            <>
+              <Link className="pl-go" href={first?.href ?? '/practice'}>
+                {first ? (first.kind === 'check' || first.kind === 'mix' ? first.title : 'Start the first one') : 'Make a quiz'}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+              <Link className="pl-lnk" href="/dashboard">Go to Home</Link>
+            </>
+          )}
+          {state === 'stopped' && (
+            <>
+              {user ? <button type="button" className="pl-go" onClick={() => openPaywall('plan')}>Try again</button> : <Link className="pl-go" href="/login">Sign in</Link>}
+              <Link className="pl-lnk" href="/dashboard">Go to Home</Link>
+            </>
+          )}
+          {state === 'waiting' && (
+            <>
+              <button type="button" className="pl-go" onClick={again}>Check now</button>
+              <Link className="pl-lnk" href="/dashboard">Go to Home</Link>
+            </>
+          )}
+          {state === 'signedOut' && <Link className="pl-go" href="/login">Sign in</Link>}
+        </div>
+        {(state === 'waiting' || state === 'stopped') && reference && <p className="pl-fine">Payment reference: <span className="pl-ref">{reference.replace(/^sub_[0-9a-f-]{36}_/i, '')}</span></p>}
+      </main>
     </div>
   )
 }

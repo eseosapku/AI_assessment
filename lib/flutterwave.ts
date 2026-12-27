@@ -35,6 +35,11 @@ export function getFlutterwaveRedirectUrl(origin?: string | null): string {
   return `${base}/subscription/success`
 }
 
+/** Where a parent's payment comes back to: their own page, never the student's. */
+export function getPayLinkRedirectUrl(token: string, origin?: string | null): string {
+  return new URL(`/pay/${token}`, getFlutterwaveRedirectUrl(origin)).toString()
+}
+
 export function getFlutterwaveWebhookUrl(origin?: string | null): string {
   const base = (process.env.NEXT_PUBLIC_APP_URL ?? origin ?? 'http://localhost:3000').replace(/\/$/, '')
   return `${base}/api/payments/flutterwave/webhook`
@@ -67,9 +72,15 @@ const CURRENCY_PAYMENT_OPTIONS: Record<string, readonly string[]> = {
   USD: ['card', 'account', 'applepay', 'googlepay'],
 }
 
-export function paymentOptionsForCurrency(currency: string): string {
+/** Our method ids (lib/subscription-pricing.ts) as Flutterwave's, where the names differ. */
+const METHOD_OPTION: Record<string, string> = { bank: 'banktransfer', mpesa: 'mpesa', card: 'card', ussd: 'ussd', account: 'account', nqr: 'nqr' }
+
+/** The way the student picked, if this currency takes it; otherwise every way it takes. */
+export function paymentOptionsForCurrency(currency: string, method?: string | null): string {
   const cur = currency.toUpperCase()
   const options = CURRENCY_PAYMENT_OPTIONS[cur]
+  const picked = method === 'momo' ? options?.find((o) => o.startsWith('mobilemoney')) : METHOD_OPTION[String(method ?? '')]
+  if (picked && options?.includes(picked)) return picked
   if (options) return options.join(', ')
   if (cur in MOMO_ONLY) return MOMO_ONLY[cur]
   return 'card'
@@ -175,21 +186,26 @@ export async function createFlutterwaveCheckout(opts: {
   txRef: string
   meta?: Record<string, unknown>
   redirectUrl?: string
+  /** card, momo, mpesa, bank, ussd, account or nqr. */
+  method?: string | null
 }): Promise<{ link: string; txRef: string }> {
   const currency = opts.currency.toUpperCase()
   // Flutterwave payment plans support card payments only. Make the payload
   // explicit instead of advertising methods that cannot subscribe.
-  const paymentOptions = opts.planId ? 'card' : paymentOptionsForCurrency(currency)
+  const paymentOptions = opts.planId ? 'card' : paymentOptionsForCurrency(currency, opts.method)
+
+  const redirectUrl = opts.redirectUrl ?? getFlutterwaveRedirectUrl()
 
   const payload: Record<string, unknown> = {
     tx_ref: opts.txRef,
     amount: opts.amount,
     currency,
-    redirect_url: opts.redirectUrl ?? getFlutterwaveRedirectUrl(),
+    redirect_url: redirectUrl,
     customer: { email: opts.email },
     customizations: {
-      title: 'StudySquare Subscription',
-      description: 'Monthly access to assessments and exam prep',
+      title: 'StudySquare',
+      description: opts.planId ? 'Every quiz and every lesson, monthly' : 'Every quiz and every lesson for 30 days',
+      logo: new URL('/apple-icon.png', redirectUrl).toString(),
     },
     meta: opts.meta ?? {},
     payment_options: paymentOptions,

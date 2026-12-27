@@ -5,6 +5,8 @@ import { jsonbParam } from '@/lib/pg-json'
 import { policyFor } from '@/lib/studylab/lessonPolicy'
 import { runFromLegacy } from '@/lib/studylab/lessonRunMigrate'
 import { stepPaced } from '@/lib/studylab/lessonRun'
+import { REMOVED_LESSON_STATUS } from '@/lib/subscription'
+import { getSubscriptionSnapshot } from '@/lib/subscription-server'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -40,7 +42,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     let space: any
     try {
-      const spaceResult = await db.query('SELECT * FROM learnspaces WHERE id = $1 AND user_id::text = $2 LIMIT 1', [id, owner])
+      const spaceResult = await db.query("SELECT * FROM learnspaces WHERE id = $1 AND user_id::text = $2 AND status <> 'removed' LIMIT 1", [id, owner])
       space = spaceResult.rows[0]
     } catch (error) {
       if (isMissingTable(error)) return TABLES_MISSING()
@@ -156,7 +158,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const idParam = idx++
     const ownerParam = idx++
     values.push(id, owner)
-    const update = `UPDATE learnspaces SET ${sets.join(', ')} WHERE id = $${idParam} AND user_id::text = $${ownerParam} RETURNING id`
+    const update = `UPDATE learnspaces SET ${sets.join(', ')} WHERE id = $${idParam} AND user_id::text = $${ownerParam} AND status <> 'removed' RETURNING id`
 
     let updated = 0
     try {
@@ -196,6 +198,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 // DELETE /api/studylab/[id]?user_id=
+//
+// Before paying, a student has one free lesson. Deleting its row would hand
+// them another, so for them the lesson is emptied and hidden, and the row stays
+// as the record that the free one was had.
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   if (!id || !UUID_RE.test(id)) {
@@ -204,7 +210,21 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const owner = ownerOf(request.nextUrl.searchParams.get('user_id'))
   if (!owner) return NO_OWNER()
   try {
-    const res = await db.query('DELETE FROM learnspaces WHERE id = $1 AND user_id::text = $2', [id, owner])
+    const plan = await getSubscriptionSnapshot(owner)
+    const res = plan && !plan.isSubscribed
+      ? await db.query(
+          `WITH gone AS (
+             UPDATE learnspaces
+                SET status = $3, canvas_state = '{}'::jsonb, lesson_run = NULL, updated_at = NOW()
+              WHERE id = $1 AND user_id::text = $2 AND status <> $3
+              RETURNING id
+           ), said AS (
+             DELETE FROM learnspace_messages WHERE learnspace_id IN (SELECT id FROM gone)
+           )
+           SELECT id FROM gone`,
+          [id, owner, REMOVED_LESSON_STATUS],
+        )
+      : await db.query('DELETE FROM learnspaces WHERE id = $1 AND user_id::text = $2', [id, owner])
     if (!(res.rowCount ?? 0)) return NOT_FOUND()
     return NextResponse.json({ success: true })
   } catch (err) {

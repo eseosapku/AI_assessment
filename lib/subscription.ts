@@ -1,5 +1,23 @@
 export const FREE_ASSESSMENT_LIMIT = 2
 
+/** How many full lessons with Kana a student gets before paying. */
+export const FREE_LESSON_LIMIT = 1
+
+/**
+ * The most a student can say inside the free lesson. A whole lesson takes a
+ * fraction of this; without it, one free lesson is a free tutor for ever.
+ */
+export const FREE_LESSON_MESSAGE_LIMIT = 120
+
+/** A lesson a student deleted before paying: gone from every list, still counted as their free one. */
+export const REMOVED_LESSON_STATUS = 'removed'
+
+/**
+ * Where the free lesson stands: not started; started and still theirs to work
+ * through; or behind them (a second one exists, or they deleted it).
+ */
+export type FreeLessonState = 'available' | 'open' | 'used'
+
 export type SubscriptionStatus = 'free' | 'active' | 'expired' | 'cancelled'
 
 export type SubscriptionUser = {
@@ -10,6 +28,10 @@ export type SubscriptionUser = {
   subscription_started_at?: string | null
   subscription_expires_at?: string | null
   email?: string | null
+  /** LearnSpaces ever started, deleted ones included. */
+  lessons_started?: number | string | null
+  first_lesson_id?: string | null
+  first_lesson_status?: string | null
 }
 
 export type SubscriptionSnapshot = {
@@ -17,7 +39,14 @@ export type SubscriptionSnapshot = {
   freeAssessmentsUsed: number
   freeAssessmentsRemaining: number
   canGenerateAssessment: boolean
+  /** May start a new lesson. */
   canStartStudyPlan: boolean
+  /** May keep working in a lesson already started. */
+  canUseLesson: boolean
+  freeLesson: FreeLessonState
+  /** The free lesson, while it is still theirs to open. */
+  freeLessonId: string | null
+  freeLessonDone: boolean
   status: SubscriptionStatus
   expiresAt: string | null
 }
@@ -42,6 +71,13 @@ export function isSubscriptionActive(user: SubscriptionUser | null | undefined, 
   return true
 }
 
+export function freeLessonState(user: SubscriptionUser): FreeLessonState {
+  const started = Math.max(0, Number(user.lessons_started) || 0)
+  if (started < FREE_LESSON_LIMIT) return 'available'
+  if (started > FREE_LESSON_LIMIT || user.first_lesson_status === REMOVED_LESSON_STATUS) return 'used'
+  return 'open'
+}
+
 export function buildSubscriptionSnapshot(user: SubscriptionUser | null | undefined): SubscriptionSnapshot {
   if (!user || isTeacherExempt(user)) {
     return {
@@ -50,6 +86,10 @@ export function buildSubscriptionSnapshot(user: SubscriptionUser | null | undefi
       freeAssessmentsRemaining: FREE_ASSESSMENT_LIMIT,
       canGenerateAssessment: true,
       canStartStudyPlan: true,
+      canUseLesson: true,
+      freeLesson: 'available',
+      freeLessonId: null,
+      freeLessonDone: false,
       status: 'active',
       expiresAt: null,
     }
@@ -59,13 +99,18 @@ export function buildSubscriptionSnapshot(user: SubscriptionUser | null | undefi
   const subscribed = isSubscriptionActive(user)
   const remaining = Math.max(0, FREE_ASSESSMENT_LIMIT - used)
   const status = normalizeSubscriptionStatus(user.subscription_status)
+  const freeLesson = freeLessonState(user)
 
   return {
     isSubscribed: subscribed,
     freeAssessmentsUsed: used,
     freeAssessmentsRemaining: subscribed ? FREE_ASSESSMENT_LIMIT : remaining,
     canGenerateAssessment: subscribed || used < FREE_ASSESSMENT_LIMIT,
-    canStartStudyPlan: subscribed,
+    canStartStudyPlan: subscribed || freeLesson === 'available',
+    canUseLesson: subscribed || freeLesson !== 'used',
+    freeLesson,
+    freeLessonId: freeLesson === 'open' && user.first_lesson_id ? String(user.first_lesson_id) : null,
+    freeLessonDone: freeLesson === 'used' || (freeLesson === 'open' && user.first_lesson_status === 'completed'),
     status: subscribed ? 'active' : status,
     expiresAt: user.subscription_expires_at ?? null,
   }
@@ -77,7 +122,7 @@ export function isPaymentRequiredResponse(status: number, data: { code?: string 
 
 export function subscriptionBlockedMessage(kind: 'assessment' | 'study'): string {
   if (kind === 'assessment') {
-    return 'You have used your 2 free assessments. Subscribe to keep generating practice tests.'
+    return 'You have used your two free quizzes. Subscribe to make more.'
   }
-  return 'StudyLab LearnSpaces require an active subscription. Subscribe to start guided study plans.'
+  return 'You have had your free lesson. Subscribe to start more.'
 }

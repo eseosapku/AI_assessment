@@ -6,11 +6,16 @@ import { useAuth } from '@/components/AuthProvider'
 import { loadClasses } from '@/components/practice/ClassPicker'
 import { curriculumCards, gradeGroups, sameClass, sameName, switchCurriculum, type CountryClass } from '@/components/practice/classChoice'
 import { subjectKey } from '@/components/practice/model'
+import { flip, WEEKDAYS } from '@/components/plan/PlanForm'
 import { Kana } from '@/components/studylab/kana/Kana'
 import type { KanaPose } from '@/lib/studylab/kana/poses'
 import { TileBody } from '@/components/studylab/gapmap/Tile'
 import { calm } from '@/components/studylab/gapmap/motion'
 import { useActiveClass } from '@/lib/hooks/useActiveClass'
+import { mergeStates } from '@/lib/hooks/usePracticeCatalog'
+import { planChapters, savePlan } from '@/lib/hooks/useStudyPlan'
+import { addDays, dayKey, longDay, whenWord } from '@/lib/study-days'
+import { buildPlan, MAX_SUBJECTS, planLineParts, type PlanSettings } from '@/lib/study-plan'
 import { CURRICULUM_REGISTRY, getCurriculumMeta } from '@/lib/curriculum-registry'
 import { classLabel, type ClassChoice } from '@/lib/student-class'
 import { completeOnboarding } from '@/lib/onboarding'
@@ -21,8 +26,7 @@ import s from './welcome.module.css'
 
 /** A save that hasn't answered by now counts as failed, so a stalled connection can't hold the page. */
 const SAVE_TIMEOUT_MS = 15000
-/** The first check: Practice's ?spread= puts this many chapters on the paper, at Practice's usual count. */
-const CHECK_CHAPTERS = 5
+/** The first check: Practice's ?spread= puts five chapters on the paper, at Practice's usual count. */
 const CHECK_QUESTIONS = DEFAULT_SETTINGS.count
 
 type Part = string | { b: string }
@@ -33,8 +37,10 @@ type Chapter = PracticeBook['chapters'][number]
  * A student's first minute: one page on a wall with the Gap Map's racks. Kana asks which class
  * they are in and answers every choice with a real number from their books; the chosen book's
  * chapters stand on the shelf as the same tiles their Gap Map shows, unglazed until tested.
- * Two ways in, both into Practice with the paper already set: a check across the whole book,
- * or its first unit. The class is saved (as the shell's class question saves it) on the way out.
+ * Then the study plan: an exam date, the days they study and the subjects, and every tile on the
+ * shelf gets its date. It ends in Practice with the plan's first quiz already set, or, for someone
+ * who wants to try it first, the same quiz without a plan. The class is saved (as the shell's class
+ * question saves it) on the way out.
  */
 export default function WelcomeFlow() {
   const { user } = useAuth()
@@ -133,7 +139,43 @@ export default function WelcomeFlow() {
   const units = (n: number) => `${n} ${unitWord}${n === 1 ? '' : 's'}`
   const where = `${draft.className} on ${syllabusName(draft)}`
   const first = user?.name?.trim().split(/\s+/)[0] || ''
-  const firstUnit = chapters[0] ?? null
+
+  // ── the plan: the shelf shows the date of each chapter as it is made ──
+  const [step, setStep] = useState<'class' | 'plan'>('class')
+  const [today] = useState(() => dayKey())
+  const [examDate, setExamDate] = useState<string | null>(null)
+  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5])
+  const [more, setMore] = useState<string[] | null>(null)
+  const bookKey = book ? subjectKey(book.subject) : null
+  // The book on the shelf leads; with it, the student's own subjects, or the next two when we don't know them, until they choose.
+  const planKeys = useMemo(() => {
+    if (!bookKey) return []
+    const own = ownSubjects ? ownSubjects.split('|') : []
+    const keys = shelfBooks.map((b) => subjectKey(b.subject)).filter((k) => k !== bookKey)
+    const mine = keys.filter((k) => own.includes(k))
+    const extra = more ?? (mine.length ? mine : keys.slice(0, 2))
+    return [bookKey, ...extra.filter((k) => k !== bookKey)].slice(0, MAX_SUBJECTS)
+  }, [bookKey, ownSubjects, shelfBooks, more])
+  const settings = useMemo<PlanSettings | null>(
+    () => (days.length && planKeys.length ? { v: 1, examDate, days, subjects: planKeys, startedOn: today } : null),
+    [days, planKeys, examDate, today],
+  )
+  const plan = useMemo(() => {
+    if (step !== 'plan' || !settings) return null
+    return buildPlan({ settings, chapters: planChapters({ books: mergeStates(books.data, []), trays: [] }, settings.subjects), today })
+  }, [step, settings, books.data, today])
+  const dates = useMemo(() => {
+    const m = new Map<number, string>()
+    for (const p of plan?.sessions ?? []) if (p.topicId !== null && !m.has(p.topicId)) m.set(p.topicId, p.day)
+    return m
+  }, [plan])
+  const headRef = useRef<HTMLHeadingElement>(null)
+  const turn = (to: 'class' | 'plan') => {
+    setStep(to)
+    setError(null)
+    window.scrollTo({ top: 0 })
+    requestAnimationFrame(() => headRef.current?.focus({ preventScroll: true }))
+  }
 
   let line: Part[]
   let pose: KanaPose = 'wave'
@@ -148,6 +190,9 @@ export default function WelcomeFlow() {
   } else if (!book) {
     line = ['I don’t have books for ', { b: where }, ' yet. Try a class next to it.']
     pose = 'concerned'
+  } else if (step === 'plan') {
+    line = plan ? planLineParts(plan, { chapterWord: unitWord }) : ['Pick at least one day.']
+    pose = plan?.leftOver ? 'concerned' : examDate ? 'celebrate' : 'happy'
   } else {
     line = [`${where}. That’s `, { b: `${units(chapters.length)} of ${bookName(book)}` }, ', all on your shelf now. Let’s find out which ones you already know.']
     pose = touched ? 'happy' : 'wave'
@@ -168,7 +213,7 @@ export default function WelcomeFlow() {
     setError(null)
   }
 
-  const go = async (to: string, key: string, save: boolean) => {
+  const go = async (to: string, key: string, save: boolean, keep: PlanSettings | null = null) => {
     if (!user?.id || leaving) return
     setLeaving(key)
     setError(null)
@@ -185,6 +230,8 @@ export default function WelcomeFlow() {
         window.clearTimeout(timer)
       }
     }
+    // The plan is kept in this browser as well, so a failed save doesn't hold a new student here.
+    if (keep) await savePlan(user.id, keep).catch(() => {})
     await completeOnboarding(user.id)
     router.replace(to)
   }
@@ -209,7 +256,7 @@ export default function WelcomeFlow() {
           <div className={s.bub} aria-live="polite">
             <p>{line.map((p, i) => (typeof p === 'string' ? <span key={i}>{p}</span> : <b key={i}>{p.b}</b>))}</p>
           </div>
-          {!university && <Shelf bookKey={book?.id ?? null} subject={book?.subject ?? ''} chapters={chapters} pose={pose} />}
+          {!university && <Shelf bookKey={book?.id ?? null} subject={book?.subject ?? ''} chapters={chapters} pose={pose} dates={step === 'plan' ? dates : null} today={today} />}
           {university && (
             <div className={s.kanaSolo} aria-hidden="true">
               <Kana pose="wave" size={132} />
@@ -228,9 +275,88 @@ export default function WelcomeFlow() {
               </button>
             </div>
           </section>
+        ) : step === 'plan' && book ? (
+          <section className={s.ask} aria-labelledby="wf-h">
+            <h1 id="wf-h" className={s.h} ref={headRef} tabIndex={-1}>
+              When are your exams?
+            </h1>
+            <div className={s.rows}>
+              <Row label="First exam" id="wf-date">
+                <div className={s.when}>
+                  <input type="date" className={s.date} aria-labelledby="wf-date" min={addDays(today, 1)} max={addDays(today, 730)} value={examDate ?? ''} onChange={(e) => setExamDate(e.target.value || null)} />
+                  <span className={s.hint}>{examDate ? longDay(examDate, today) : 'Not sure yet? Leave it empty.'}</span>
+                </div>
+              </Row>
+              <Row label="Study days" id="wf-days">
+                <div className={s.radios} role="group" aria-labelledby="wf-days">
+                  {WEEKDAYS.map(([n, short, long]) => (
+                    <button key={n} type="button" className={`${s.chip} ${s.wd}`} aria-pressed={days.includes(n)} aria-label={long} onClick={() => setDays(flip(days, n).sort((a, b) => a - b))}>
+                      <b>{short}</b>
+                    </button>
+                  ))}
+                </div>
+              </Row>
+              <Row label="Subjects" id="wf-subs">
+                <div className={s.radios} role="group" aria-labelledby="wf-subs">
+                  {shownBooks.map((b) => {
+                    const k = subjectKey(b.subject)
+                    const on = planKeys.includes(k)
+                    const fixed = k === bookKey
+                    const full = !on && planKeys.length >= MAX_SUBJECTS
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        className={s.chip}
+                        aria-pressed={on}
+                        aria-disabled={fixed || full || undefined}
+                        data-fixed={fixed || undefined}
+                        onClick={() => {
+                          if (!fixed && !full) setMore(flip(planKeys.filter((x) => x !== bookKey), k))
+                        }}
+                      >
+                        <b>{bookName(b)}</b>
+                        <small>{units(b.chapters.length)}</small>
+                      </button>
+                    )
+                  })}
+                </div>
+                {shownBooks.length < shelfBooks.length && (
+                  <button type="button" className={s.more} onClick={() => setAllSubjects(true)}>
+                    Show all {shelfBooks.length} subjects
+                  </button>
+                )}
+              </Row>
+            </div>
+            <div className={s.doors}>
+              <button
+                type="button"
+                className={s.door}
+                onClick={() => {
+                  if (plan && settings && !leaving) void go(`/practice?spread=${book.id}`, 'plan', true, settings)
+                }}
+                aria-disabled={!plan || !!leaving || undefined}
+                aria-busy={leaving === 'plan'}
+              >
+                Start with a {bookName(book)} check <small>{CHECK_QUESTIONS} questions</small>
+              </button>
+              <button type="button" className={s.door2} onClick={() => turn('class')} disabled={!!leaving}>
+                Back
+              </button>
+            </div>
+            {error ? (
+              <p className={s.err} role="alert">
+                {error}
+              </p>
+            ) : (
+              <p className={s.fine}>
+                The check finds which {unitWord}s need work, and your plan moves those to the front. You can change it any time.
+              </p>
+            )}
+          </section>
         ) : (
           <section className={s.ask} aria-labelledby="wf-h">
-            <h1 id="wf-h" className={s.h}>
+            <h1 id="wf-h" className={s.h} ref={headRef} tabIndex={-1}>
               Which class are you in?
             </h1>
 
@@ -351,23 +477,22 @@ export default function WelcomeFlow() {
                 type="button"
                 className={s.door}
                 onClick={() => {
-                  if (!off && book) void go(`/practice?spread=${book.id}`, 'check', true)
+                  if (!off && book) turn('plan')
                 }}
                 aria-disabled={off || undefined}
-                aria-busy={leaving === 'check'}
               >
-                Check what I already know <small>{CHECK_QUESTIONS} questions</small>
+                Make my study plan
               </button>
               <button
                 type="button"
                 className={s.door2}
                 onClick={() => {
-                  if (!off && book && firstUnit) void go(`/practice?chapter=${firstUnit.id}&textbook=${book.id}`, 'unit', true)
+                  if (!off && book) void go(`/practice?spread=${book.id}`, 'check', true)
                 }}
-                aria-disabled={off || !firstUnit || undefined}
-                aria-busy={leaving === 'unit'}
+                aria-disabled={off || undefined}
+                aria-busy={leaving === 'check'}
               >
-                Start with {unitWord === 'unit' ? 'Unit' : 'Chapter'} {firstUnit?.number ?? 1}
+                Just try a quiz
               </button>
             </div>
             {error ? (
@@ -377,7 +502,7 @@ export default function WelcomeFlow() {
             ) : (
               book && (
                 <p className={s.fine}>
-                  The check asks {CHECK_QUESTIONS} questions from {units(Math.min(CHECK_CHAPTERS, chapters.length))} across the book.
+                  Your plan, two quizzes and a full lesson with Kana are free. No card needed.
                   {needsSave ? ` We’ll save ${where} as your class; you can change it in Settings.` : ''}
                 </p>
               )
@@ -398,6 +523,14 @@ export function WelcomeWall() {
 function syllabusName(c: ClassChoice): string {
   const label = classLabel(c).split(' · ')[1] ?? ''
   return label.replace(/\s*\(S\d\)$/, '') || getCurriculumMeta(c.curriculum)?.shortLabel || ''
+}
+
+/** "Today", "Tomorrow", else "12 Mar": it has to fit on a tile. */
+function dateTag(day: string, today: string): string {
+  const w = whenWord(day, today)
+  if (w === 'today' || w === 'tomorrow') return w.charAt(0).toUpperCase() + w.slice(1)
+  const [d, m] = longDay(day).split(' ')
+  return `${d} ${m.slice(0, 3)}`
 }
 
 const byNumber = (a: Chapter, b: Chapter) => (a.number ?? 1e9) - (b.number ?? 1e9)
@@ -462,7 +595,7 @@ function Radio({ on, off = false, className, label, onPick, children }: { on: bo
  * racks, in book order, one rack up to twelve chapters and two for a longer book. Unglazed, because
  * nothing is tested yet. A new book's tiles arrive one after another (not with reduced motion).
  */
-function Shelf({ bookKey, subject, chapters, pose }: { bookKey: number | null; subject: string; chapters: Chapter[]; pose: KanaPose }) {
+function Shelf({ bookKey, subject, chapters, pose, dates, today }: { bookKey: number | null; subject: string; chapters: Chapter[]; pose: KanaPose; dates: Map<number, string> | null; today: string }) {
   const [moving] = useState(() => !calm())
   const empty = chapters.length === 0
   // One rack up to twelve chapters, two after that, so the question below stays in view.
@@ -492,6 +625,7 @@ function Shelf({ bookKey, subject, chapters, pose }: { bookKey: number | null; s
                         <TileBody chapter={{ art: c.art, ownTopic: false }} subject={subject} state="none" />
                       </span>
                     </span>
+                    {dates && dates.get(c.id) && <span className={s.on}>{dateTag(dates.get(c.id) as string, today)}</span>}
                     <span className="gm-nm">{c.name}</span>
                   </li>
                 ))

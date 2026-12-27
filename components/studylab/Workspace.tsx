@@ -29,6 +29,8 @@ import { measuredBefore, type LessonRun } from '@/lib/studylab/lessonRun'
 import { whatToAuthor, stationKey, driveInLanes, type AuthorStatus } from '@/lib/studylab/prefetch'
 import { useAuth } from '@/components/AuthProvider'
 import { friendlyTutorError } from '@/lib/studylab/tutorErrors'
+import { useSubscription } from '@/components/SubscriptionProvider'
+import { isPaymentRequiredResponse } from '@/lib/subscription'
 import { CURRENT_ASSESSMENT_KEY } from '@/lib/assessment-retake'
 import { completeShortQuiz } from '@/lib/quiz-top-up'
 
@@ -65,6 +67,7 @@ const EMPTY_CANVAS: CanvasState = { nodes: [], edges: [], viewport: { x: 0, y: 0
 export default function Workspace({ id }: { id: string }) {
   const router = useRouter()
   const { user } = useAuth()
+  const { openPaywall } = useSubscription()
   const [space, setSpace] = useState<SpaceMeta | null>(null)
   const [canvas, setCanvas] = useState<CanvasState>(EMPTY_CANVAS)
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -273,6 +276,7 @@ export default function Workspace({ id }: { id: string }) {
           ack?: string
         } = await res.json().catch(() => null)
 
+        if (res.status === 402) openPaywall('study')
         // No readable body (an HTML error page) is a failure like any other.
         if (!body || !res.ok || body.error) {
           setMessages((prev) => [
@@ -919,6 +923,11 @@ export default function Workspace({ id }: { id: string }) {
       const text = await res.text()
       if (!text) throw new Error('Server returned an empty response.')
       const data = JSON.parse(text)
+      if (isPaymentRequiredResponse(res.status, data)) {
+        setProvingIt(false)
+        openPaywall('assessment')
+        return
+      }
       if (!res.ok) throw new Error(data?.error || 'Could not build a quiz.')
       // Topped up first if it came back short (lib/quiz-top-up.ts).
       sessionStorage.setItem(CURRENT_ASSESSMENT_KEY, JSON.stringify(await completeShortQuiz(data, quizPayload)))
@@ -933,7 +942,7 @@ export default function Workspace({ id }: { id: string }) {
         { role: 'assistant', kind: 'error', content: "Couldn't build the quiz just now. Check your connection and try again." },
       ])
     }
-  }, [provingIt, space, user?.id, user?.class])
+  }, [provingIt, space, user?.id, user?.class, openPaywall])
 
   // Puts a card in the spotlight: the next question, the check, a card the chat names.
   const goToNode = useCallback((nodeId: string) => {

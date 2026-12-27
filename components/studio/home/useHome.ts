@@ -7,10 +7,12 @@ import { subjectsOf, topSubjects } from '@/components/practice/model'
 import { toPaper, type PaperRow } from '@/components/progress/model'
 import { useActiveClass } from '@/lib/hooks/useActiveClass'
 import { usePracticeCatalog } from '@/lib/hooks/usePracticeCatalog'
+import { usePlanSettings, useStudyPlan } from '@/lib/hooks/useStudyPlan'
 import { usePausedAssessment } from '@/lib/hooks/useStudentDashboard'
 import { cleanChapterName, lowestGap } from '@/lib/studylab/rack'
 import {
   kanaHomeLine,
+  planItem,
   openPracticeItem,
   pickResume,
   pickStarters,
@@ -148,8 +150,14 @@ export function useHome() {
   )
   const anyWork = work.work.some((w) => w.bucket !== 'finished')
 
+  // The study plan: the week beside Kana, and the lead card once there is a plan.
+  const planner = usePlanSettings(isUniversity ? null : id)
+  const source = useMemo(() => ({ books, trays }), [books, trays])
+  const study = useStudyPlan(id, source, planner.settings)
+
   const statesReady = !catalog.loading && (!id || !catalog.statesLoading)
-  const ready = papers.done && recall.done && !work.loading && statesReady
+  const planReady = !id || isUniversity || (planner.ready && study.activity.ready)
+  const ready = papers.done && recall.done && !work.loading && statesReady && planReady
   const first = papers.done && !papers.failed && papers.data.length === 0
 
   const tried = useMemo(() => {
@@ -168,7 +176,8 @@ export function useHome() {
     () => pickResume({ paused: pausedAssessment, homework, recallDue: recall.data, gaps, now, chapters }),
     [pausedAssessment, homework, recall.data, gaps, now, chapters],
   )
-  const lead = useMemo<LeadItem>(() => resume ?? (starters[0] ? startItem(starters[0], first) : openPracticeItem(first)), [resume, starters, first])
+  const next = study.plan?.next ?? null
+  const lead = useMemo<LeadItem>(() => (next && (!resume || resume.kind === 'gap') ? planItem(next, study.today) : null) ?? resume ?? (starters[0] ? startItem(starters[0], first) : openPracticeItem(first)), [resume, starters, first, next, study.today])
   // A first quiz's chapter is offered again as "Start with …", as the approved mockup does; otherwise never twice.
   const suggestions = useMemo(
     () => pickSuggestions(recent, gaps, { skip: lead.kind !== 'first' ? [lead.topicId] : [], starters, first }),
@@ -181,7 +190,7 @@ export function useHome() {
     [homework, recall.data, gaps, now, anyWork, cardSources],
   )
   const firstName = user?.name?.split(' ')[0] || 'there'
-  const kana = kanaHomeLine(lead, { firstName, first, soonCount: homework.filter((w) => dueSoon(w, now)).length, cards: recall.data })
+  const kana = kanaHomeLine(lead, { firstName, first, soonCount: homework.filter((w) => dueSoon(w, now)).length, cards: recall.data, doneToday: study.plan?.doneToday, daysToExam: study.plan?.daysToExam })
 
   // Recall's fan: the chapters of the latest quizzes, each once.
   const fan = useMemo(() => {
@@ -212,6 +221,8 @@ export function useHome() {
     fan,
     kana,
     discardPaused,
+    /** Null for a university student, who has no plan. */
+    week: isUniversity || !id ? null : { settings: planner.settings, study, ready: statesReady && planReady },
     /** Home's suggestions are on the student's own class: a class borrowed for one quiz is put back first. */
     toOwnClass: () => {
       if (cls.borrowed) cls.clearBorrow()

@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
                    FROM jsonb_array_elements(
                      CASE WHEN jsonb_typeof(lesson_run->'steps') = 'array' THEN lesson_run->'steps' ELSE '[]'::jsonb END
                    ) WITH ORDINALITY AS listed(step, place)) AS steps
-         FROM learnspaces WHERE user_id = $1 ORDER BY updated_at DESC`,
+         FROM learnspaces WHERE user_id = $1 AND status <> 'removed' ORDER BY updated_at DESC`,
         [userId]
       )
       return NextResponse.json({ data: result.rows ?? [] })

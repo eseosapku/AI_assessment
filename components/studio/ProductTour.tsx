@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import {
   TOURS,
   hasSeenTour,
+  tourAsked,
   markTourSeen,
   clampStep,
   choosePlacement,
@@ -16,7 +17,7 @@ const PANEL_W = 348
 const GAP = 18
 
 /**
- * First-run coach marks.
+ * Coach marks, played when the student asks for them (Settings, Help).
  *
  * Anchored to real controls through explicit `data-tour` attributes. The
  * previous version matched on the shell's markup (`aside a[href=...]`), so an
@@ -61,7 +62,7 @@ export default function ProductTour({ id = 'home', enabled = true }: { id?: Tour
   const held = useSyncExternalStore(subscribeClassPrompt, toursHeld, () => false)
 
   useEffect(() => {
-    if (!enabled || held || hasSeenTour(id)) return
+    if (!enabled || held || !tourAsked(id) || hasSeenTour(id)) return
     // Let the shell paint before measuring anything.
     const t = window.setTimeout(() => {
       // The hold may have come in since this was scheduled.

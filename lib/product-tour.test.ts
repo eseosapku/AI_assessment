@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { TOURS, clampStep, hasSeenTour, choosePlacement, type TourId } from './product-tour'
+import { TOURS, clampStep, hasSeenTour, markTourSeen, resetTour, tourAsked, choosePlacement, type TourId } from './product-tour'
 
 /** Every .tsx under a directory, so anchors can be checked against real markup. */
 function listFiles(dir: string): string[] {
@@ -127,6 +127,24 @@ describe('hasSeenTour', () => {
     for (const id of Object.keys(TOURS) as TourId[]) {
       expect(hasSeenTour(id)).toBe(true)
     }
+  })
+})
+
+describe('tours play only when asked for', () => {
+  it('stays quiet on a first visit, plays after Settings asks, and once', () => {
+    const kept = new Map<string, string>()
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+      removeItem: (k: string) => void kept.delete(k),
+    })
+    expect(tourAsked('home')).toBe(false)
+    resetTour()
+    expect([tourAsked('home'), tourAsked('recall'), hasSeenTour('home')]).toEqual([true, true, false])
+    markTourSeen('home')
+    expect([tourAsked('home'), tourAsked('recall'), hasSeenTour('home')]).toEqual([false, true, true])
+    vi.unstubAllGlobals()
   })
 })
 

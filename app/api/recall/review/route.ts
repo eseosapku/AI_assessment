@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { scheduleReview, type RecallRating } from '@/lib/recall/sm2'
+import { isMissingTable } from '@/lib/pg-errors'
+import { timeZoneOf } from '@/lib/time-zone'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -55,6 +57,20 @@ export async function POST(request: NextRequest) {
          RETURNING *`,
         base,
       )
+    }
+
+    // The day itself, for the streak: a card only remembers its latest review, so
+    // without this an earlier day would vanish once its cards came round again.
+    try {
+      await db.query(
+        `INSERT INTO recall_days (user_id, day, cards)
+         VALUES ($1, (NOW() AT TIME ZONE $2)::date, 1)
+         ON CONFLICT (user_id, day) DO UPDATE SET cards = recall_days.cards + 1`,
+        [userId, timeZoneOf(body.tz)],
+      )
+    } catch (error) {
+      // The table comes with migrations/add-study-plan.sql; the review itself is saved either way.
+      if (!isMissingTable(error)) console.warn('Recall day was not recorded:', error)
     }
 
     return NextResponse.json({ card: updated.rows[0] })

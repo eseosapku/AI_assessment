@@ -19,20 +19,42 @@
  * It waits for anyone still finishing sign-up, so it never stacks on top of
  * the /complete-profile redirect.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Users, Loader2 } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import { GENDER_OPTIONS, needsGenderPrompt, type Gender } from '@/lib/gender'
+
+/**
+ * Never on someone's first day: they came to try the app, and a question in the
+ * way of it costs more than waiting until tomorrow does.
+ */
+function pastFirstDay(userId: string): boolean {
+  const key = `ss-first-day:${userId}`
+  const today = new Date().toDateString()
+  try {
+    const first = localStorage.getItem(key)
+    if (first) return first !== today
+    localStorage.setItem(key, today)
+  } catch {
+    /* no storage: ask another time */
+  }
+  return false
+}
 
 export default function GenderPrompt() {
   const { user, isLoading, recordGender } = useAuth()
   const [saving, setSaving] = useState<Gender | null>(null)
   const [error, setError] = useState('')
+  const [due, setDue] = useState(false)
+  const id = user?.id
+  useEffect(() => {
+    if (id) setDue(pastFirstDay(id))
+  }, [id])
 
   // Not while loading, not for a signed-out visitor, and not on top of the
   // profile-completion redirect.
   if (isLoading || !user || user.profileComplete === false) return null
-  if (!needsGenderPrompt(user)) return null
+  if (!due || !needsGenderPrompt(user)) return null
 
   const choose = async (gender: Gender) => {
     setError('')

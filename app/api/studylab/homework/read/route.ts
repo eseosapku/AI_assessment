@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     if (!UUID_RE.test(userId)) {
       return NextResponse.json({ error: 'Sign in to read a homework sheet.' }, { status: 401 })
     }
-    const gate = await assertSubscriptionAccess(userId, 'study')
+    const gate = await assertSubscriptionAccess(userId, 'lesson')
     if (!gate.allowed) return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
     if (typeof body?.image === 'string' && body.image.length > MAX_IMAGE_CHARS) {
       return NextResponse.json({ error: 'That photo is too large. Try a smaller one.' }, { status: 413 })

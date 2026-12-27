@@ -48,17 +48,17 @@ describe('password', () => {
 describe('subscription', () => {
   it('says how many free quizzes are left, with Subscribe', () => {
     const s = buildSubscriptionSnapshot({ id: 'u', role: 'student', free_assessments_used: 1 })
-    expect(planLine(s, false)).toEqual({ title: 'Free plan', help: '1 of your 2 free quizzes left. Subscribe for as many as you like, plus study plans.', state: 'free' })
-    const none = buildSubscriptionSnapshot({ id: 'u', role: 'student', free_assessments_used: 2 })
-    expect(planLine(none, false).help).toBe('You’ve used your 2 free quizzes. Subscribe for as many as you like, plus study plans.')
+    expect(planLine(s, false)).toEqual({ title: 'No subscription yet', help: 'You still have one quiz and a full lesson free. A subscription opens every quiz and every lesson for 30 days.', state: 'free' })
+    const none = buildSubscriptionSnapshot({ id: 'u', role: 'student', free_assessments_used: 2, lessons_started: 1 })
+    expect(planLine(none, false).help).toBe('You’ve used the free quizzes and lesson. A subscription opens every one of them for 30 days.')
   })
   it('says when an active one runs until', () => {
     const s = buildSubscriptionSnapshot({ id: 'u', role: 'student', subscription_status: 'active', subscription_expires_at: '2027-01-12T10:00:00Z' })
-    expect(planLine(s, false)).toEqual({ title: 'StudySquare', help: 'Your subscription is on. It runs until 12 Jan 2027.', state: 'active' })
+    expect(planLine(s, false)).toEqual({ title: 'StudySquare', help: 'Every quiz and lesson is open until 12 Jan 2027.', state: 'active' })
   })
   it('says when it ended', () => {
     const s = buildSubscriptionSnapshot({ id: 'u', role: 'student', subscription_status: 'expired', subscription_expires_at: '2026-11-02T10:00:00Z', free_assessments_used: 2 })
-    expect(planLine(s, false)).toEqual({ title: 'Your subscription ended', help: 'It ended on 2 Nov 2026. Subscribe again for as many quizzes as you like, plus study plans.', state: 'ended' })
+    expect(planLine(s, false)).toEqual({ title: 'Your subscription ended', help: 'It ended on 2 Nov 2026. Everything you made is still here.', state: 'ended' })
   })
   it('waits while it is being checked', () => {
     expect(planLine(buildSubscriptionSnapshot(null), true).state).toBe('checking')

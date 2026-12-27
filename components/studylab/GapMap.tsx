@@ -6,6 +6,9 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import type { MasteryStatus } from '@/lib/studylab/types'
 import { openLearnSpace } from '@/lib/studylab/openSpace'
+import { createLesson, LessonNeedsPlanError } from '@/lib/studylab/startLesson'
+import { useSubscription } from '@/components/SubscriptionProvider'
+import { isPaymentRequiredResponse } from '@/lib/subscription'
 import { unplacedQuizzes, type UnlinkedResults } from '@/lib/studylab/wall'
 import { canonicalSubject } from '@/lib/canonical-subject'
 import {
@@ -57,6 +60,7 @@ export default function GapMap({
   embedded?: boolean
 }) {
   const router = useRouter()
+  const { openPaywall, refresh: refreshPlan } = useSubscription()
   const [tree, setTree] = useState<GapTree | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -343,20 +347,15 @@ export default function GapMap({
       if (typeof d.topic_id === 'number' && d.topic_id > 0) payload.topic_id = d.topic_id
       if (typeof d.subtopic_id === 'number' && d.subtopic_id > 0) payload.subtopic_id = d.subtopic_id
 
-      const res = await fetch('/api/studylab', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const json = await res.json()
-      if (!res.ok) {
-        throw new Error(json.error || 'Failed to start study')
-      }
-      openLearnSpace(json.data.id, router)
+      openLearnSpace(await createLesson(payload), router)
+      void refreshPlan()
       // It opens in another tab, so this page lives on: unlock it. The visibility refetch brings the new scores back.
       setStarting(false)
     } catch (err: any) {
-      setError(err.message)
+      if (err instanceof LessonNeedsPlanError) {
+        void refreshPlan()
+        openPaywall('study', { topic: d.label })
+      } else setError(err.message)
       setStarting(false)
     }
   }
@@ -416,6 +415,12 @@ export default function GapMap({
       const text = await res.text()
       if (!text) throw new Error('Server returned an empty response.')
       const data = JSON.parse(text)
+      if (isPaymentRequiredResponse(res.status, data)) {
+        void refreshPlan()
+        openPaywall('assessment', { topic: d.label })
+        setTakingQuiz(false)
+        return
+      }
       if (!res.ok) {
         throw new Error(data.error || 'Failed to generate quiz')
       }

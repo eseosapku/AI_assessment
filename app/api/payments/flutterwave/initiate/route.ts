@@ -5,11 +5,13 @@ import {
   createFlutterwaveCheckout,
   ensurePaymentPlan,
   getFlutterwaveRedirectUrl,
+  getPayLinkRedirectUrl,
   isFlutterwaveConfigured,
   supportsFlutterwavePaymentPlan,
 } from '@/lib/flutterwave'
 import { isSupportedCheckoutCurrency } from '@/lib/subscription-pricing'
 import { quoteSubscription, recordCheckout } from '@/lib/subscription-server'
+import { readPayToken } from '@/lib/pay-link'
 import { discountedSubscriptionQuote, normalizeReferralCode, validateReferralCode } from '@/lib/referrals'
 
 export async function POST(request: NextRequest) {
@@ -19,7 +21,12 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const userId = String(body.user_id ?? '').trim()
+    // Someone paying from a student's link has the token, not the student's id.
+    const payToken = body.pay_token ? String(body.pay_token) : null
+    const userId = payToken ? readPayToken(payToken) ?? '' : String(body.user_id ?? '').trim()
+    if (payToken && !userId) {
+      return NextResponse.json({ error: 'This link has run out. Ask for a new one.' }, { status: 410 })
+    }
     if (!userId) {
       return NextResponse.json({ error: 'user_id is required' }, { status: 400 })
     }
@@ -69,7 +76,9 @@ export async function POST(request: NextRequest) {
     }
     const amountToCharge = quote.amount
 
-    const txRef = `sub_${user.id}_${randomBytes(4).toString('hex')}`
+    // The reference comes back in the payer's address bar. On a shared link it
+    // must not name the account; the recorded checkout ties the two together.
+    const txRef = payToken ? `pay_${randomBytes(12).toString('hex')}` : `sub_${user.id}_${randomBytes(4).toString('hex')}`
     await recordCheckout(
       txRef,
       String(user.id),
@@ -79,7 +88,7 @@ export async function POST(request: NextRequest) {
         : null,
     )
     const meta = {
-      user_id: userId,
+      ...(payToken ? {} : { user_id: userId }),
       country: { USD: 'US', NGN: 'NG', UGX: 'UG', RWF: 'RW', KES: 'KE', GHS: 'GH' }[currency] ?? 'US',
       ...(appliedReferral ? { referral_code: appliedReferral.code } : {}),
     }
@@ -94,7 +103,8 @@ export async function POST(request: NextRequest) {
       currency,
       planId,
       txRef,
-      redirectUrl: getFlutterwaveRedirectUrl(request.nextUrl.origin),
+      redirectUrl: payToken ? getPayLinkRedirectUrl(payToken, request.nextUrl.origin) : getFlutterwaveRedirectUrl(request.nextUrl.origin),
+      method: typeof body.method === 'string' ? body.method : null,
       meta,
     })
 

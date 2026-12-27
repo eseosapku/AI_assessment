@@ -1,12 +1,14 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useAuth } from '@/components/AuthProvider'
-import SubscribeModal from '@/components/SubscribeModal'
+import type { PaywallReason } from '@/lib/plan-sheet'
 import type { SubscriptionSnapshot } from '@/lib/subscription'
 import { buildSubscriptionSnapshot } from '@/lib/subscription'
 
-type PaywallReason = 'assessment' | 'study' | null
+// Loaded when it is first needed: most page views never open it.
+const PlanSheet = dynamic(() => import('@/components/plan/PlanSheet'), { ssr: false })
 
 type SubscriptionContextValue = {
   snapshot: SubscriptionSnapshot
@@ -14,7 +16,8 @@ type SubscriptionContextValue = {
   /** The snapshot is this user's own (fetched, or its fallback). Before that it is the placeholder, which reads as subscribed. */
   ready: boolean
   refresh: () => Promise<SubscriptionSnapshot | null>
-  openPaywall: (reason?: 'assessment' | 'study') => void
+  /** Opens the plan sheet. `topic` is what the student was about to do. */
+  openPaywall: (reason?: PaywallReason, about?: { topic?: string }) => void
   closePaywall: () => void
   canGenerateAssessment: boolean
   canStartStudyPlan: boolean
@@ -45,8 +48,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const [loading, setLoading] = useState(false)
   // Whose snapshot this is: null until the first answer (or fallback) for the signed-in user.
   const [checkedFor, setCheckedFor] = useState<string | null>(null)
-  const [modalOpen, setModalOpen] = useState(false)
-  const [modalReason, setModalReason] = useState<PaywallReason>(null)
+  const [sheet, setSheet] = useState<{ reason: PaywallReason; topic?: string } | null>(null)
 
   const refresh = useCallback(async (): Promise<SubscriptionSnapshot | null> => {
     if (!user?.id) {
@@ -80,15 +82,11 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
     refresh()
   }, [refresh])
 
-  const openPaywall = useCallback((reason: 'assessment' | 'study' = 'assessment') => {
-    setModalReason(reason)
-    setModalOpen(true)
+  const openPaywall = useCallback((reason: PaywallReason = 'plan', about?: { topic?: string }) => {
+    setSheet({ reason, topic: about?.topic })
   }, [])
 
-  const closePaywall = useCallback(() => {
-    setModalOpen(false)
-    setModalReason(null)
-  }, [])
+  const closePaywall = useCallback(() => setSheet(null), [])
 
   const handlePaymentRequired = useCallback(
     (reason: 'assessment' | 'study') => {
@@ -115,16 +113,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   return (
     <SubscriptionContext.Provider value={value}>
       {children}
-      <SubscribeModal
-        open={modalOpen}
-        reason={modalReason ?? 'assessment'}
-        snapshot={snapshot}
-        userId={user?.id ?? null}
-        userEmail={user?.email ?? null}
-        userCountry={user?.country ?? null}
-        onClose={closePaywall}
-        onRefresh={refresh}
-      />
+      {sheet && user && <PlanSheet reason={sheet.reason} topic={sheet.topic} snapshot={snapshot} onClose={closePaywall} />}
     </SubscriptionContext.Provider>
   )
 }

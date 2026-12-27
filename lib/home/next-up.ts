@@ -12,6 +12,8 @@ import { cleanChapterName } from '@/lib/studylab/rack'
 import { paperTitle, subjectName } from '@/components/progress/model'
 import { dueWords, plural } from '@/components/practice/model'
 import { reviewMinutes } from '@/lib/recall/hub-view'
+import { whenWord } from '@/lib/study-days'
+import type { PlanSession } from '@/lib/study-plan'
 
 // ── Inputs ──────────────────────────────────────────────────────────────────
 
@@ -64,7 +66,7 @@ export type PausedQuiz = PausedAssessmentState & {
 
 // ── Outputs ─────────────────────────────────────────────────────────────────
 
-export type ResumeKind = 'paused' | 'homework' | 'recall' | 'gap'
+export type ResumeKind = 'paused' | 'homework' | 'recall' | 'gap' | 'plan'
 
 /** What the big card shows: everything it draws, and where its button goes. */
 export interface CardFields {
@@ -270,6 +272,26 @@ export function pickResume(input: {
   if (input.recallDue > 0) return recallItem(input.recallDue)
   const g = byScore(input.gaps)[0]
   return g ? gapItem(g) : null
+}
+
+/** The study plan's next session, once there is a plan: it takes the place of the weakest gap and of a chapter to try. */
+export function planItem(s: PlanSession, today: string): ResumeItem {
+  const when = whenWord(s.day, today)
+  return {
+    kind: 'plan',
+    kicker: when === 'today' ? 'Today on your plan' : `${when.charAt(0).toUpperCase()}${when.slice(1)} on your plan`,
+    title: s.title,
+    meta: s.kind === 'check' || s.kind === 'mix' ? s.what : `${s.subject} · ${s.what}`,
+    segs: null,
+    lead: s.why,
+    rest: '',
+    cta: when === 'today' ? 'Start' : 'Do it now',
+    href: s.href,
+    art: s.art,
+    subject: s.subject,
+    due: false,
+    topicId: s.topicId,
+  }
 }
 
 /** The card when nothing is waiting: the student's first quiz, or the next chapter to try. */
@@ -504,7 +526,7 @@ export type SayPart = string | { b: string }
 export type HomePose = 'wave' | 'point' | 'happy' | 'think' | 'celebrate'
 
 /** One short line that matches the big card. */
-export function kanaHomeLine(lead: LeadItem | null, o: { firstName: string; first?: boolean; soonCount?: number; cards?: number }): { pose: HomePose; line: SayPart[] } {
+export function kanaHomeLine(lead: LeadItem | null, o: { firstName: string; first?: boolean; soonCount?: number; cards?: number; doneToday?: boolean; daysToExam?: number | null }): { pose: HomePose; line: SayPart[] } {
   if (!lead || lead.kind === 'first' || (lead.kind === 'open' && o.first)) {
     return { pose: 'wave', line: [`Hi ${o.firstName}, I’m Kana! `, { b: 'One short quiz' }, ' and I’ll find your gaps.'] }
   }
@@ -518,6 +540,12 @@ export function kanaHomeLine(lead: LeadItem | null, o: { firstName: string; firs
     case 'recall': {
       const n = o.cards ?? 0
       return { pose: 'happy', line: [{ b: plural(n, 'card') }, ` ${n === 1 ? 'is' : 'are'} ready. About ${plural(reviewMinutes(n), 'minute')}.`] }
+    }
+    case 'plan': {
+      const d = o.daysToExam ?? null
+      const left = d !== null && d > 0 ? ` ${plural(d, 'day')} to your exams.` : ''
+      if (o.doneToday) return { pose: 'celebrate', line: [{ b: 'Done for today.' }, left || ' See you next time.'] }
+      return { pose: 'happy', line: [o.first ? `Hi ${o.firstName}. ` : '', { b: lead.title }, ` is next.${left}`] }
     }
     case 'gap':
       return { pose: 'think', line: ['Welcome back. ', { b: lead.title }, ' is the one to fix next.'] }

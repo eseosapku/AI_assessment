@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { agoWords, kanaHomeLine, openPracticeItem, pickResume, pickStarters, pickSuggestions, startItem, waitingFor, type HomeGap, type HomeWork, type RecentQuiz } from './next-up'
+import type { PlanSession } from '@/lib/study-plan'
+import { agoWords, kanaHomeLine, openPracticeItem, pickResume, pickStarters, pickSuggestions, planItem, startItem, waitingFor, type HomeGap, type HomeWork, type RecentQuiz } from './next-up'
 
 const now = new Date('2026-12-08T18:00:00Z')
 const H = 3600_000
@@ -223,5 +224,24 @@ describe('the card when nothing is waiting', () => {
   })
   it('opens Practice when there is no chapter to offer', () => {
     expect(openPracticeItem(false).href).toBe('/practice')
+  })
+})
+
+describe('Home with a study plan', () => {
+  const session: PlanSession = {
+    key: 'k', day: '2026-12-08', kind: 'fix', title: 'Plant nutrition', subject: 'Biology', art: null, topicId: 12, textbookId: 5,
+    what: 'Lesson, then a quiz', why: '20% last time', href: '/studylab/gap-map?chapter=12',
+  }
+  const said = (o: Parameters<typeof kanaHomeLine>[1], day = '2026-12-08') =>
+    kanaHomeLine(planItem({ ...session, day }, '2026-12-08'), o).line.map((p) => (typeof p === 'string' ? p : p.b)).join('')
+
+  it('leads with today’s session, and says so when the next one is another day', () => {
+    expect(planItem(session, '2026-12-08')).toMatchObject({ kicker: 'Today on your plan', cta: 'Start', href: session.href, topicId: 12 })
+    expect(planItem({ ...session, day: '2026-12-09' }, '2026-12-08')).toMatchObject({ kicker: 'Tomorrow on your plan', cta: 'Do it now' })
+  })
+  it('counts down to the exams only when there is a date ahead', () => {
+    expect(said({ firstName: 'Amara', daysToExam: 1 })).toBe('Plant nutrition is next. 1 day to your exams.')
+    expect(said({ firstName: 'Amara', daysToExam: null })).toBe('Plant nutrition is next.')
+    expect(said({ firstName: 'Amara', doneToday: true, daysToExam: 40 }, '2026-12-09')).toBe('Done for today. 40 days to your exams.')
   })
 })

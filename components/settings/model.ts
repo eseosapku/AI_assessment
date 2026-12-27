@@ -6,7 +6,8 @@
  */
 import { examPrepAvailable, normalizeCountry } from '@/lib/countries'
 import type { FocusId } from '@/lib/onboarding'
-import { FREE_ASSESSMENT_LIMIT, type SubscriptionSnapshot } from '@/lib/subscription'
+import type { SubscriptionSnapshot } from '@/lib/subscription'
+import { freeLeft } from '@/lib/plan-sheet'
 import { defaultClassFor, type ClassChoice } from '@/lib/student-class'
 import { nearestWithBooks, schoolYear, type CountryClass } from '@/components/practice/classChoice'
 
@@ -74,20 +75,19 @@ export type PlanLine = { title: string; help: string; state: 'active' | 'free' |
 
 /** The real state from useSubscription, in a line. */
 export function planLine(s: SubscriptionSnapshot, loading: boolean): PlanLine {
-  if (loading) return { title: 'Your plan', help: 'Checking your plan…', state: 'checking' }
+  if (loading) return { title: 'Your subscription', help: 'Checking your subscription…', state: 'checking' }
   if (s.isSubscribed) {
     const until = day(s.expiresAt)
-    return { title: 'StudySquare', help: until ? `Your subscription is on. It runs until ${until}.` : 'Your subscription is on.', state: 'active' }
+    return { title: 'StudySquare', help: until ? `Every quiz and lesson is open until ${until}.` : 'Every quiz and lesson is open.', state: 'active' }
   }
-  const more = 'Subscribe for as many as you like, plus study plans.'
   if (s.status === 'expired' || s.status === 'cancelled') {
     const ended = day(s.expiresAt)
-    return { title: 'Your subscription ended', help: `${ended ? `It ended on ${ended}. ` : ''}Subscribe again for as many quizzes as you like, plus study plans.`, state: 'ended' }
+    return { title: 'Your subscription ended', help: `${ended ? `It ended on ${ended}. ` : ''}Everything you made is still here.`, state: 'ended' }
   }
-  const left = s.freeAssessmentsRemaining
+  const left = freeLeft(s)
   return {
-    title: 'Free plan',
-    help: left > 0 ? `${left} of your ${FREE_ASSESSMENT_LIMIT} free quizzes left. ${more}` : `You’ve used your ${FREE_ASSESSMENT_LIMIT} free quizzes. ${more}`,
+    title: 'No subscription yet',
+    help: left ? `You still have ${left} free. A subscription opens every quiz and every lesson for 30 days.` : 'You’ve used the free quizzes and lesson. A subscription opens every one of them for 30 days.',
     state: 'free',
   }
 }

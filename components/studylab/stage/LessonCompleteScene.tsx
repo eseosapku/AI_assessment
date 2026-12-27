@@ -8,6 +8,7 @@ import { Kana } from '../kana/Kana'
 import { motionFor, useCountUp } from '@/lib/studylab/motionPresets'
 import { playSound } from '@/lib/studylab/sound'
 import type { LessonSummary } from '@/lib/studylab/scenes'
+import { useSubscription } from '@/components/SubscriptionProvider'
 
 /**
  * The end of the lesson, over the whole board zoomed out behind it: what was
@@ -40,6 +41,7 @@ export function LessonCompleteScene({
   const reduced = useReducedMotion() ?? false
   const rise = motionFor('rise', reduced)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const { snapshot, ready: planReady, openPaywall } = useSubscription()
   // Once, when the scene opens. The stage re-renders under it -- the camera
   // settling, the time-on-task tick every 15s -- and each re-run replayed the
   // fanfare and pulled focus back from whatever the learner had tabbed to.
@@ -117,6 +119,14 @@ export function LessonCompleteScene({
             <Map className="h-4 w-4" aria-hidden />
             Look over the board
           </button>
+          {planReady && !snapshot.isSubscribed && (
+            <p className="pt-1 text-center text-[13.5px] font-semibold text-ss-slate">
+              That was your free lesson.{' '}
+              <button type="button" onClick={() => openPaywall('study')} className="font-bold text-ss-ink underline decoration-2 underline-offset-4">
+                See what comes next
+              </button>
+            </p>
+          )}
         </div>
       </motion.section>
     </div>

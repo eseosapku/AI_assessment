@@ -59,6 +59,7 @@ export async function GET(request: NextRequest) {
          LEFT JOIN topics    t  ON t.topic_id = l.topic_id
          LEFT JOIN subtopics st ON st.subtopic_id = l.subtopic_id
         WHERE l.user_id = $1
+          AND l.status <> 'removed'
           AND l.origin = 'gap'
           AND l.subtopic_id IS NOT NULL
           AND NOT EXISTS (

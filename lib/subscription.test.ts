@@ -4,6 +4,7 @@ import {
   FREE_ASSESSMENT_LIMIT,
   isSubscriptionActive,
   isTeacherExempt,
+  REMOVED_LESSON_STATUS,
 } from './subscription'
 
 describe('subscription access rules', () => {
@@ -11,9 +12,25 @@ describe('subscription access rules', () => {
     const first = buildSubscriptionSnapshot({ id: 'u', free_assessments_used: 0 })
     const second = buildSubscriptionSnapshot({ id: 'u', free_assessments_used: 1 })
     const blocked = buildSubscriptionSnapshot({ id: 'u', free_assessments_used: FREE_ASSESSMENT_LIMIT })
-    expect(first).toMatchObject({ canGenerateAssessment: true, freeAssessmentsRemaining: 2, canStartStudyPlan: false })
+    expect(first).toMatchObject({ canGenerateAssessment: true, freeAssessmentsRemaining: 2, canStartStudyPlan: true })
     expect(second).toMatchObject({ canGenerateAssessment: true, freeAssessmentsRemaining: 1 })
-    expect(blocked).toMatchObject({ canGenerateAssessment: false, freeAssessmentsRemaining: 0, canStartStudyPlan: false })
+    expect(blocked).toMatchObject({ canGenerateAssessment: false, freeAssessmentsRemaining: 0 })
+  })
+
+  it('gives one full lesson before paying, and lets it be finished', () => {
+    const at = (o: object) => buildSubscriptionSnapshot({ id: 'u', ...o })
+    expect(at({ lessons_started: 0 })).toMatchObject({ freeLesson: 'available', canStartStudyPlan: true, canUseLesson: true })
+    expect(at({ lessons_started: '1', first_lesson_id: 'l1', first_lesson_status: 'active' })).toMatchObject({
+      freeLesson: 'open', freeLessonId: 'l1', canStartStudyPlan: false, canUseLesson: true, freeLessonDone: false,
+    })
+    expect(at({ lessons_started: 1, first_lesson_id: 'l1', first_lesson_status: 'completed' })).toMatchObject({ canUseLesson: true, freeLessonDone: true })
+    expect(at({ lessons_started: 2 })).toMatchObject({ freeLesson: 'used', canUseLesson: false, freeLessonId: null })
+  })
+
+  it('counts a deleted free lesson as had', () => {
+    expect(buildSubscriptionSnapshot({ id: 'u', lessons_started: 1, first_lesson_id: 'l1', first_lesson_status: REMOVED_LESSON_STATUS })).toMatchObject({
+      freeLesson: 'used', canStartStudyPlan: false, canUseLesson: false, freeLessonId: null,
+    })
   })
 
   it('allows active paid users and rejects expired access', () => {

@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import {
   buildSubscriptionSnapshot,
   FREE_ASSESSMENT_LIMIT,
+  FREE_LESSON_MESSAGE_LIMIT,
   isSubscriptionActive,
   isTeacherExempt,
   type SubscriptionSnapshot,
@@ -25,10 +26,18 @@ import {
 
 export async function fetchSubscriptionUser(userId: string): Promise<SubscriptionUser | null> {
   const result = await db.query<SubscriptionUser>(
-    `SELECT id, role, email, subscription_status, free_assessments_used,
-            subscription_started_at, subscription_expires_at
-     FROM users
-     WHERE id = $1
+    `SELECT u.id, u.role, u.email, u.subscription_status, u.free_assessments_used,
+            u.subscription_started_at, u.subscription_expires_at,
+            lessons.lessons_started, lessons.first_lesson_id, lessons.first_lesson_status
+     FROM users u
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*)::int AS lessons_started,
+              (array_agg(l.id ORDER BY l.created_at))[1] AS first_lesson_id,
+              (array_agg(l.status ORDER BY l.created_at))[1] AS first_lesson_status
+         FROM learnspaces l
+        WHERE l.user_id = u.id
+     ) lessons ON TRUE
+     WHERE u.id = $1
      LIMIT 1`,
     [userId],
   )
@@ -45,14 +54,22 @@ export type SubscriptionGateResult =
   | { allowed: true; snapshot: SubscriptionSnapshot }
   | { allowed: false; snapshot: SubscriptionSnapshot; reason: 'assessment' | 'study' }
 
+/**
+ * May this student do this?
+ *
+ * - assessment: make a quiz (two are free)
+ * - study: start a lesson (one is free)
+ * - lesson: keep going inside a lesson already started, so the free one can be
+ *   finished. It has a ceiling on how much can be said in it.
+ */
 export async function assertSubscriptionAccess(
   userId: string,
-  action: 'assessment' | 'study',
+  action: 'assessment' | 'study' | 'lesson',
 ): Promise<SubscriptionGateResult> {
   const user = await fetchSubscriptionUser(userId)
   if (!user) {
     const snapshot = buildSubscriptionSnapshot(null)
-    return { allowed: false, snapshot, reason: action }
+    return { allowed: false, snapshot, reason: action === 'assessment' ? 'assessment' : 'study' }
   }
 
   const snapshot = buildSubscriptionSnapshot(user)
@@ -63,15 +80,30 @@ export async function assertSubscriptionAccess(
     return { allowed: false, snapshot, reason: 'assessment' }
   }
 
+  if (action === 'lesson') {
+    if (snapshot.isSubscribed) return { allowed: true, snapshot }
+    if (snapshot.canUseLesson && !(await freeLessonSpent(snapshot.freeLessonId))) return { allowed: true, snapshot }
+    return { allowed: false, snapshot, reason: 'study' }
+  }
+
   if (snapshot.canStartStudyPlan) return { allowed: true, snapshot }
   return { allowed: false, snapshot, reason: 'study' }
+}
+
+async function freeLessonSpent(lessonId: string | null): Promise<boolean> {
+  if (!lessonId) return false
+  const { rows } = await db.query<{ said: number | string }>(
+    `SELECT COUNT(*)::int AS said FROM learnspace_messages WHERE learnspace_id = $1 AND role = 'user'`,
+    [lessonId],
+  )
+  return Number(rows[0]?.said ?? 0) >= FREE_LESSON_MESSAGE_LIMIT
 }
 
 export function subscriptionPaywallBody(gate: Extract<SubscriptionGateResult, { allowed: false }>) {
   const message =
     gate.reason === 'assessment'
-      ? 'You have used your free assessments. Subscribe to continue.'
-      : 'Subscribe to start StudyLab study plans.'
+      ? 'You have used your two free quizzes. Subscribe to make more.'
+      : 'You have had your free lesson. Subscribe to start more.'
   return {
     error: message,
     code: 'PAYMENT_REQUIRED' as const,

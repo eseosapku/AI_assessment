@@ -24,18 +24,19 @@ function parseApiError(body: string, fallback: string): string {
   return trimmed
 }
 
-export async function initiateMonthlySubscription(
-  userId: string,
-  userEmail?: string | null,
-  currency?: string,
-  referralCode?: string | null,
+/** Who the payment is for: the signed-in student, or whoever's link this is. */
+export type PaysFor = { userId: string } | { payToken: string }
+const payerFields = (who: PaysFor) => ('payToken' in who ? { pay_token: who.payToken } : { user_id: who.userId })
+
+export async function initiateSubscription(
+  who: PaysFor,
+  opts: { currency: string; method?: string | null; referralCode?: string | null },
 ): Promise<InitiatePaymentResult> {
   const payload: Record<string, unknown> = {
-    user_id: userId,
-    email: userEmail ?? undefined,
-    currency: (currency ?? 'USD').toUpperCase(),
-    interval: 'monthly',
-    referral_code: referralCode?.trim() || undefined,
+    ...payerFields(who),
+    currency: opts.currency.toUpperCase(),
+    method: opts.method ?? undefined,
+    referral_code: opts.referralCode?.trim() || undefined,
   }
 
   const res = await fetch('/api/payments/flutterwave/initiate', {
@@ -45,13 +46,13 @@ export async function initiateMonthlySubscription(
   })
   if (!res.ok) {
     const body = await res.text()
-    throw new Error(parseApiError(body, 'Failed to initiate subscription payment'))
+    throw new Error(parseApiError(body, 'Couldn’t open the checkout. Try again.'))
   }
   return res.json()
 }
 
 export async function verifyPayment(
-  userId: string,
+  who: PaysFor,
   reference: string,
   transactionId?: string,
 ): Promise<SubscriptionStatus> {
@@ -59,14 +60,14 @@ export async function verifyPayment(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      user_id: userId,
+      ...payerFields(who),
       reference,
       transaction_id: transactionId,
     }),
   })
   if (!res.ok) {
     const body = await res.text()
-    throw new Error(parseApiError(body, 'Failed to verify payment'))
+    throw new Error(parseApiError(body, 'Couldn’t check the payment. Try again in a minute.'))
   }
   return res.json()
 }

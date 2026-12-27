@@ -180,9 +180,18 @@
 }
 .chip b { font-size: 16.5px; font-weight: 800; white-space: nowrap; }
 .chip small { margin-top: 1px; font-size: 12.5px; font-weight: 600; color: #5b6670; }
-.chip[aria-checked='true'] { background: var(--deep); border-color: #fff; color: #fff; }
-.chip[aria-checked='true'] small { color: rgba(255, 255, 255, 0.82); }
+.chip[aria-checked='true'], .chip[aria-pressed='true'] { background: var(--deep); border-color: #fff; color: #fff; }
+.chip[aria-checked='true'] small, .chip[aria-pressed='true'] small { color: rgba(255, 255, 255, 0.82); }
 .chip[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.chip[data-fixed] { opacity: 1; }
+.wd { min-width: 68px; min-height: 48px; padding: 6px 12px; }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.date { height: 52px; min-width: 210px; padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #16202a; color-scheme: light; font: inherit; font-size: 17px; font-weight: 800; box-shadow: 0 2px 0 rgba(8, 52, 84, 0.22), 0 10px 20px -12px rgba(4, 37, 63, 0.55); }
+.hint { font-size: 15px; font-weight: 600; }
+.h:focus-visible { outline: none; box-shadow: none; }
+/* The day a chapter is planned for, on the front edge of its tile. */
+.on { position: absolute; z-index: 3; left: 50%; top: calc(var(--t) + 4px); padding: 3px 8px; border-radius: 999px; background: #fff; color: #0b4a75; font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 6px rgba(20, 40, 60, 0.3); transform: translateX(-50%); animation: tag 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both; animation-delay: calc(var(--i) * 26ms); }
+@keyframes tag { from { opacity: 0; transform: translate(-50%, 8px) scale(0.8); } }
 
 .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.24); }
 .segb {
@@ -276,7 +285,7 @@
 
 @media (hover: hover) {
   .chip:hover { background: #eef6fc; }
-  .chip[aria-checked='true']:hover { background: var(--deep); }
+  .chip[aria-checked='true']:hover, .chip[aria-pressed='true']:hover { background: var(--deep); }
   .chip[aria-disabled='true']:hover { background: #fff; }
   .segb:hover { background: rgba(255, 255, 255, 0.16); }
   .segb[aria-checked='true']:hover { background: #fff; }
@@ -312,13 +321,17 @@
   .row { grid-template-columns: minmax(0, 1fr); }
   .lab { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
   .chip { min-width: 0; padding: 6px 12px; }
+  .radios:has(> .wd) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .wd { min-width: 0; padding: 6px 0; }
+  .wd b { font-size: 14.5px; }
+  .date { width: 190px; min-width: 0; }
   .doors { flex-direction: column; }
   .door, .door2 { width: 100%; }
   .door { flex-direction: column; gap: 0; height: auto; min-height: 64px; padding: 9px 20px; line-height: 1.2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arrive :global(.gm-lift), .arrive :global(.gm-nm), .sk { animation: none; }
+  .arrive :global(.gm-lift), .arrive :global(.gm-nm), .sk, .on { animation: none; }
   .chip, .segb, .door, .door2 { transition: none; }
 }
 :global(:root[data-a11y-motion='reduced']) .arrive :global(.gm-lift),

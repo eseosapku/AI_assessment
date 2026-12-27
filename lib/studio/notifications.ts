@@ -5,7 +5,7 @@
 // without changing the bell UI.
 import { quizDisplayTitle } from '@/lib/quiz-display-title'
 
-export type NotificationKind = 'graded' | 'due' | 'streak'
+export type NotificationKind = 'graded' | 'due' | 'streak' | 'plan'
 
 export interface AppNotification {
   id: string
@@ -16,9 +16,15 @@ export interface AppNotification {
   ts: number
 }
 
+const DAY_MS = 86_400_000
+
 export function buildNotifications(data: {
   recentAssessments?: any[]
   classrooms?: any[]
+  /** Days studied in a row, and whether today is one of them (lib/study-days.ts). */
+  streak?: { days: number; today: boolean } | null
+  /** When a paid plan runs out. */
+  subscription?: { isSubscribed: boolean; expiresAt: string | null } | null
 }): AppNotification[] {
   const out: AppNotification[] = []
   const now = Date.now()
@@ -50,6 +56,33 @@ export function buildNotifications(data: {
     }
   })
 
+  // A paid plan about to run out. Most are one payment for 30 days, so nothing else would say so.
+  const ends = data.subscription?.isSubscribed && data.subscription.expiresAt ? Date.parse(data.subscription.expiresAt) : NaN
+  const daysLeft = Math.ceil((ends - now) / DAY_MS)
+  if (Number.isFinite(ends) && daysLeft >= 0 && daysLeft <= 3) {
+    out.push({
+      id: `plan-ends:${data.subscription!.expiresAt}`,
+      kind: 'plan',
+      title: daysLeft <= 1 ? 'Your subscription ends within a day' : `Your subscription ends in ${daysLeft} days`,
+      body: 'Your results, Gap Map and study plan stay yours',
+      href: '/settings',
+      ts: now - 500,
+    })
+  }
+
+  // A run of days that today hasn't been added to yet. A real count, or nothing.
+  const run = data.streak
+  if (run && run.days >= 2 && !run.today) {
+    out.push({
+      id: `run:${new Date(now).toDateString()}`,
+      kind: 'streak',
+      title: `Your streak is ${run.days} days`,
+      body: 'One quiz or a few cards today keeps it going',
+      href: '/plan',
+      ts: now - 1500,
+    })
+  }
+
   // Practice nudge if it's been a while (or there's nothing yet).
   const lastTs = recents[0]?.date ? Date.parse(recents[0].date) : NaN
   const daysSince = Number.isNaN(lastTs) ? Infinity : Math.floor((now - lastTs) / 86_400_000)
@@ -58,8 +91,8 @@ export function buildNotifications(data: {
     out.push({
       id: `streak:${today}`,
       kind: 'streak',
-      title: recents.length === 0 ? 'Start your first practice' : "You haven't practiced in a few days",
-      body: 'Keep your streak alive',
+      title: recents.length === 0 ? 'Start your first quiz' : 'It’s been a few days',
+      body: recents.length === 0 ? 'It shows where your gaps are' : 'Pick up with one short quiz',
       href: '/practice',
       ts: now - 2000,
     })

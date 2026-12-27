@@ -9,7 +9,7 @@ import GenderPrompt from '@/components/GenderPrompt'
 
 // Pages teachers should never land on. The classroom DETAIL (/classrooms/<id>)
 // is shared (teachers manage, students view), so only the list is student-only.
-const STUDENT_ONLY_PREFIX = ['/practice', '/progress', '/recall']
+const STUDENT_ONLY_PREFIX = ['/practice', '/progress', '/recall', '/plan']
 const STUDENT_ONLY_EXACT = ['/classrooms']
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
