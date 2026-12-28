@@ -104,6 +104,34 @@ describe('reading the verdicts', () => {
     expect(v.map((x) => x.id)).toEqual([1, 2])
   })
 
+  // Kimi thinks out loud first even with thinking off, and names options as
+  // ["A"] while it does. Read from the first bracket, the reply did not parse
+  // and all five questions went out unread: 30 of 65 on 2026-12-28.
+  it('finds the verdicts after thinking that has brackets of its own', () => {
+    const v = parseVerdicts('Q1 is A: right ["A"]. Q2 [ok]. Return {id, verdict}. Good.\n\n[{"id":1,"verdict":"ok","right":["A"]},\n{"id":2,"verdict":"ok","right":["B"]}]')
+    expect(v.map((x) => [x.id, x.right])).toEqual([[1, ['A']], [2, ['B']]])
+  })
+
+  it('keeps the verdicts written before a reply was cut off', () => {
+    const v = parseVerdicts('[{"id":1,"verdict":"ok","explain":"so {x} is \\"right\\""},{"id":2,"verdict":"drop","why":"two right"},{"id":3,"verd')
+    expect(v.map((x) => x.id)).toEqual([1, 2])
+  })
+
+  it('loses one unreadable verdict, not the whole reply', () => {
+    const v = parseVerdicts('[{"id":1,"verdict":"ok"},{"id":2,"verdict":ok},{"id":3,"verdict":"ok"}]')
+    expect(v.map((x) => x.id)).toEqual([1, 3])
+  })
+
+  it('takes the final verdict when a question is judged twice', () => {
+    const v = parseVerdicts('Draft: {"id":1,"verdict":"drop"} no, it is fine.\n[{"id":1,"verdict":"ok"}]')
+    expect(v).toEqual([{ id: 1, verdict: 'ok' }])
+  })
+
+  it('keeps the maths in an explanation written with single backslashes', () => {
+    const v = parseVerdicts(String.raw`[{"id":1,"verdict":"ok","explain":"$\frac{1}{2} \cdot 4 = \sqrt{4}$"}]`)
+    expect(v[0].explain).toBe(String.raw`$\frac{1}{2} \cdot 4 = \sqrt{4}$`)
+  })
+
   it('is empty, not an error, on nonsense', () => {
     expect(parseVerdicts('I cannot help with that.')).toEqual([])
   })

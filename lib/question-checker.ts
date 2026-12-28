@@ -19,6 +19,8 @@
  * Everything here is pure; the model call is the caller's.
  */
 
+import { fixLatexInRawJson } from '@/lib/bedrock'
+
 export interface CheckContext {
   subject: string
   /** "Primary Stage 6", "Lower Secondary Stage 9", "Cambridge Primary Stage 3 (age 8)"... */
@@ -210,24 +212,58 @@ export function buildCheckPrompt(questions: readonly Q[], ctx: CheckContext): st
   ].join('\n')
 }
 
-/** The verdict array out of a reply, tolerating prose and code fences around it. */
+/** Where the object opened at `start` closes, ignoring braces inside its strings; -1 when it was cut off. */
+function objectEnd(text: string, start: number): number {
+  let depth = 0
+  let inString = false
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i]
+    if (inString) {
+      if (ch === '\\') i++
+      else if (ch === '"') inString = false
+    } else if (ch === '"') inString = true
+    else if (ch === '{') depth++
+    else if (ch === '}' && --depth === 0) return i
+  }
+  return -1
+}
+
+/**
+ * The verdicts in a reply, each read on its own.
+ *
+ * Kimi thinks out loud before the array even with thinking off, and its
+ * thinking has brackets of its own (`right ["A"]`). Read as one array from
+ * the first bracket, such a reply did not parse, and all five questions went
+ * out unread and unreported: 30 of 65 on 2026-12-28. One at a time, prose
+ * around them, a reply cut off at the token limit and one bad object cost only
+ * what is really missing. Judged twice, the later verdict is the final one.
+ */
 export function parseVerdicts(reply: unknown): Verdict[] {
   const text = String(reply ?? '')
-  const start = text.indexOf('[')
-  const end = text.lastIndexOf(']')
-  if (start < 0 || end <= start) return []
-  try {
-    const parsed = JSON.parse(text.slice(start, end + 1))
-    if (!Array.isArray(parsed)) return []
-    // "Q1" as well as 1: the questions are shown as "--- Q1", and the model
-    // copies the label. Read as a bare number, every verdict was discarded.
-    const idOf = (x: unknown) => Number(String(x ?? '').replace(/^\s*q/i, ''))
-    return parsed.filter((v): v is Verdict =>
-      v && typeof v === 'object' && Number.isFinite(idOf(v.id)) && ['ok', 'fix', 'drop'].includes(v.verdict))
-      .map((v) => ({ ...v, id: idOf(v.id) }))
-  } catch {
-    return []
+  // "Q1" as well as 1: the questions are shown as "--- Q1", and the model
+  // copies the label. Read as a bare number, every verdict was discarded.
+  const idOf = (x: unknown) => Number(String(x ?? '').replace(/^\s*q/i, '').trim() || NaN)
+  const read = (raw: string): Verdict | null => {
+    // Repaired first: "\frac" with one backslash is valid JSON for something else.
+    for (const candidate of [fixLatexInRawJson(raw), raw]) {
+      try {
+        const v = JSON.parse(candidate)
+        if (Number.isFinite(idOf(v?.id)) && ['ok', 'fix', 'drop'].includes(v.verdict)) return { ...v, id: idOf(v.id) }
+        return null
+      } catch { /* try it as written */ }
+    }
+    return null
   }
+  const found = new Map<number, Verdict>()
+  const opening = /\{\s*"/g
+  for (let m = opening.exec(text); m; m = opening.exec(text)) {
+    const end = objectEnd(text, m.index)
+    const v = end < 0 ? null : read(text.slice(m.index, end + 1))
+    if (!v) continue
+    found.set(v.id, v)
+    opening.lastIndex = end + 1
+  }
+  return [...found.values()].sort((x, y) => x.id - y.id)
 }
 
 const strings = (x: unknown): string[] | null =>

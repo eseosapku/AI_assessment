@@ -405,7 +405,7 @@ export default function GapMap({
         style: 'Test Style (Textbooks)',
         questionType: 'mcq',
         difficultyLevel: 'intermediate',
-        curriculum: d.curriculum_slug ?? (userCountry === 'NG' ? 'nigeria' : 'cambridge'),
+        curriculum: d.curriculum_slug ?? (userCountry === 'NG' ? 'nigeria' : userCountry === 'RW' ? 'rwanda' : 'cambridge'),
       }
       const res = await fetchAssessment('/api/generate-assessment', {
         method: 'POST',

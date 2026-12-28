@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
         subject: quiz.subject,
         topics: [quiz.title],
         style: STYLE,
-        curriculum: 'reb',
+        curriculum: 'rwanda',
         questionType: 'mcq',
         textbook_id: quiz.textbook_id,
         topic_ids: quiz.topic_ids,

@@ -167,6 +167,12 @@ const QUIZ_WRITER_REASONING: ReasoningEffort = (['none', 'low', 'medium', 'high'
  * different provider, so one provider's outage does not take both.
  */
 const QUIZ_FALLBACK_MODEL = 'qwen.qwen3-32b-v1:0'
+/** The curriculum a request names. "REB" is what Rwanda's is called on screen: sent as it is, the quiz skipped the answer check. */
+function curriculumSlugOf(value: unknown): string {
+  const slug = String(value ?? 'rwanda').trim().toLowerCase()
+  return slug === 'reb' ? 'rwanda' : slug
+}
+
 /**
  * Busy, not broken: worth asking again, or asking another model. Kimi says
  * "Too many requests" a lot -- 5 of 12 single calls on 2026-11-15, with
@@ -1513,7 +1519,7 @@ export async function generateAssessment(request: NextRequest) {
       }
     }
 
-    const curriculumSlugEarly = String(curriculum ?? 'rwanda').toLowerCase()
+    const curriculumSlugEarly = curriculumSlugOf(curriculum)
     const isExamPrepCurriculum = curriculumSlugEarly === 'waec' || curriculumSlugEarly === 'jamb'
     if (!textbookExam && isExamPrepCurriculum) {
       textbookExam = curriculumSlugEarly as 'waec' | 'jamb'
@@ -1654,7 +1660,7 @@ export async function generateAssessment(request: NextRequest) {
     }
     const curriculumBlock = curriculumBlockLines.join('\n')
 
-    const curriculumSlug = String(curriculum ?? 'rwanda').toLowerCase()
+    const curriculumSlug = curriculumSlugOf(curriculum)
     const isUniversity = curriculumSlug === 'university'
     const curriculumName = isUniversity ? 'University Curriculum (Pilot)' : authorityForCurriculum(curriculumSlug)
     // University years (1-6) must NOT be interpreted as primary-school grades by
@@ -1684,6 +1690,8 @@ ${commandBlock}`
 
     const isCambridge = curriculumSlug === 'cambridge'
     const checkedSchoolQuiz = isCambridge || curriculumSlug === 'rwanda'
+    // Nigerian quizzes went out with their answers never checked at all.
+    const nigerianQuiz = curriculumSlug === 'nigeria' || curriculumSlug === 'waec' || curriculumSlug === 'jamb'
     const examPaper = isExamStyle(style)
     if (examPaper) console.log(`Exam paper: yes (${style})`)
     const cambridgePaper = textbookCurriculum === 1 && textbookName
@@ -3930,7 +3938,7 @@ ${commandBlock}`
     // A busy checker is asked again after a pause, twice, and then the batch
     // goes to Qwen3 32B, which -- asked for letters -- checked 30 of 30 right
     // and dropped none. Before, a busy Kimi meant the batch shipped unread.
-    const CHECKER_FALLBACK = CHECKER_MODEL ? buildModelCandidates(QUIZ_FALLBACK_MODEL)[0] : ''
+    const CHECKER_FALLBACK = CHECKER_MODEL ? QUIZ_FALLBACK_MODEL : ''
     const callChecker = async (prompt: string): Promise<string> => {
       const plan = [CHECKER_MODEL, CHECKER_MODEL, CHECKER_MODEL, ...(CHECKER_FALLBACK && CHECKER_FALLBACK !== CHECKER_MODEL ? [CHECKER_FALLBACK] : [])]
       for (let k = 0; ; k++) {
@@ -3947,7 +3955,21 @@ ${commandBlock}`
         }
       }
     }
-    const checkOnce = async (modelId: string, prompt: string): Promise<string> => {
+    // Under each id the model may have here. Only the first was tried, and for
+    // the fallback that id does not exist in this region: it never answered.
+    const checkOnce = async (seed: string, prompt: string): Promise<string> => {
+      const ids = buildModelCandidates(seed)
+      for (let i = 0; ; i++) {
+        try {
+          const text = await checkWithId(ids[i], prompt)
+          rememberWorkingModel(ids[i])
+          return text
+        } catch (err: any) {
+          if (!isModelIdError(err) || i + 1 >= ids.length) throw err
+        }
+      }
+    }
+    const checkWithId = async (modelId: string, prompt: string): Promise<string> => {
       const controller = new AbortController()
       // An ordinary quiz has what is left of its 30 seconds; a Checkpoint
       // paper runs as a job and has no such window.
@@ -3984,7 +4006,7 @@ ${commandBlock}`
     // Primary Mathematics questions were not -- "25% of 80" keyed 40, a median
     // of 1-5 keyed 2, a square and a rectangle both "the shape with four right
     // angles", the area of a circle at Stage 3.
-    const checksThisPaper = isCheckpoint || checkedSchoolQuiz
+    const checksThisPaper = isCheckpoint || checkedSchoolQuiz || nigerianQuiz
     // Past this, an ordinary quiz ships what it has unchecked rather than be
     // killed at maxDuration with nothing to show.
     // The checker is a safety layer, not a reason to turn a 20-second draft
@@ -4010,6 +4032,8 @@ ${commandBlock}`
       const g = Number(grade)
       const stage = isCheckpoint
         ? (g <= 6 ? 'Primary Stage 6' : 'Lower Secondary Stage 9')
+        : curriculumSlug === 'nigeria' ? `NERDC Nigeria ${className || `Grade ${grade}`}: ${textbookName || promptSubject}`
+        : nigerianQuiz ? `${curriculumSlug.toUpperCase()} (Nigeria, end of senior secondary, ages 16-18)`
         : curriculumSlug === 'rwanda' ? `REB Rwanda ${className || `Grade ${grade}`}: ${textbookName || promptSubject}`
         : cambridgePaper ? `${cambridgePaper.level.replace(/_/g, ' ')} — ${textbookName}`
         : /\bfurther\b|\bas\b.*\blevel\b|\ba level\b|advanced/i.test(`${textbookName} ${className}`) ? `${textbookName || className}`
@@ -4039,10 +4063,11 @@ ${commandBlock}`
         group.forEach((q, k) => { q.id = k + 1 })
         try {
           const others = list.filter((q) => !group.includes(q)).map((q) => examPaper ? `${q.scenario || ''} ${oneLine(q)}` : oneLine(q))
-          const prompt = buildCheckPrompt(group, {
+          const promptFor = (questions: any[]) => buildCheckPrompt(questions, {
             subject: promptSubject, stage, passage: checkpointPassage || undefined, others, scope: scope || undefined,
             examPaper,
           })
+          const prompt = promptFor(group)
           // Asked again once on a refusal or a dropped call, while there is
           // time: "Bedrock is unable to process your request" sent a Physics
           // quiz out unchecked with 120 km in 2 hours keyed 30 m/s.
@@ -4054,7 +4079,23 @@ ${commandBlock}`
             if (aborted || (!isCheckpoint && Date.now() - requestStarted > CHECK_DEADLINE_MS - 6_000)) throw err
             reply = await callChecker(prompt)
           }
-          const result = applyVerdicts(group, parseVerdicts(reply))
+          // A reply can skip a question or be cut off. Those are asked again,
+          // then put to the other checker; what is still unread is logged.
+          // An exam question goes back whole: its parts share their data.
+          const verdicts = new Map(parseVerdicts(reply).map((v) => [v.id, v]))
+          const unread = () => group.filter((q) => !verdicts.has(Number(q.id)))
+          for (const ask of [callChecker, (p: string) => checkOnce(CHECKER_FALLBACK || CHECKER_MODEL, p)]) {
+            const missing = unread()
+            if (!missing.length || (!isCheckpoint && Date.now() - requestStarted > CHECK_DEADLINE_MS - 6_000)) break
+            console.warn(`Checker gave no verdict on ${missing.length} of ${group.length} -- asking again`)
+            try {
+              for (const v of parseVerdicts(await ask(promptFor(examPaper ? group : missing)))) if (!verdicts.has(v.id)) verdicts.set(v.id, v)
+            } catch (err: any) {
+              console.warn(`Checker did not answer again: ${String(err?.message ?? err).slice(0, 120)}`)
+            }
+          }
+          if (unread().length) console.warn(`Checker: ${unread().length} question(s) shipped unchecked`)
+          const result = applyVerdicts(group, [...verdicts.values()])
           fixed += result.fixed
           for (const q of group) if (!result.kept.includes(q)) dropped.add(q)
           reasons.push(...result.dropped.map((d) => d.why))
@@ -4275,7 +4316,7 @@ ${commandBlock}`
     // ── Retry: up to 3 passes to fill any shortfall ──────────────────────────
     let outOfTime = false
     const filledCount = () => examPaper ? paperGroups(completeExamQuestions(allQuestions)).length : allQuestions.length
-    for (let retryPass = 1; retryPass <= (examPaper ? 40 : checkedSchoolQuiz ? 10 : 3) && filledCount() < count; retryPass++) {
+    for (let retryPass = 1; retryPass <= (examPaper ? 40 : checkedSchoolQuiz || nigerianQuiz ? 10 : 3) && filledCount() < count; retryPass++) {
       // A retry is a generation and a check, ten seconds or more. An ordinary
       // quiz too far into its 30 seconds ships short instead.
       if (!isCheckpoint && Date.now() - requestStarted > 780_000) {
@@ -4368,7 +4409,7 @@ ${commandBlock}`
         allQuestions = await runChecker(allQuestions)
       } catch (err: any) {
         console.error(`Retry pass ${retryPass} failed:`, err)
-        if (!examPaper && !checkedSchoolQuiz) break
+        if (!examPaper && !checkedSchoolQuiz && !nigerianQuiz) break
       }
     }
 

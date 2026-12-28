@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { paperGroups } from '@/lib/exam-parts'
 
-const state = vi.hoisted(() => ({ calls: 0, incomplete: false, bareArray: false, damageFirst: 0, rejectUntil: 0, rejectFigures: false, checkerModels: [] as string[], checkerPrompts: [] as string[], generationPrompts: [] as string[], writerModels: [] as string[] }))
+const state = vi.hoisted(() => ({ calls: 0, incomplete: false, bareArray: false, damageFirst: 0, rejectUntil: 0, rejectFigures: false, badCheckerIds: false, checkerReply: null as null | ((verdicts: { id: number }[], nth: number, model: string) => string), checkerModels: [] as string[], checkerPrompts: [] as string[], generationPrompts: [] as string[], writerModels: [] as string[] }))
 vi.mock('@/lib/aws-config', () => ({
   getBedrockCredentials: () => ({ accessKeyId: 'test', secretAccessKey: 'test' }),
   getBedrockRegion: () => 'eu-west-1', BEDROCK_CREDENTIALS_ERROR: 'missing credentials',
@@ -35,6 +35,7 @@ vi.mock('@aws-sdk/client-bedrock-runtime', () => ({
       const reply = (out: string) => (nova ? { output: { message: { content: [{ text: out }] } } } : { choices: [{ message: { content: out } }] })
       if (body.anthropic_version || text.includes('QUESTIONS TO CHECK:')) {
         state.checkerModels.push(command.input.modelId)
+        if (state.badCheckerIds && /^\w+\.qwen/.test(command.input.modelId) && !/^qwen/.test(command.input.modelId)) throw new Error('The provided model identifier is invalid.')
         const prompt = text as string
         state.checkerPrompts.push(prompt)
         const match = prompt.match(/SCENARIO:.*coordinates \((\d+),/)
@@ -45,7 +46,7 @@ vi.mock('@aws-sdk/client-bedrock-runtime', () => ({
           why: bad ? 'The particle cannot reach the top of the ring with the given speed. Use a different physically possible setup.' : undefined,
         }))
         const response = body.anthropic_version ? { content: [{ type: 'text', text: JSON.stringify(verdicts) }] }
-          : reply(JSON.stringify(verdicts))
+          : reply(state.checkerReply?.(verdicts, state.checkerModels.length, command.input.modelId) ?? JSON.stringify(verdicts))
         return { body: new TextEncoder().encode(JSON.stringify(response)) }
       }
       state.writerModels.push(command.input.modelId)
@@ -82,6 +83,8 @@ describe('numbered exam generation', () => {
     state.damageFirst = 0
     state.rejectUntil = 0
     state.rejectFigures = false
+    state.checkerReply = null
+    state.badCheckerIds = false
     state.checkerModels = []
     state.checkerPrompts = []
     state.generationPrompts = []
@@ -126,6 +129,38 @@ describe('numbered exam generation', () => {
     expect(state.checkerPrompts.length).toBeGreaterThanOrEqual(5)
     expect(state.writerModels.every((id) => id === 'global.moonshotai.kimi-k3.1')).toBe(true)
     expect(state.checkerModels.every((id) => id === 'global.moonshotai.kimi-k3.1')).toBe(true)
+  })
+
+  it.each([['reb', 'REB Rwanda'], ['nigeria', 'NERDC Nigeria'], ['waec', 'WAEC'], ['jamb', 'JAMB']])('checks a %s quiz too, at its own level', async (curriculum, level) => {
+    const response = await generate({ curriculum, className: 'SS2' })
+    const data = await response.json()
+    expect(response.status, JSON.stringify(data)).toBe(200)
+    expect(data.questions.every((q: { checked?: boolean }) => q.checked)).toBe(true)
+    expect(state.checkerPrompts.length).toBeGreaterThan(0)
+    expect(state.checkerPrompts.every((p) => p.includes(level))).toBe(true)
+  })
+
+  it('asks again about the questions a checker reply left out', async () => {
+    const seen = new Set<string>()
+    state.checkerReply = (verdicts) => {
+      const prompt = state.checkerPrompts.at(-1)!
+      const key = prompt.slice(prompt.indexOf('QUESTIONS TO CHECK:'))
+      if (seen.has(key)) return JSON.stringify(verdicts)
+      seen.add(key)
+      return JSON.stringify(verdicts.slice(0, 1))
+    }
+    const data = await (await generate()).json()
+    expect(paperGroups(data.questions)).toHaveLength(10)
+    expect(data.questions.every((q: { checked?: boolean }) => q.checked)).toBe(true)
+  })
+
+  it('gives the questions to the other checker when the first never answers', async () => {
+    state.badCheckerIds = true
+    state.checkerReply = (verdicts, _n, model) => (/kimi/.test(model) ? 'I think they are all fine.' : JSON.stringify(verdicts))
+    const data = await (await generate()).json()
+    expect(paperGroups(data.questions)).toHaveLength(10)
+    expect(data.questions.every((q: { checked?: boolean }) => q.checked)).toBe(true)
+    expect(state.checkerModels.some((id) => !/kimi/.test(id))).toBe(true)
   })
 
   it('names the options by letter to the checker', async () => {
