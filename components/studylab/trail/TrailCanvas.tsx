@@ -16,7 +16,7 @@ import type { TrailHeading } from './TrailTitleBlock'
 import type { TrailModel } from './useTrailModel'
 import type { StudyNode } from '@/lib/studylab/types'
 import type { Rect } from '@/lib/studylab/trail/types'
-import { CAMERA_MS, cameraFor, easeOut, fitFrame, focusFraming, footClearance, panForKey, type Insets } from '@/lib/studylab/trail/camera'
+import { CAMERA_MS, cameraFor, easeOut, fitFrame, focusFraming, footClearance, MIN_ZOOM, panForKey, type Insets } from '@/lib/studylab/trail/camera'
 import { BACK_TO_CARD_HINT } from '@/lib/studylab/trail/furniture'
 import { prefersReducedMotion } from '@/lib/studylab/motionPresets'
 import { takesArrivalFocus, viewportMoved } from '@/lib/studylab/spotlight'
@@ -54,6 +54,8 @@ interface TrailCanvasProps {
   restFrame?: Rect | null
   /** The plan is on the table: the trail draws itself in. */
   opening: boolean
+  /** The learner moved the board themselves. */
+  onExplore?: () => void
   /** Drawn inside the board: Kana. */
   children?: ReactNode
 }
@@ -64,7 +66,7 @@ interface TrailCanvasProps {
  * nothing here is written back: the classic view's positions are not the
  * Trail's to touch.
  */
-export const TrailCanvas = forwardRef<TrailCanvasHandle, TrailCanvasProps>(function TrailCanvas({ model, nodes, insets, onCardPrompt, heading, focusMinZoom, restFrame, opening, children }, ref) {
+export const TrailCanvas = forwardRef<TrailCanvasHandle, TrailCanvasProps>(function TrailCanvas({ model, nodes, insets, onCardPrompt, heading, focusMinZoom, restFrame, opening, onExplore, children }, ref) {
   const { world, placement, focusId, sizes, lookBack } = model
   const lookingBack = lookBack?.id ?? null
   const rf = useReactFlow()
@@ -219,6 +221,18 @@ export const TrailCanvas = forwardRef<TrailCanvasHandle, TrailCanvasProps>(funct
     })
     if (past > 0) frameWork()
   }, [focusBottom, focusCard, focusId, rf, frameWork])
+
+  // Her words on a phone take the foot of the screen as they arrive: a card that
+  // still fits above them moves clear. A taller one stays where it is being read.
+  const insetFoot = insets.bottom
+  const lastFoot = useRef(insetFoot)
+  useEffect(() => {
+    const grew = insetFoot > lastFoot.current
+    lastFoot.current = insetFoot
+    const h = frameRef.current?.h
+    if (!grew || !h || !focusId || framed.current !== focusId || exploringRef.current) return
+    if (h * (focusMinZoomRef.current ?? MIN_ZOOM) <= window.innerHeight - insetsRef.current.top - insetFoot) frameWork()
+  }, [insetFoot, focusId, frameWork])
 
   // The board narrows when the chat opens, and the window can change: the work
   // is framed again once the size settles, unless the learner is looking around.
@@ -406,7 +420,10 @@ export const TrailCanvas = forwardRef<TrailCanvasHandle, TrailCanvasProps>(funct
           if ((e as Event | null)?.type === 'wheel') setExploring(true)
         }}
         onMove={(e, vp) => {
-          if (e && moveFrom.current && viewportMoved(moveFrom.current, vp)) setExploring(true)
+          if (e && moveFrom.current && viewportMoved(moveFrom.current, vp)) {
+            setExploring(true)
+            onExplore?.()
+          }
         }}
         proOptions={{ hideAttribution: true }}
         className="ss-trail-canvas"

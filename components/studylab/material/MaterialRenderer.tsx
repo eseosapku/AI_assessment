@@ -110,7 +110,7 @@ export function MaterialRenderer({
   const [held, setHeld] = useState<string | null>(null)
   const layout = chooseGroupLayout(spec)
   const roomy = isPlainSort(spec)
-  const wide = layout === 'rows'
+  const wide = layout !== 'columns'
   const tapPiece = (pieceId: string) => {
     const placed = state.placement[pieceId] !== undefined
     const r = resolveTap(held, { kind: 'piece', id: pieceId, placed })

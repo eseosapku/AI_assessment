@@ -3,14 +3,14 @@ import { existsSync, readFileSync } from 'node:fs'
 
 /**
  * The student Settings page's sections and the words that carry its rules, read from the source.
- * The order is the approved one: Profile, Class, Study, Appearance, Accessibility, Help,
+ * The order is the approved one: Profile, Class, Study, Appearance, Accessibility, Emails, Help,
  * Subscription, Password, Sign out.
  */
 const read = (file: string) => readFileSync(file, 'utf8')
 const DIR = 'components/settings'
 
-const ORDER = ['Profile', 'Class', 'Study', 'Appearance', 'Accessibility', 'Help', 'Subscription', 'Password', 'Sign out']
-const FILES = ['ProfileSection', 'ClassSection', 'StudySection', 'AppearanceSection', 'AccessibilitySection', 'HelpSection', 'SubscriptionSection', 'PasswordSection']
+const ORDER = ['Profile', 'Class', 'Study', 'Appearance', 'Accessibility', 'Emails', 'Help', 'Subscription', 'Password', 'Sign out']
+const FILES = ['ProfileSection', 'ClassSection', 'StudySection', 'AppearanceSection', 'AccessibilitySection', 'EmailSection', 'HelpSection', 'SubscriptionSection', 'PasswordSection']
 
 /** Where each needle first appears in the source, in the order given; -1 when missing. */
 function positions(source: string, needles: string[]): number[] {
@@ -41,7 +41,7 @@ describe('student Settings: the sections, in order', () => {
   it('each section takes its heading from the list', () => {
     const keys: Record<string, string> = {
       ProfileSection: 'profile', ClassSection: 'class', StudySection: 'study', AppearanceSection: 'appearance',
-      AccessibilitySection: 'access', HelpSection: 'help', SubscriptionSection: 'plan', PasswordSection: 'password',
+      AccessibilitySection: 'access', EmailSection: 'emails', HelpSection: 'help', SubscriptionSection: 'plan', PasswordSection: 'password',
     }
     for (const f of FILES) expect(read(`${DIR}/${f}.tsx`), f).toContain(`<Section k="${keys[f]}"`)
   })

@@ -39,7 +39,7 @@ export function TrailWorkedCard({ id, data }: NodeProps) {
   }, [shown])
 
   return (
-    <CardFrame>
+    <div className="ss-trail-worked"><CardFrame>
       <NodeHeader icon={ListOrdered} title={d.title} tone="green" />
       <div className="px-4 pb-4 pt-2 text-[13px] text-ss-slate">
         {steps.length > 0 ? (
@@ -74,6 +74,6 @@ export function TrailWorkedCard({ id, data }: NodeProps) {
           </div>,
         )}
       </div>
-    </CardFrame>
+    </CardFrame></div>
   )
 }

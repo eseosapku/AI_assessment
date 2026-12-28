@@ -1,0 +1,636 @@
+{
+ "id": "maths-junior",
+ "title": "Straight-line graphs",
+ "subject": "Mathematics",
+ "steps": [
+  {
+   "title": "How steep a line is",
+   "goal": "Find the gradient of a straight line as the change in y divided by the change in x"
+  },
+  {
+   "title": "Where the line starts",
+   "goal": "Read the y-intercept of a straight line and say what changing it does to the line"
+  },
+  {
+   "title": "Drawing y = mx + c",
+   "goal": "Use the gradient and the y-intercept to draw or recognise a line from its equation"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "e9e7655d2241d5b3",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Look at how far the line goes up, and how far it goes across.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Stretch the rise-and-run triangle, count the squares, and type the line's gradient.",
+      "payload": {
+       "engine": "coordinate-plane",
+       "config": {
+        "task": {
+         "kind": "read-gradient",
+         "gradient": "1/2",
+         "intercept": -2
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Count the squares upwards for the rise, then the squares across for the run.",
+       "The line rises 1 square for every 2 squares across."
+      ],
+      "reveal": "Gradient is the change in y divided by the change in x: rise over run."
+     }
+    },
+    "intent": {
+     "goal": "Find a straight line's gradient by counting its rise and run on a coordinate grid.",
+     "isolates": "position",
+     "apparatus": "scene:coordinate-plane",
+     "why": "The drawable rise-and-run triangle lets the student connect the line's steepness to distances counted on the grid."
+    },
+    "hints": [
+     "Count the squares upwards for the rise, then the squares across for the run.",
+     "The line rises 1 square for every 2 squares across."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Yes. For every $2$ squares across, the line goes up $1$, so the gradient is $\\frac{1}{2}$.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "worked",
+       "title": "Gradient: rise over run",
+       "steps": [
+        "The [[gradient|A number describing how steeply a straight line rises or falls.]] of a straight line is the change in $y$ divided by the change in $x$.",
+        "On the graph, the line rises $1$ square while moving $2$ squares across, so $\\text{gradient}=\\frac{\\text{rise}}{\\text{run}}=\\frac{1}{2}$.",
+        "Another example: a line that rises $3$ squares across a run of $4$ squares has gradient $\\frac{3}{4}$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The gradient is $\\frac{1}{2}$; the key step is putting the vertical change on top and the horizontal change underneath.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "worked",
+       "title": "Gradient: rise over run",
+       "steps": [
+        "The [[gradient|A number describing how steeply a straight line rises or falls.]] of a straight line is the change in $y$ divided by the change in $x$.",
+        "On the graph, the line rises $1$ square while moving $2$ squares across, so $\\text{gradient}=\\frac{\\text{rise}}{\\text{run}}=\\frac{1}{2}$.",
+        "Another example: a line that rises $3$ squares across a run of $4$ squares has gradient $\\frac{3}{4}$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "callout",
+       "variant": "tip",
+       "title": "Rise first, run second",
+       "body": "Count upwards or downwards for the rise, then across for the run. Here, $\\text{gradient}=\\frac{\\text{rise}}{\\text{run}}=\\frac{1}{2}$, not $2$.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The completed calculation shows how the triangle’s rise and run give the gradient.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "worked",
+       "title": "Reading the gradient",
+       "steps": [
+        "Move $2$ squares to the right along the line: this is the run, so the change in $x$ is $2$.",
+        "The line moves $1$ square upwards: this is the rise, so the change in $y$ is $1$.",
+        "Divide rise by run: $\\text{gradient}=\\frac{\\Delta y}{\\Delta x}=\\frac{1}{2}$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "worked",
+       "title": "Gradient: rise over run",
+       "steps": [
+        "The [[gradient|A number describing how steeply a straight line rises or falls.]] of a straight line is the change in $y$ divided by the change in $x$.",
+        "On the graph, the line rises $1$ square while moving $2$ squares across, so $\\text{gradient}=\\frac{\\text{rise}}{\\text{run}}=\\frac{1}{2}$.",
+        "Another example: a line that rises $3$ squares across a run of $4$ squares has gradient $\\frac{3}{4}$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try the same rise-over-run count on a steeper line.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-practice",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Stretch the rise-and-run triangle, count the squares, and type the line's gradient.",
+      "payload": {
+       "engine": "coordinate-plane",
+       "config": {
+        "task": {
+         "kind": "read-gradient",
+         "gradient": 2,
+         "intercept": 1
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Count the squares upwards for the rise, then the squares across for the run.",
+       "Divide the vertical change by the horizontal change."
+      ],
+      "reveal": "Gradient is the change in y divided by the change in x: rise over run."
+     }
+    },
+    "intent": {
+     "goal": "Find a straight line's gradient by counting its vertical and horizontal changes.",
+     "isolates": "position",
+     "apparatus": "scene:coordinate-plane",
+     "why": "The grid and stretchable triangle let the student count the rise and run directly before calculating their ratio."
+    }
+   },
+   "check": {
+    "say": "Check how you calculate gradient.",
+    "questions": [
+     {
+      "id": "s1-check-mcq",
+      "format": "mcq",
+      "prompt": "A line rises 3 squares while it runs 6 squares to the right. What is its gradient?",
+      "options": [
+       "$\\frac{1}{2}$",
+       "$2$",
+       "$3$",
+       "$9$"
+      ],
+      "answer": 0,
+      "explain": "Gradient is rise divided by run, so the gradient is $3 \\div 6 = \\frac{1}{2}$.",
+      "optionFeedback": [
+       "Correct: $3 \\div 6 = \\frac{1}{2}$.",
+       "This divides run by rise; reverse the division.",
+       "This subtracts the rise from the run instead of dividing.",
+       "This adds the rise and run instead of finding their ratio."
+      ]
+     },
+     {
+      "id": "s1-check-fill",
+      "format": "fill",
+      "prompt": "Complete the gradient rule.",
+      "text": "Gradient is the change in ___ divided by the change in ___.",
+      "tiles": [
+       "x",
+       "intercept",
+       "run",
+       "y"
+      ],
+      "answer": [
+       "y",
+       "x"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "e78f5c6c3a94acb2",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Watch where the line meets the vertical axis, rather than the horizontal one.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Tap the point where this line crosses the y-axis.",
+      "payload": {
+       "engine": "coordinate-plane",
+       "config": {
+        "task": {
+         "kind": "find-intercept",
+         "gradient": -1,
+         "intercept": 3
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      }
+     }
+    },
+    "intent": {
+     "goal": "Read the y-intercept of a straight line from its graph.",
+     "isolates": "position",
+     "apparatus": "scene:coordinate-plane",
+     "why": "The coordinate grid lets the student locate the crossing point directly, isolating the line's position on the y-axis."
+    },
+    "hints": [
+     "The y-axis is the vertical line through x = 0.",
+     "Follow the sloping line until it meets that vertical axis."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "That crossing is $(0,3)$, so the line’s $y$-intercept is $3$; changing only that value would slide the line up or down.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The y-intercept",
+       "body": "The **y-intercept** is the $y$-value where a straight line crosses the $y$-axis. This line crosses at $(0,3)$, so its $y$-intercept is $3$. In $y=mx+c$, the value of $c$ is the $y$-intercept: changing only $c$ slides the whole line up or down without changing its steepness.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The $y$-axis is the vertical axis: the crossing is $(0,3)$, and its $y$-coordinate gives the intercept.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The y-intercept",
+       "body": "The **y-intercept** is the $y$-value where a straight line crosses the $y$-axis. This line crosses at $(0,3)$, so its $y$-intercept is $3$. In $y=mx+c$, the value of $c$ is the $y$-intercept: changing only $c$ slides the whole line up or down without changing its steepness.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "Reading the crossing",
+       "body": "Every point on the $y$-axis has $x=0$. To read a $y$-intercept, find where the line crosses that vertical axis and take the $y$-coordinate: $(0,3)$ gives a $y$-intercept of $3$.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The completed line crosses the vertical axis at $(0,3)$, so its $y$-intercept is $3$.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "worked",
+       "title": "Seeing the y-intercept",
+       "steps": [
+        "The line has gradient $-1$ and passes through $(0,3)$, so its equation is $y=-x+3$.",
+        "On the $y$-axis, $x=0$. Substituting gives $y=-0+3=3$.",
+        "The crossing point is $(0,3)$, and the $y$-intercept is $3$."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The y-intercept",
+       "body": "The **y-intercept** is the $y$-value where a straight line crosses the $y$-axis. This line crosses at $(0,3)$, so its $y$-intercept is $3$. In $y=mx+c$, the value of $c$ is the $y$-intercept: changing only $c$ slides the whole line up or down without changing its steepness.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Here is a new line. Find where it crosses the y-axis.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Tap the point where this line crosses the y-axis.",
+      "payload": {
+       "engine": "coordinate-plane",
+       "config": {
+        "task": {
+         "kind": "find-intercept",
+         "gradient": -1,
+         "intercept": -2
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      }
+     }
+    },
+    "intent": {
+     "goal": "Read the y-intercept of a straight line from its graph.",
+     "isolates": "position",
+     "apparatus": "scene:coordinate-plane",
+     "why": "Tapping the crossing point keeps attention on the line's position on the y-axis."
+    }
+   },
+   "check": {
+    "say": "Two quick checks on the y-intercept.",
+    "questions": [
+     {
+      "id": "s2-check-q1",
+      "format": "mcq",
+      "prompt": "A line crosses the y-axis at $(0,-4)$. What is the value of $c$ in $y=mx+c$?",
+      "options": [
+       "$0$",
+       "$4$",
+       "$-4$",
+       "It cannot be found without the gradient"
+      ],
+      "answer": 2,
+      "explain": "The y-intercept is the y-value where the line crosses the y-axis, so $c=-4$.",
+      "optionFeedback": [
+       "Zero is the x-coordinate at the crossing; read the y-coordinate.",
+       "Check the sign: this crossing is below the x-axis.",
+       "Correct: the crossing point has y-coordinate $-4$, so $c=-4$.",
+       "The crossing point already gives the y-intercept; the gradient is not needed."
+      ]
+     },
+     {
+      "id": "s2-check-q2",
+      "format": "fill",
+      "prompt": "Complete the sentence.",
+      "text": "Changing $c$ moves the line ___ without changing its ___.",
+      "tiles": [
+       "left or right only",
+       "gradient",
+       "y-axis",
+       "up or down"
+      ],
+      "answer": [
+       "up or down",
+       "gradient"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "7e8b22dfa02d8d91",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch where your line crosses the y-axis and how it climbs as you move across.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Make the line y = 2x + 1.",
+      "payload": {
+       "engine": "coordinate-plane",
+       "config": {
+        "task": {
+         "kind": "make-line",
+         "gradient": 2,
+         "intercept": 1
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Think about where the number added to x puts the line on the y-axis.",
+       "Use the multiplier of x to compare the line's rise with its run."
+      ]
+     }
+    },
+    "intent": {
+     "goal": "Draw a straight line from its equation using its gradient and y-intercept.",
+     "isolates": "position",
+     "apparatus": "scene:coordinate-plane",
+     "why": "Dragging points on the grid connects the two numbers in the equation to the line's position and steepness."
+    },
+    "hints": [
+     "Think about where the number added to x puts the line on the y-axis.",
+     "Use the multiplier of x to compare the line's rise with its run."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Your line crosses at $(0,1)$ and goes up $2$ for every $1$ across. Both numbers are in the equation.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Drawing y = mx + c",
+       "body": "To draw $y=mx+c$, start at the $y$-intercept $(0,c)$. Then use the gradient $m$ to find another point: $y=2x+1$ starts at $(0,1)$, and its gradient of $2$ means $1$ square right and $2$ squares up. Draw a straight line through the points. Another example: $y=-x+3$ starts at $(0,3)$ and goes $1$ square down for every $1$ square right.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The intercept fixes the starting point; from $(0,1)$, the gradient tells you to go $1$ right and $2$ up.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Drawing y = mx + c",
+       "body": "To draw $y=mx+c$, start at the $y$-intercept $(0,c)$. Then use the gradient $m$ to find another point: $y=2x+1$ starts at $(0,1)$, and its gradient of $2$ means $1$ square right and $2$ squares up. Draw a straight line through the points. Another example: $y=-x+3$ starts at $(0,3)$ and goes $1$ square down for every $1$ square right.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here’s how the two numbers in $y=2x+1$ determine the whole line.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "worked",
+       "title": "Building the line from its equation",
+       "steps": [
+        "The equation is $y=2x+1$, so $c=1$. Mark the $y$-intercept at $(0,1)$.",
+        "The gradient is $m=2=\\frac{2}{1}$. From $(0,1)$, move $1$ square right and $2$ squares up to $(1,3)$.",
+        "Draw a straight line through $(0,1)$ and $(1,3)$, extending it in both directions."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Drawing y = mx + c",
+       "body": "To draw $y=mx+c$, start at the $y$-intercept $(0,c)$. Then use the gradient $m$ to find another point: $y=2x+1$ starts at $(0,1)$, and its gradient of $2$ means $1$ square right and $2$ squares up. Draw a straight line through the points. Another example: $y=-x+3$ starts at $(0,3)$ and goes $1$ square down for every $1$ square right.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "The gradient is the same, but the line starts somewhere new.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-practice",
+     "step": 3,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Make the line y = 2x - 1.",
+      "payload": {
+       "engine": "coordinate-plane",
+       "config": {
+        "task": {
+         "kind": "make-line",
+         "gradient": 2,
+         "intercept": -1
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Begin with the constant term on the y-axis.",
+       "From there, use the multiplier of x as the rise for each run of 1."
+      ],
+      "reveal": "Start at c on the y-axis, then use m as rise over run to find another point on the line."
+     }
+    },
+    "intent": {
+     "goal": "Draw a straight line by combining its y-intercept with its gradient.",
+     "isolates": "position",
+     "apparatus": "scene:coordinate-plane",
+     "why": "Dragging points on the grid makes the intercept and rise-over-run visible while the target equation stays fixed."
+    }
+   },
+   "check": {
+    "say": "Check how equations become lines.",
+    "questions": [
+     {
+      "id": "cp3-q1",
+      "format": "mcq",
+      "prompt": "Which description matches the line y = -2x + 3?",
+      "options": [
+       "Crosses the y-axis at 3 and goes up 2 for every 1 right.",
+       "Crosses the y-axis at -2 and goes up 3 for every 1 right.",
+       "Crosses the y-axis at -3 and goes down 2 for every 1 right.",
+       "Crosses the y-axis at 3 and goes down 2 for every 1 right."
+      ],
+      "answer": 3,
+      "explain": "In y = mx + c, c = 3 gives the y-intercept and m = -2 means a fall of 2 for every 1 unit right.",
+      "optionFeedback": [
+       "The intercept is right, but a negative gradient falls as x increases.",
+       "This swaps the roles of the gradient and the intercept; the constant term gives the intercept.",
+       "The constant term is positive 3, so the line crosses above the origin.",
+       "Correct: the intercept is 3, and the negative gradient makes the line fall."
+      ]
+     },
+     {
+      "id": "cp3-q2",
+      "format": "order",
+      "prompt": "Put the steps for drawing y = mx + c in order.",
+      "items": [
+       "Mark the y-intercept c on the y-axis.",
+       "From that point, use the gradient m to move by the rise and run.",
+       "Draw a straight line through the points."
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

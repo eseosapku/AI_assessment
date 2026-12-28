@@ -3,8 +3,8 @@ import { placeOf, type HubLesson } from '@/lib/studylab/hubLessons'
 import type { MasteryStatus } from '@/lib/studylab/types'
 import type { PersonaSnapshot, WeakArea } from '@/lib/studylab/persona'
 
-/** The three switches under the box. Only one list is open at a time, or none. */
-export type HubPanel = 'gaps' | 'continue' | 'history'
+/** The switches under the box. Only one list is open at a time, or none. */
+export type HubPanel = 'gaps' | 'continue' | 'history' | 'notes'
 
 /** What the drawn tile on a row shows, chosen from the subject. */
 export type HubGlyph = 'leaf' | 'root' | 'bolt' | 'flask' | 'chart' | 'clock' | 'book' | 'globe' | 'code' | 'page'
@@ -124,11 +124,3 @@ export function glyphFor(subject: string | null | undefined): HubGlyph {
   }
 }
 
-/** What kind of thing a dropped or chosen file is, as far as the box can use it. */
-export function fileKind(file: { type: string; name: string }): 'image' | 'pdf' | 'text' | null {
-  const name = file.name.toLowerCase()
-  if (file.type.startsWith('image/')) return 'image'
-  if (file.type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf'
-  if (file.type === 'text/plain' || name.endsWith('.txt')) return 'text'
-  return null
-}

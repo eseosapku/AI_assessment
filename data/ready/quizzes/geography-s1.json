@@ -1,0 +1,187 @@
+{
+ "id": "geography-s1",
+ "grade": 7,
+ "subject": "Geography",
+ "title": "The structure of the Earth",
+ "textbook_id": 106,
+ "topic_ids": [
+  1097
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 5328,
+   "topic_id": 1097,
+   "topic_label": "External structure of the earth",
+   "id": 1,
+   "question": "What are the layers of the Earth, from the surface to the centre?",
+   "options": [
+    "Crust, mantle, outer core, inner core",
+    "Crust, mantle, inner core, outer core",
+    "Crust, outer core, mantle, inner core",
+    "Mantle, crust, outer core, inner core"
+   ],
+   "correct_answer": 0,
+   "explanation": "We live on the crust. Under it is the mantle, then the liquid outer core, and at the centre is the solid inner core.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 5328,
+   "topic_id": 1097,
+   "topic_label": "External structure of the earth",
+   "id": 2,
+   "question": "Which layer of the Earth is the thinnest?",
+   "options": [
+    "The mantle",
+    "The crust",
+    "The inner core",
+    "The outer core"
+   ],
+   "correct_answer": 1,
+   "explanation": "The crust is only about 5 to 70 km thick. The mantle is about 2,900 km thick. If the Earth were an egg, the crust would be thinner than the shell.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1097,
+   "topic_label": "The structure of the Earth",
+   "id": 3,
+   "question": "Which layer of the Earth is liquid?",
+   "options": [
+    "The inner core",
+    "The lithosphere",
+    "The outer core",
+    "The crust"
+   ],
+   "correct_answer": 2,
+   "explanation": "The outer core is made of melted iron and nickel. The inner core is even hotter, but the great pressure keeps it solid. The crust and the lithosphere are solid rock.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1097,
+   "topic_label": "The structure of the Earth",
+   "id": 4,
+   "question": "How is oceanic crust different from continental crust?",
+   "options": [
+    "It is thinner and less dense",
+    "It is thicker and less dense",
+    "It is thicker and denser",
+    "It is thinner and denser"
+   ],
+   "correct_answer": 3,
+   "explanation": "Oceanic crust is about 7 km thick and is mostly basalt, a dense rock. Continental crust is about 35 km thick on average and is mostly granite, which is less dense.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 5329,
+   "topic_id": 1097,
+   "topic_label": "Internal structure of the earth",
+   "id": 5,
+   "question": "What happens to temperature as you go deeper into the Earth?",
+   "options": [
+    "It rises all the way to the centre",
+    "It stays the same at every depth",
+    "It rises, then falls in the core",
+    "It falls all the way to the centre"
+   ],
+   "correct_answer": 0,
+   "explanation": "It gets hotter with depth. It is about 15 °C at the surface and about 5,000 °C or more in the inner core. The pressure rises with depth too. Miners feel this: deep mines are hot.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1097,
+   "topic_label": "The structure of the Earth",
+   "id": 6,
+   "question": "What are the two main metals in the Earth's core?",
+   "options": [
+    "Iron and gold",
+    "Aluminium and nickel",
+    "Iron and nickel",
+    "Copper and tin"
+   ],
+   "correct_answer": 2,
+   "explanation": "The core is mostly iron with some nickel. These are heavy metals, which is why the core is the densest part of the Earth. Aluminium is light and is found mainly in the crust.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 5329,
+   "topic_id": 1097,
+   "topic_label": "Internal structure of the earth",
+   "id": 7,
+   "question": "The inner core is hotter than the outer core. Why is it solid?",
+   "options": [
+    "It is made of a different kind of rock",
+    "The pressure on it is much greater",
+    "It is farther from the Sun",
+    "It is cooled by the mantle"
+   ],
+   "correct_answer": 1,
+   "explanation": "The weight of everything above squeezes the inner core so strongly that its metal cannot melt. Both parts of the core are made of iron and nickel, and it is the outer core, not the inner core, that touches the mantle.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1097,
+   "topic_label": "The structure of the Earth",
+   "id": 8,
+   "question": "What is the lithosphere made of?",
+   "options": [
+    "The mantle and the outer core",
+    "The outer core and the inner core",
+    "Only the crust under the oceans",
+    "The crust and the top of the mantle"
+   ],
+   "correct_answer": 3,
+   "explanation": "The lithosphere is the hard outer shell of the Earth: all of the crust and the solid top part of the mantle. It is broken into plates, which move slowly on the softer mantle below.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1097,
+   "topic_label": "The structure of the Earth",
+   "id": 9,
+   "question": "The mantle is mostly solid, but it moves very slowly. What makes it move?",
+   "options": [
+    "Hot rock rises and cooler rock sinks",
+    "The Moon pulls it around the core",
+    "The wind drags it along with the crust",
+    "Ocean water pushes it from above"
+   ],
+   "correct_answer": 0,
+   "explanation": "Rock near the core is heated, becomes less dense and rises. Near the top it cools and sinks again. These slow movements are called convection currents, and they help to move the plates.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1097,
+   "topic_label": "The structure of the Earth",
+   "id": 10,
+   "question": "Some earthquake waves, called S waves, cannot pass through liquids. They do not pass through the outer core. What does this tell scientists?",
+   "options": [
+    "The outer core is very cold",
+    "The outer core is liquid",
+    "The outer core is solid",
+    "The outer core is empty"
+   ],
+   "correct_answer": 1,
+   "explanation": "S waves pass through solids only. They stop at the outer core, so it must be liquid. Nobody has ever been there: scientists learn about the inside of the Earth by studying waves like these.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

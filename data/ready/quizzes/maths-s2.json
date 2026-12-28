@@ -1,0 +1,192 @@
+{
+ "id": "maths-s2",
+ "grade": 8,
+ "subject": "Mathematics",
+ "title": "Indices and surds",
+ "textbook_id": 128,
+ "topic_ids": [
+  1336
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 7089,
+   "topic_id": 1336,
+   "topic_label": "Index notation",
+   "id": 1,
+   "question": "Write $7\\times7\\times7\\times7\\times7$ in index notation.",
+   "options": [
+    "$5^7$",
+    "$7\\times5$",
+    "$5^5$",
+    "$7^5$"
+   ],
+   "correct_answer": 3,
+   "explanation": "You use index notation by counting how many times the same factor is multiplied. The factor $7$ occurs five times, so the base is $7$ and the index is $5$: $7\\times7\\times7\\times7\\times7=7^5$. The expression $5^7$ reverses the base and index; it means seven factors of $5$, not five factors of $7$. Writing $5^5$ uses the number of factors as the base as well as the index, losing the original factor $7$. The expression $7\\times5$ confuses repeated multiplication with ordinary multiplication and gives $35$, whereas the original product is $16{,}807$. Therefore, $7^5$ is the required compact form.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7091,
+   "topic_id": 1336,
+   "topic_label": "Multiplication law of indices",
+   "id": 2,
+   "question": "Simplify $2^3 \\times 2^5$. Leave your answer in index form.",
+   "options": [
+    "$2^{8}$",
+    "$4^{15}$",
+    "$2^{15}$",
+    "$4^{8}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "The base is the same, so add the indices: $2^3 \\times 2^5 = 2^{3+5} = 2^8$. The answer $2^{15}$ multiplies the indices, which is the rule for $(2^3)^5$. In $4^8$ and $4^{15}$ the bases have been multiplied as well, but the base stays $2$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7093,
+   "topic_id": 1336,
+   "topic_label": "Power of powers",
+   "id": 3,
+   "question": "Simplify $(3^2)^4$. Leave your answer in index form.",
+   "options": [
+    "$3^{8}$",
+    "$9^{8}$",
+    "$3^{6}$",
+    "$3^{16}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "For a power of a power, multiply the indices: $(3^2)^4 = 3^{2 \\times 4} = 3^8$. The answer $3^6$ adds the indices, which is the rule for multiplying powers. The answer $3^{16}$ works out $2^4$ first. The answer $9^8$ squares the $3$ and still multiplies the indices.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1336,
+   "topic_label": "Indices and Surds",
+   "id": 4,
+   "question": "Calculate the value of $2^{-3}$.",
+   "options": [
+    "$-\\frac{1}{8}$",
+    "$\\frac{1}{8}$",
+    "$8$",
+    "$-8$"
+   ],
+   "correct_answer": 1,
+   "explanation": "A negative index tells you to take the reciprocal of the corresponding positive power. Start by rewriting $2^{-3}$ as $\\frac{1}{2^3}$. Since $2^3=2\\times2\\times2=8$, the value is $\\frac{1}{8}$. The answer $-\\frac{1}{8}$ incorrectly treats the negative index as an instruction to make the whole value negative; the base $2$ remains positive. The answer $-8$ makes that same sign error and also omits the reciprocal step. The answer $8$ calculates $2^3$ correctly but ignores the negative index, so it gives the reciprocal of the required value. Thus, $2^{-3}=\\frac{1}{8}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7094,
+   "topic_id": 1336,
+   "topic_label": "Zero index",
+   "id": 5,
+   "question": "Calculate the value of $5^0 \\times 3^2 + 7^0$.",
+   "options": [
+    "$10$",
+    "$46$",
+    "$9$",
+    "$0$"
+   ],
+   "correct_answer": 0,
+   "explanation": "Any non-zero number raised to the power zero equals $1$, so $5^0=1$ and $7^0=1$. Also, $3^2=9$. Substitution gives $1 \\times 9 + 1 = 9+1 = 10$, which is the required value. The answer $0$ results from assuming that every number with index zero becomes zero. The value $9$ comes from evaluating $5^0 \\times 3^2$ correctly but forgetting to add $7^0=1$ at the end. The value $46$ comes from treating $5^0$ as $5$, which produces $5 \\times 9 + 1 = 46$. Remember that the zero index changes a non-zero base to $1$, regardless of the base's size.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7096,
+   "topic_id": 1336,
+   "topic_label": "Fractional indices",
+   "id": 6,
+   "question": "Work out the value of $27^{\\frac{2}{3}}$.",
+   "options": [
+    "$81$",
+    "$3$",
+    "$9$",
+    "$18$"
+   ],
+   "correct_answer": 2,
+   "explanation": "The $3$ in the index means a cube root and the $2$ means a square. $\\sqrt[3]{27} = 3$ and $3^2 = 9$, so $27^{\\frac{2}{3}} = 9$. The answer $18$ is $\\frac{2}{3}$ of $27$. The answer $3$ stops at the cube root. The answer $81$ is $3^4$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7098,
+   "topic_id": 1336,
+   "topic_label": "Standard form",
+   "id": 7,
+   "question": "Express $0.000072$ in standard form.",
+   "options": [
+    "$7.2\\times10^{-4}$",
+    "$7.2\\times10^{4}$",
+    "$72\\times10^{-6}$",
+    "$7.2\\times10^{-5}$"
+   ],
+   "correct_answer": 3,
+   "explanation": "Move the decimal point in $0.000072$ five places to the right to obtain $7.2$, which lies between $1$ and $10$. Because the original number is less than $1$, the power of ten is negative: $0.000072=7.2\\times10^{-5}$. The expression $7.2\\times10^{-4}$ uses only four decimal moves and represents $0.00072$. The expression $72\\times10^{-6}$ has the same numerical value, but it is not standard form because $72$ is greater than $10$. The expression $7.2\\times10^{4}$ uses a positive index and represents $72{,}000$, moving in the wrong direction. Therefore, $7.2\\times10^{-5}$ is correct.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7091,
+   "topic_id": 1336,
+   "topic_label": "Multiplication law of indices",
+   "id": 8,
+   "question": "Calculate $(3.0\\times10^4)\\times(2.0\\times10^{-2})$ and give your answer in standard form.",
+   "options": [
+    "$6\\times10^{-2}$",
+    "$6\\times10^{-8}$",
+    "$6\\times10^{2}$",
+    "$5\\times10^{2}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Multiply the decimal coefficients and then apply the multiplication law to the powers of ten: $3.0\\times2.0=6.0$ and $10^4\\times10^{-2}=10^{4+(-2)}=10^2$. Therefore, the product is $6.0\\times10^2$, or $6\\times10^2$, which is already in standard form because $6$ lies between $1$ and $10$. The answer $6\\times10^{-8}$ incorrectly multiplies the indices, $4\\times(-2)$, instead of adding them. The answer $5\\times10^2$ adds $3$ and $2$ instead of multiplying the coefficients. The answer $6\\times10^{-2}$ mishandles the negative index and represents $0.06$, whereas the correct product is $600$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7107,
+   "topic_id": 1336,
+   "topic_label": "Square root by general method",
+   "id": 9,
+   "question": "Simplify $\\sqrt{72}$ as a surd in its simplest form.",
+   "options": [
+    "$3\\sqrt{8}$",
+    "$6\\sqrt{2}$",
+    "$12\\sqrt{2}$",
+    "$36\\sqrt{2}$"
+   ],
+   "correct_answer": 1,
+   "explanation": "Find the largest perfect-square factor of $72$. Since $72=36\\times2$, you can write $\\sqrt{72}=\\sqrt{36\\times2}=\\sqrt{36}\\times\\sqrt{2}=6\\sqrt{2}$. The answer $36\\sqrt{2}$ leaves $36$ outside the root instead of taking its square root, so it greatly overstates the value. The answer $12\\sqrt{2}$ doubles the correct coefficient without a valid simplification step and equals $\\sqrt{288}$, not $\\sqrt{72}$. The expression $3\\sqrt{8}$ is numerically equal to $\\sqrt{72}$, but it is not in simplest form because $8$ still contains the perfect-square factor $4$. Continuing its simplification gives $3\\times2\\sqrt{2}=6\\sqrt{2}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7099,
+   "topic_id": 1336,
+   "topic_label": "Definition of a surd",
+   "id": 10,
+   "question": "Which of these numbers is a surd?",
+   "options": [
+    "$\\sqrt{\\frac{16}{25}}$",
+    "$\\sqrt{0.25}$",
+    "$\\sqrt{7}$",
+    "$\\sqrt{9}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "A surd is a root that cannot be written as an exact fraction or whole number. No fraction squares to give $7$, so $\\sqrt{7}$ is a surd. The others all come out exactly: $\\sqrt{9} = 3$, $\\sqrt{0.25} = 0.5$ and $\\sqrt{\\frac{16}{25}} = \\frac{4}{5}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

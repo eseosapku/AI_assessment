@@ -1,0 +1,746 @@
+{
+ "id": "physics-senior",
+ "title": "Converging lenses",
+ "subject": "Physics",
+ "steps": [
+  {
+   "title": "What a converging lens does to light",
+   "goal": "Describe how a converging lens bends parallel rays to meet at the principal focus"
+  },
+  {
+   "title": "Finding the image with rays",
+   "goal": "Use ray diagrams to say where the image is and whether it is real or virtual, larger or smaller"
+  },
+  {
+   "title": "The lens formula",
+   "goal": "Use 1/f = 1/u + 1/v to find where the image forms"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "b9d22128e7483f6a",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch where the rays from the flame meet as the picture on the screen changes.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Slide the candle along by its white knob until the picture on the screen is sharp.",
+      "payload": {
+       "engine": "light",
+       "config": {
+        "task": "lens",
+        "size": 1
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Move the candle slowly and watch the rays on both sides of the lens.",
+       "Make small adjustments while watching where the rays meet relative to the screen."
+      ]
+     }
+    },
+    "intent": {
+     "goal": "Position a candle so a converging lens brings rays from its flame together to form a sharp image on a screen.",
+     "isolates": "position",
+     "apparatus": "scene:light",
+     "why": "The live rays and changing screen image let the student investigate where light meets before any terminology is introduced."
+    },
+    "hints": [
+     "Move the candle slowly and watch the rays on both sides of the lens.",
+     "Make small adjustments while watching where the rays meet relative to the screen."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "The picture is sharp because the rays from each point meet on the screen.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Converging lens and principal focus",
+       "body": "A converging lens bends light by [[refraction|the change in direction of light as it passes from one material into another]]. Rays entering parallel to its principal axis leave so that they meet at the principal focus; the distance from the centre of the lens to this point is the focal length. In the candle-and-screen setup, a sharp picture appears when rays from each point on the flame meet at a matching point on the screen, forming a real image. Light from a very distant object arrives nearly parallel, so its image forms close to the principal focus.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "Small adjustments matter because the screen must be exactly where the rays meet, not before or after that point.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Converging lens and principal focus",
+       "body": "A converging lens bends light by [[refraction|the change in direction of light as it passes from one material into another]]. Rays entering parallel to its principal axis leave so that they meet at the principal focus; the distance from the centre of the lens to this point is the focal length. In the candle-and-screen setup, a sharp picture appears when rays from each point on the flame meet at a matching point on the screen, forming a real image. Light from a very distant object arrives nearly parallel, so its image forms close to the principal focus.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "concept",
+       "title": "Why small movements change the picture",
+       "body": "If the rays meet before the screen, they spread out again before reaching it. If they would meet beyond the screen, they are still spread out when they arrive. Either way the picture is blurred; it becomes sharp when the meeting points lie on the screen.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "At the sharp setting, the rays meet on the screen; a converging lens brings parallel rays together at its principal focus.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "concept",
+       "title": "What the sharp setting shows",
+       "body": "When the picture is sharp, rays from each point on the flame meet at a matching point on the screen. Rays entering the lens parallel to its principal axis meet at the principal focus. This gathering of light is why the lens is called converging.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Converging lens and principal focus",
+       "body": "A converging lens bends light by [[refraction|the change in direction of light as it passes from one material into another]]. Rays entering parallel to its principal axis leave so that they meet at the principal focus; the distance from the centre of the lens to this point is the focal length. In the candle-and-screen setup, a sharp picture appears when rays from each point on the flame meet at a matching point on the screen, forming a real image. Light from a very distant object arrives nearly parallel, so its image forms close to the principal focus.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now think about light from very far away.",
+    "action": {
+     "type": "createCard",
+     "id": "step-1-practice",
+     "card": "practice",
+     "title": "Light from the Sun",
+     "step": 1,
+     "position": "auto",
+     "body": "A learner holds a converging lens in sunlight and moves a piece of paper until the Sun makes the smallest, brightest spot. The spot is $15\\ \\text{cm}$ from the lens.",
+     "question": {
+      "id": "s1-practice-q",
+      "format": "mcq",
+      "prompt": "What does this tell the learner?",
+      "options": [
+       "The focal length is about $30\\ \\text{cm}$",
+       "The lens is a diverging lens",
+       "The Sun is $15\\ \\text{cm}$ from its image",
+       "The focal length is about $15\\ \\text{cm}$"
+      ],
+      "answer": 3,
+      "explain": "Rays from the Sun arrive almost parallel, so they meet at the principal focus. Its distance from the lens is the focal length.",
+      "optionFeedback": [
+       "Nothing needs doubling. The focal length is the distance from the lens to the focus.",
+       "A diverging lens spreads light out, so it cannot make a bright spot like this.",
+       "The $15\\ \\text{cm}$ was measured from the lens to the paper.",
+       "Yes. The rays arrive almost parallel, so they meet at the principal focus."
+      ]
+     },
+     "answer": "The focal length is about $15\\ \\text{cm}$.",
+     "rubric": "Rays from the Sun arrive almost parallel, so they meet at the principal focus. Its distance from the lens is the focal length.",
+     "steps": [
+      "The Sun is very far away, so its rays are almost parallel when they arrive.",
+      "A converging lens brings parallel rays together at the principal focus.",
+      "The distance from the lens to the principal focus is the focal length: $15\\ \\text{cm}$."
+     ]
+    }
+   },
+   "check": {
+    "say": "Check what the lens does to parallel rays.",
+    "questions": [
+     {
+      "id": "s1-check-q1",
+      "format": "mcq",
+      "prompt": "Rays travelling parallel to the principal axis pass through a converging lens. What happens to them?",
+      "options": [
+       "They continue parallel without changing direction.",
+       "They bend and meet at the principal focus.",
+       "They spread out as though they came from the principal focus.",
+       "They all meet at the centre of the lens."
+      ],
+      "answer": 1,
+      "explain": "A converging lens refracts rays parallel to the principal axis so that they meet at the principal focus.",
+      "optionFeedback": [
+       "This misses the refraction caused by the lens.",
+       "Correct: the refracted rays converge at the principal focus.",
+       "This describes a diverging lens, not a converging lens.",
+       "The rays cross at the principal focus, not at the lens itself."
+      ]
+     },
+     {
+      "id": "s1-check-q2",
+      "format": "fill",
+      "prompt": "Complete the sentence.",
+      "text": "After passing through a converging lens, rays parallel to the principal axis meet at the ___.",
+      "tiles": [
+       "principal axis",
+       "optical centre",
+       "principal focus",
+       "focal length"
+      ],
+      "answer": [
+       "principal focus"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "a0c77de1fff752f7",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Watch where the rays meet and how the sharp picture compares with the candle.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Slide the candle along by its white knob until the picture on the screen is sharp.",
+      "payload": {
+       "engine": "light",
+       "config": {
+        "task": "lens",
+        "size": 2
+       }
+      },
+      "success": {
+       "kind": "scene"
+      }
+     }
+    },
+    "intent": {
+     "goal": "Position an object so a converging lens forms a sharp, enlarged real image on a screen.",
+     "isolates": "position",
+     "apparatus": "scene:light",
+     "why": "The candle's position controls where the refracted rays meet, making image location and size directly observable."
+    },
+    "hints": [
+     "Move the candle slowly and watch the rays from the flame's tip.",
+     "The picture is sharpest where the rays meet on the screen."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "The picture on the screen is upside down and twice as tall as the flame, because the candle is between F and 2F.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Where the image is",
+       "body": "To find an image, draw two rays from the top of the object. One goes parallel to the axis and then through the principal focus F. The other goes straight through the centre of the lens. The image is where they meet. If the rays really meet, it is a [[real image|an image you can catch on a screen]], and it is upside down.",
+       "items": [
+        "Object beyond 2F: the image is real and smaller.",
+        "Object between F and 2F: the image is real and larger.",
+        "Object closer than F: the rays never meet, so the image is virtual, upright and larger. This is a magnifying glass."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The rays meet on the screen only when the candle is at one distance. There, the image is real and upside down.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Where the image is",
+       "body": "To find an image, draw two rays from the top of the object. One goes parallel to the axis and then through the principal focus F. The other goes straight through the centre of the lens. The image is where they meet. If the rays really meet, it is a [[real image|an image you can catch on a screen]], and it is upside down.",
+       "items": [
+        "Object beyond 2F: the image is real and smaller.",
+        "Object between F and 2F: the image is real and larger.",
+        "Object closer than F: the rays never meet, so the image is virtual, upright and larger. This is a magnifying glass."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "Close or far?",
+       "body": "Move the candle nearer to F and its image gets larger and farther away. Move it back beyond 2F and the image gets smaller and closer to the lens. At exactly 2F, the image is the same size as the object.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is what the sharp picture shows.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "concept",
+       "title": "What the sharp picture shows",
+       "body": "Rays from each point of the flame go through the lens and meet at one point on the screen. The picture is upside down and twice as tall as the flame, so the candle must be between F and 2F.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Where the image is",
+       "body": "To find an image, draw two rays from the top of the object. One goes parallel to the axis and then through the principal focus F. The other goes straight through the centre of the lens. The image is where they meet. If the rays really meet, it is a [[real image|an image you can catch on a screen]], and it is upside down.",
+       "items": [
+        "Object beyond 2F: the image is real and smaller.",
+        "Object between F and 2F: the image is real and larger.",
+        "Object closer than F: the rays never meet, so the image is virtual, upright and larger. This is a magnifying glass."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now sort where the object is by the image it makes.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "What image does a converging lens make? Drag each one.",
+      "payload": {
+       "bins": [
+        {
+         "id": "small",
+         "label": "Real and smaller"
+        },
+        {
+         "id": "large",
+         "label": "Real and larger"
+        },
+        {
+         "id": "virtual",
+         "label": "Virtual and larger"
+        }
+       ],
+       "items": [
+        {
+         "id": "i1",
+         "label": "A tree far away, seen by a camera",
+         "binId": "small"
+        },
+        {
+         "id": "i2",
+         "label": "An object at 3F",
+         "binId": "small"
+        },
+        {
+         "id": "i3",
+         "label": "An object at 1.5F",
+         "binId": "large"
+        },
+        {
+         "id": "i4",
+         "label": "A slide just beyond F, in a projector",
+         "binId": "large"
+        },
+        {
+         "id": "i5",
+         "label": "A stamp closer than F, under a magnifying glass",
+         "binId": "virtual"
+        },
+        {
+         "id": "i6",
+         "label": "An object at half of F",
+         "binId": "virtual"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "i1": "small",
+        "i2": "small",
+        "i3": "large",
+        "i4": "large",
+        "i5": "virtual",
+        "i6": "virtual"
+       }
+      },
+      "hints": [
+       "Ask where the object is: beyond 2F, between F and 2F, or closer than F.",
+       "An image on a screen or a sensor is real. One you see by looking through the lens is virtual."
+      ],
+      "reveal": "Beyond 2F gives a real, smaller image. Between F and 2F gives a real, larger image. Closer than F gives a virtual, larger image."
+     }
+    },
+    "intent": {
+     "goal": "Use the position of the object to decide what kind of image a converging lens makes.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "Each object position gives exactly one kind of image, so sorting makes the student decide from the position."
+    }
+   },
+   "check": {
+    "say": "Check how you locate and describe images.",
+    "questions": [
+     {
+      "id": "s2-check-image-beyond-2f",
+      "format": "mcq",
+      "prompt": "A candle is placed beyond 2F of a converging lens. Which description of its image is correct?",
+      "options": [
+       "Beyond 2F on the other side: real, inverted and magnified",
+       "At 2F on the other side: real, inverted and the same size",
+       "Between the lens and F on the same side: virtual, upright and magnified",
+       "Between F and 2F on the other side: real, inverted and diminished"
+      ],
+      "answer": 3,
+      "explain": "For an object beyond 2F, the refracted rays meet between F and 2F on the other side, forming a real, inverted, diminished image.",
+      "optionFeedback": [
+       "This swaps in the result for an object between F and 2F; here the object is farther away, beyond 2F.",
+       "This is the result when the object itself is at 2F, not beyond it.",
+       "A virtual, upright, magnified image forms when the object is between the lens and F.",
+       "Correct: the rays converge between F and 2F, giving a real, inverted image smaller than the object."
+      ]
+     },
+     {
+      "id": "s2-check-ray-order",
+      "format": "order",
+      "prompt": "Put these ray-diagram steps in order to locate the image of an object beyond F.",
+      "items": [
+       "From the object's tip, draw a ray parallel to the principal axis; after the lens, it passes through the far principal focus.",
+       "From the same tip, draw a ray straight through the centre of the lens without changing direction.",
+       "Mark the image tip where the two refracted rays meet, then draw the image from that point to the principal axis."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "a2da2b06c6480440",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch how far the image is from the lens as the object moves away.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "This lens has a focal length of 10 cm. Move the object until the image is 15 cm from the lens.",
+      "payload": {
+       "variable": {
+        "id": "u",
+        "label": "Object distance u",
+        "min": 12,
+        "max": 60,
+        "step": 1,
+        "unit": "cm"
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "10*x/(x-10)",
+        "xRange": [
+         12,
+         60
+        ],
+        "yRange": [
+         0,
+         60
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Image distance v",
+         "expr": "10*u/(u-10)",
+         "unit": "cm"
+        },
+        {
+         "label": "1/u + 1/v",
+         "expr": "1/u + (u-10)/(10*u)",
+         "unit": ""
+        }
+       ],
+       "target": {
+        "expr": "10*u/(u-10)",
+        "value": 15,
+        "tolerance": 0.2
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 15,
+       "tolerance": 0.2
+      },
+      "hints": [
+       "Move the object away from the lens and watch v.",
+       "v is 20 cm when u is 20 cm. For a smaller v, move the object farther away."
+      ],
+      "reveal": "At u = 30 cm the image is at v = 15 cm. 1/30 + 1/15 = 1/10, and the sum stays at 1/10 wherever the object is."
+     }
+    },
+    "intent": {
+     "goal": "See that the image comes closer to the lens as the object moves away, while 1/u + 1/v stays the same.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "Only the object distance changes, so the student can link it to the image distance and see the sum stay the same."
+    },
+    "hints": [
+     "Move the object away from the lens and watch v.",
+     "v is 20 cm when u is 20 cm. For a smaller v, move the object farther away."
+    ],
+    "relationship": {
+     "statement": "For a thin converging lens, 1/f = 1/u + 1/v.",
+     "source": "The thin lens formula, taught in secondary school physics."
+    }
+   },
+   "name": {
+    "solved": {
+     "say": "$u=30\\ \\text{cm}$ gives $v=15\\ \\text{cm}$. The sum $\\frac{1}{u}+\\frac{1}{v}$ never changed. That is the lens formula.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "worked",
+       "title": "The lens formula",
+       "steps": [
+        "The lens formula is $\\frac{1}{f}=\\frac{1}{u}+\\frac{1}{v}$. Here $f$ is the focal length, $u$ is the distance from the object to the lens, and $v$ is the distance from the lens to the image.",
+        "For your lens, $\\frac{1}{30}+\\frac{1}{15}=\\frac{1+2}{30}=\\frac{1}{10}$, and $f=10\\ \\text{cm}$.",
+        "To find $v$, use $\\frac{1}{v}=\\frac{1}{f}-\\frac{1}{u}$. With $f=10\\ \\text{cm}$ and $u=20\\ \\text{cm}$: $\\frac{1}{v}=\\frac{1}{10}-\\frac{1}{20}=\\frac{1}{20}$.",
+        "Turn it over at the end: $v=20\\ \\text{cm}$."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The object is at $30\\ \\text{cm}$. As it moves away, the image moves closer to the lens.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "worked",
+       "title": "The lens formula",
+       "steps": [
+        "The lens formula is $\\frac{1}{f}=\\frac{1}{u}+\\frac{1}{v}$. Here $f$ is the focal length, $u$ is the distance from the object to the lens, and $v$ is the distance from the lens to the image.",
+        "For your lens, $\\frac{1}{30}+\\frac{1}{15}=\\frac{1+2}{30}=\\frac{1}{10}$, and $f=10\\ \\text{cm}$.",
+        "To find $v$, use $\\frac{1}{v}=\\frac{1}{f}-\\frac{1}{u}$. With $f=10\\ \\text{cm}$ and $u=20\\ \\text{cm}$: $\\frac{1}{v}=\\frac{1}{10}-\\frac{1}{20}=\\frac{1}{20}$.",
+        "Turn it over at the end: $v=20\\ \\text{cm}$."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "worked",
+       "title": "Finding u from v",
+       "steps": [
+        "$\\frac{1}{u}=\\frac{1}{f}-\\frac{1}{v}=\\frac{1}{10}-\\frac{1}{15}$.",
+        "Use $30$ as the common denominator: $\\frac{3}{30}-\\frac{2}{30}=\\frac{1}{30}$.",
+        "So $u=30\\ \\text{cm}$."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is how the two distances go together.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "worked",
+       "title": "Three positions, one sum",
+       "steps": [
+        "$u=15\\ \\text{cm}$, $v=30\\ \\text{cm}$: $\\frac{1}{15}+\\frac{1}{30}=\\frac{1}{10}$.",
+        "$u=20\\ \\text{cm}$, $v=20\\ \\text{cm}$: $\\frac{1}{20}+\\frac{1}{20}=\\frac{1}{10}$.",
+        "$u=30\\ \\text{cm}$, $v=15\\ \\text{cm}$: $\\frac{1}{30}+\\frac{1}{15}=\\frac{1}{10}$."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "worked",
+       "title": "The lens formula",
+       "steps": [
+        "The lens formula is $\\frac{1}{f}=\\frac{1}{u}+\\frac{1}{v}$. Here $f$ is the focal length, $u$ is the distance from the object to the lens, and $v$ is the distance from the lens to the image.",
+        "For your lens, $\\frac{1}{30}+\\frac{1}{15}=\\frac{1+2}{30}=\\frac{1}{10}$, and $f=10\\ \\text{cm}$.",
+        "To find $v$, use $\\frac{1}{v}=\\frac{1}{f}-\\frac{1}{u}$. With $f=10\\ \\text{cm}$ and $u=20\\ \\text{cm}$: $\\frac{1}{v}=\\frac{1}{10}-\\frac{1}{20}=\\frac{1}{20}$.",
+        "Turn it over at the end: $v=20\\ \\text{cm}$."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now work one out yourself.",
+    "action": {
+     "type": "createCard",
+     "id": "step-3-practice",
+     "card": "practice",
+     "title": "Find the image",
+     "step": 3,
+     "position": "auto",
+     "body": "A converging lens has a focal length of $12\\ \\text{cm}$. An object is $18\\ \\text{cm}$ from the lens.",
+     "question": {
+      "id": "s3-practice-q",
+      "format": "mcq",
+      "prompt": "How far from the lens is the image?",
+      "options": [
+       "$6\\ \\text{cm}$",
+       "$36\\ \\text{cm}$",
+       "$7.2\\ \\text{cm}$",
+       "$30\\ \\text{cm}$"
+      ],
+      "answer": 1,
+      "explain": "$\\frac{1}{v}=\\frac{1}{12}-\\frac{1}{18}=\\frac{3-2}{36}=\\frac{1}{36}$, so $v=36\\ \\text{cm}$.",
+      "optionFeedback": [
+       "This subtracts the distances. The formula uses one over each distance.",
+       "Yes. $\\frac{1}{12}-\\frac{1}{18}=\\frac{1}{36}$.",
+       "This adds the two fractions. To find $\\frac{1}{v}$, subtract $\\frac{1}{u}$ from $\\frac{1}{f}$.",
+       "This adds the distances. The formula uses one over each distance."
+      ]
+     },
+     "answer": "$36\\ \\text{cm}$",
+     "rubric": "$\\frac{1}{v}=\\frac{1}{12}-\\frac{1}{18}=\\frac{3-2}{36}=\\frac{1}{36}$, so $v=36\\ \\text{cm}$.",
+     "steps": [
+      "Write the formula: $\\frac{1}{v}=\\frac{1}{f}-\\frac{1}{u}$.",
+      "Put in the numbers: $\\frac{1}{v}=\\frac{1}{12}-\\frac{1}{18}$.",
+      "Use $36$ as the common denominator: $\\frac{3}{36}-\\frac{2}{36}=\\frac{1}{36}$.",
+      "Turn it over: $v=36\\ \\text{cm}$."
+     ]
+    }
+   },
+   "check": {
+    "say": "Now use the lens formula yourself.",
+    "questions": [
+     {
+      "id": "s3-check-q1",
+      "format": "mcq",
+      "prompt": "A converging lens has $f = 10\\ \\text{cm}$ and an object is at $u = 30\\ \\text{cm}$. What is the image distance $v$?",
+      "options": [
+       "$15\\ \\text{cm}$",
+       "$20\\ \\text{cm}$",
+       "$40\\ \\text{cm}$",
+       "$300\\ \\text{cm}$"
+      ],
+      "answer": 0,
+      "explain": "$\\frac{1}{v} = \\frac{1}{10} - \\frac{1}{30} = \\frac{2}{30} = \\frac{1}{15}$, so $v = 15\\ \\text{cm}$.",
+      "optionFeedback": [
+       "Correct: subtracting the reciprocals gives $1/v = 1/15$, so $v = 15\\ \\text{cm}$.",
+       "This subtracts $f$ from $u$ directly; the formula works with reciprocals, not the distances themselves.",
+       "This adds the two distances; calculate $1/f - 1/u$ instead.",
+       "This multiplies $f$ by $u$; the formula requires adding or subtracting reciprocals."
+      ]
+     },
+     {
+      "id": "s3-check-q2",
+      "format": "fill",
+      "prompt": "Complete the final step of the calculation.",
+      "text": "For $f = 10\\ \\text{cm}$ and $u = 15\\ \\text{cm}$, $1/v = 1/10 - 1/15 = 1/30$, so $v =$ ___ cm.",
+      "tiles": [
+       "5",
+       "25",
+       "150",
+       "30"
+      ],
+      "answer": [
+       "30"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

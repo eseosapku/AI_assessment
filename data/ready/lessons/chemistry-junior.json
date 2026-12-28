@@ -1,0 +1,709 @@
+{
+ "id": "chemistry-junior",
+ "title": "States of matter",
+ "subject": "Chemistry",
+ "steps": [
+  {
+   "title": "Particles in solids, liquids and gases",
+   "goal": "Compare how particles are arranged and how they move in a solid, a liquid and a gas"
+  },
+  {
+   "title": "What heating does to the particles",
+   "goal": "Explain melting and boiling as particles gaining energy and moving apart"
+  },
+  {
+   "title": "Reading a heating curve",
+   "goal": "Use a heating curve to say when a substance is melting or boiling and why the temperature stays the same"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "a1eadf6ed0d13e04",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch how the particles’ spacing and movement change with temperature.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Heat and cool the water until you have seen its solid, liquid and gas states.",
+      "payload": {
+       "engine": "particles",
+       "config": {
+        "substance": "water",
+        "task": {
+         "kind": "explore"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Try temperatures below freezing, between freezing and boiling, and above boiling.",
+       "Look for ice below 0 °C, liquid water between 0 °C and 100 °C, and steam above 100 °C."
+      ],
+      "reveal": "In a solid, particles are packed in a regular pattern and vibrate; in a liquid, they stay close but slide past each other; in a gas, they are far apart and move quickly."
+     }
+    },
+    "intent": {
+     "goal": "Compare how water particles are arranged and move in solid, liquid and gaseous states.",
+     "isolates": "magnitude",
+     "apparatus": "scene:particles",
+     "why": "The temperature-controlled particle model lets the student directly observe changes in particle spacing and motion across all three states."
+    },
+    "hints": [
+     "Try temperatures below freezing, between freezing and boiling, and above boiling.",
+     "Look for ice below 0 °C, liquid water between 0 °C and 100 °C, and steam above 100 °C."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Heating makes the water particles move more and spread apart; cooling slows them and brings them closer together.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The particle model of matter",
+       "body": "The particle model explains solids, liquids and gases through particle arrangement and movement. Solid particles are tightly packed in a regular pattern and vibrate about fixed positions. Liquid particles stay close together but slide past one another. Gas particles are far apart and move quickly in all directions. This explains why ice keeps its shape, water flows, and steam spreads to fill its container.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "In a liquid the particles are close together, but they are not fixed in one place.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The particle model of matter",
+       "body": "The particle model explains solids, liquids and gases through particle arrangement and movement. Solid particles are tightly packed in a regular pattern and vibrate about fixed positions. Liquid particles stay close together but slide past one another. Gas particles are far apart and move quickly in all directions. This explains why ice keeps its shape, water flows, and steam spreads to fill its container.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "callout",
+       "variant": "tip",
+       "title": "Close together, but not fixed",
+       "body": "In liquid water, particles constantly slide past one another and change neighbours. This movement lets the water flow while its particles remain close together.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Heating and cooling the water reveals three distinct patterns of particle spacing and movement.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "concept",
+       "title": "What the particle scene shows",
+       "body": "Cooled into ice, water particles form a regular, tightly packed pattern and vibrate. As liquid water, they stay close but slide past one another. Heated into steam, they move quickly with large spaces between them.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The particle model of matter",
+       "body": "The particle model explains solids, liquids and gases through particle arrangement and movement. Solid particles are tightly packed in a regular pattern and vibrate about fixed positions. Liquid particles stay close together but slide past one another. Gas particles are far apart and move quickly in all directions. This explains why ice keeps its shape, water flows, and steam spreads to fill its container.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try the same investigation with ethanol.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-practice",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Heat and cool the ethanol until you have seen its solid, liquid and gas states.",
+      "payload": {
+       "engine": "particles",
+       "config": {
+        "substance": "ethanol",
+        "task": {
+         "kind": "explore"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Try temperatures below -114 °C, between -114 °C and 78 °C, and above 78 °C.",
+       "Watch both the spaces between particles and how the particles move."
+      ],
+      "reveal": "In a solid, particles are packed in a regular pattern and vibrate; in a liquid, they stay close but slide past each other; in a gas, they are far apart and move quickly."
+     }
+    },
+    "intent": {
+     "goal": "Compare how particle spacing and movement differ in solid, liquid and gaseous ethanol.",
+     "isolates": "magnitude",
+     "apparatus": "scene:particles",
+     "why": "Changing the temperature lets the student observe how particle spacing and movement vary while keeping the substance unchanged."
+    }
+   },
+   "check": {
+    "say": "Check how the three states compare.",
+    "questions": [
+     {
+      "id": "s1-check-q1",
+      "format": "mcq",
+      "prompt": "Which description matches the particles in a liquid?",
+      "options": [
+       "They stay close together and can slide past each other.",
+       "They are in a regular pattern and only vibrate.",
+       "They are far apart and move quickly in all directions.",
+       "They are close together and completely still."
+      ],
+      "answer": 0,
+      "explain": "Liquid particles remain close together, but they can move past one another.",
+      "optionFeedback": [
+       "Correct: the particles stay close but are not fixed in place, so they can slide past each other.",
+       "That describes a solid, where particles vibrate about fixed positions.",
+       "That describes a gas, whose particles have much larger spaces between them.",
+       "Particles in a liquid are close together, but they are constantly moving."
+      ]
+     },
+     {
+      "id": "s1-check-q2",
+      "format": "fill",
+      "prompt": "Complete the particle descriptions.",
+      "text": "In a solid, particles ___ in fixed positions; in a liquid, they ___ past each other; in a gas, they move ___.",
+      "tiles": [
+       "quickly",
+       "slowly",
+       "slide",
+       "vibrate",
+       "freeze"
+      ],
+      "answer": [
+       "vibrate",
+       "slide",
+       "quickly"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "f350e24ef0e5f4f8",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Watch how fast the particles move, and what happens when the wax melts.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Heat the wax until it is a liquid.",
+      "payload": {
+       "engine": "particles",
+       "config": {
+        "substance": "wax",
+        "task": {
+         "kind": "make-state",
+         "state": "liquid"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Raise the temperature slowly and watch the particles.",
+       "Wax melts at 60 °C. Go a little above that."
+      ],
+      "reveal": "Heating gave the particles more energy. At 60 °C they had enough to break out of their fixed places and slide past each other."
+     }
+    },
+    "intent": {
+     "goal": "See that heating gives particles energy until they leave their fixed places.",
+     "isolates": "magnitude",
+     "apparatus": "scene:particles",
+     "why": "The student controls only the temperature and sees the particles speed up and then change arrangement."
+    },
+    "hints": [
+     "Raise the temperature slowly and watch the particles.",
+     "Wax melts at 60 °C. Go a little above that."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "You melted it. The particles now have enough energy to slide past each other.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "What heating does to particles",
+       "body": "Heating gives particles more **energy**, so they move faster. When a solid **melts**, its particles have enough energy to leave their fixed places and slide past each other. When a liquid **boils**, they have enough energy to break away and move far apart. Cooling does the opposite. The particles themselves never change: melted wax is still wax.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "It melts at $60\\,^\\circ\\text{C}$. Below that, the particles only shake in their places.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "What heating does to particles",
+       "body": "Heating gives particles more **energy**, so they move faster. When a solid **melts**, its particles have enough energy to leave their fixed places and slide past each other. When a liquid **boils**, they have enough energy to break away and move far apart. Cooling does the opposite. The particles themselves never change: melted wax is still wax.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "Before and after melting",
+       "body": "Below $60\\,^\\circ\\text{C}$ the wax particles shake faster and faster but stay in their places. At $60\\,^\\circ\\text{C}$ they begin to break free. In the liquid they are still close together, but they can move.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is what happens when wax is heated.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "worked",
+       "title": "Heating wax",
+       "steps": [
+        "In solid wax, the particles shake in fixed places.",
+        "Heating makes them shake faster.",
+        "At $60\\,^\\circ\\text{C}$ they leave their places. The wax melts.",
+        "In liquid wax they slide past each other, so it can flow."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "What heating does to particles",
+       "body": "Heating gives particles more **energy**, so they move faster. When a solid **melts**, its particles have enough energy to leave their fixed places and slide past each other. When a liquid **boils**, they have enough energy to break away and move far apart. Cooling does the opposite. The particles themselves never change: melted wax is still wax.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now go one change further, with ethanol.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Heat the ethanol until it is a gas.",
+      "payload": {
+       "engine": "particles",
+       "config": {
+        "substance": "ethanol",
+        "task": {
+         "kind": "make-state",
+         "state": "gas"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Keep heating and watch the space between the particles.",
+       "Ethanol boils at 78 °C. Go above that."
+      ],
+      "reveal": "Above 78 °C the ethanol particles have enough energy to break away from each other. They move quickly and far apart, as a gas."
+     }
+    },
+    "intent": {
+     "goal": "Heat a liquid until its particles break away as a gas.",
+     "isolates": "magnitude",
+     "apparatus": "scene:particles",
+     "why": "The student controls only the temperature and sees the particles spread out at the boiling point."
+    }
+   },
+   "check": {
+    "say": "Check what heating changes in the particles.",
+    "questions": [
+     {
+      "id": "s2-check-melting",
+      "format": "mcq",
+      "prompt": "What happens to the particles when a solid melts?",
+      "options": [
+       "They gain energy but keep exactly the same arrangement and spacing.",
+       "They stop vibrating so that they can slide past one another.",
+       "They gain energy, overcome some attractions and move further apart.",
+       "They break apart into smaller particles."
+      ],
+      "answer": 2,
+      "explain": "Melting uses the energy supplied to overcome attractions between particles, allowing them to move apart and slide past one another.",
+      "optionFeedback": [
+       "This treats all the supplied energy as increasing speed; during melting, energy also changes the particles’ arrangement and spacing.",
+       "Particles in a solid already vibrate; melting does not require them to stop moving.",
+       "Correct: the particles overcome some attractions and change from fixed positions to sliding past one another.",
+       "Melting is a physical change, so the particles themselves stay the same."
+      ]
+     },
+     {
+      "id": "s2-check-energy",
+      "format": "fill",
+      "prompt": "Complete the particle explanation of melting and boiling.",
+      "text": "During melting and boiling, particles gain ___, overcome attractions and move further ___.",
+      "tiles": [
+       "apart",
+       "mass",
+       "closer",
+       "energy"
+      ],
+      "answer": [
+       "energy",
+       "apart"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "d5acbe18345ba626",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch what the temperature does while you keep adding heat.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "Add heat and stop where the solid starts to melt.",
+      "payload": {
+       "variable": {
+        "id": "h",
+        "label": "Heat added",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "units"
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "x < 20 ? x : x < 40 ? 20 : x < 70 ? 20 + (x - 40) * 2 : x < 90 ? 80 : 80 + (x - 90) * 2",
+        "xRange": [
+         0,
+         100
+        ],
+        "yRange": [
+         0,
+         110
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Temperature",
+         "expr": "h < 20 ? h : h < 40 ? 20 : h < 70 ? 20 + (h - 40) * 2 : h < 90 ? 80 : 80 + (h - 90) * 2",
+         "unit": "°C"
+        }
+       ],
+       "target": {
+        "expr": "h < 20 ? h : h < 40 ? 20 : h < 70 ? 20 + (h - 40) * 2 : h < 90 ? 80 : 80 + (h - 90) * 2",
+        "value": 20,
+        "tolerance": 0.5
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 20,
+       "tolerance": 0.5
+      },
+      "hints": [
+       "Move the heat slider slowly and watch the temperature readout.",
+       "Look for a stretch where more heat goes in but the temperature does not rise."
+      ],
+      "reveal": "The flat section is melting: the temperature stays at the melting point while the solid becomes liquid."
+     }
+    },
+    "intent": {
+     "goal": "Locate the melting section of a heating curve by tracking temperature as heat is added.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "Moving one heat control lets the student discover how the temperature reading changes along the curve."
+    },
+    "relationship": {
+     "statement": "For a pure substance heated steadily, temperature rises within one state and remains constant during melting or boiling.",
+     "source": "Standard secondary-school chemistry particle model and heating curves."
+    },
+    "hints": [
+     "Move the heat slider slowly and watch the temperature readout.",
+     "Look for a stretch where more heat goes in but the temperature does not rise."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "That flat part at $20^\\circ\\text{C}$ is melting. Heat goes in, but the temperature stays the same.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Melting makes a flat section",
+       "body": "On this heating curve, the temperature rises to $20^\\circ\\text{C}$, then stays there while the solid melts. This flat section is called a [[plateau|a level part of a graph where the measured value stays constant]]. Heat is still being added, but the energy separates the particles instead of making them move faster. Ice shows the same pattern at $0^\\circ\\text{C}$ while it melts.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "Look for the part where you add heat but the temperature stays at $20^\\circ\\text{C}$.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Melting makes a flat section",
+       "body": "On this heating curve, the temperature rises to $20^\\circ\\text{C}$, then stays there while the solid melts. This flat section is called a [[plateau|a level part of a graph where the measured value stays constant]]. Heat is still being added, but the energy separates the particles instead of making them move faster. Ice shows the same pattern at $0^\\circ\\text{C}$ while it melts.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "concept",
+       "title": "Look for heat in, no temperature rise",
+       "body": "A rising line means the particles are gaining kinetic energy and the temperature is increasing. A flat line at $20^\\circ\\text{C}$ means the added energy is being used to melt the solid instead, so the temperature does not change until melting is complete.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The curve rises to $20^\\circ\\text{C}$, runs flat while the solid melts, then rises again once only liquid remains.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "worked",
+       "title": "Trace the curve during melting",
+       "steps": [
+        "As heat added increases from $0$ to $20$ units, the temperature rises from $0^\\circ\\text{C}$ to $20^\\circ\\text{C}$.",
+        "From $20$ to $40$ units of heat, the temperature stays at $20^\\circ\\text{C}$: this flat section is melting.",
+        "After $40$ units, the solid has become liquid, so added heat raises the temperature again."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Melting makes a flat section",
+       "body": "On this heating curve, the temperature rises to $20^\\circ\\text{C}$, then stays there while the solid melts. This flat section is called a [[plateau|a level part of a graph where the measured value stays constant]]. Heat is still being added, but the energy separates the particles instead of making them move faster. Ice shows the same pattern at $0^\\circ\\text{C}$ while it melts.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Use the same curve, this time watching for boiling.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-practice",
+     "step": 3,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "Add heat and stop where the liquid starts to boil.",
+      "payload": {
+       "variable": {
+        "id": "h",
+        "label": "Heat added",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "units"
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "x < 20 ? x : x < 40 ? 20 : x < 70 ? 20 + (x - 40) * 2 : x < 90 ? 80 : 80 + (x - 90) * 2",
+        "xRange": [
+         0,
+         100
+        ],
+        "yRange": [
+         0,
+         110
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Temperature",
+         "expr": "h < 20 ? h : h < 40 ? 20 : h < 70 ? 20 + (h - 40) * 2 : h < 90 ? 80 : 80 + (h - 90) * 2",
+         "unit": "°C"
+        }
+       ],
+       "target": {
+        "expr": "h < 20 ? h : h < 40 ? 20 : h < 70 ? 20 + (h - 40) * 2 : h < 90 ? 80 : 80 + (h - 90) * 2",
+        "value": 80,
+        "tolerance": 0.5
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 80,
+       "tolerance": 0.5
+      },
+      "hints": [
+       "Move beyond the first flat section and watch the temperature readout.",
+       "Look for the higher-temperature stretch where more heat goes in but the temperature does not rise."
+      ],
+      "reveal": "The second flat section is boiling: the temperature stays at the boiling point while the liquid becomes a gas."
+     }
+    },
+    "intent": {
+     "goal": "Identify the boiling plateau on a heating curve by stopping heat addition at the boiling point.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "Moving the heat slider lets the student find the temperature reading that remains constant during boiling."
+    }
+   },
+   "check": {
+    "say": "Check how you read the flat sections.",
+    "questions": [
+     {
+      "id": "s3-check-energy",
+      "format": "mcq",
+      "prompt": "A substance is melting on a heating curve. Heat is still being added, but the temperature stays constant. Where is the energy going?",
+      "options": [
+       "It makes the particles move faster, so the temperature rises.",
+       "It breaks the chemical bonds inside each particle.",
+       "It stops entering the substance until melting has finished.",
+       "It overcomes attractions between particles so they can move apart as the solid becomes liquid."
+      ],
+      "answer": 3,
+      "explain": "During melting, the added energy overcomes attractions between particles instead of increasing their average kinetic energy, so the temperature stays constant.",
+      "optionFeedback": [
+       "Faster particle motion would raise the temperature, which happens on the sloping sections.",
+       "Melting overcomes attractions between particles; it does not break the chemical bonds within particles.",
+       "Heat is still entering the substance, but it is being used to change its state rather than raise its temperature.",
+       "Correct: the energy changes the arrangement and separation of particles while the temperature stays at the melting point."
+      ]
+     },
+     {
+      "id": "s3-check-boiling",
+      "format": "fill",
+      "prompt": "Complete the sentence.",
+      "text": "On the flat section for boiling, the liquid becomes a ___ while the temperature stays at the ___ point.",
+      "tiles": [
+       "boiling",
+       "liquid",
+       "melting",
+       "gas",
+       "solid"
+      ],
+      "answer": [
+       "gas",
+       "boiling"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

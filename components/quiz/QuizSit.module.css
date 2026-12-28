@@ -1183,6 +1183,15 @@
 }
 
 @media (max-width: 700px) {
+  /* The question has to be on the screen with its picture; a tap opens the picture large. */
+  .fig :global(img) {
+    max-height: clamp(130px, calc(100dvh - 545px), 32vh) !important;
+  }
+
+  .svgfig svg {
+    max-height: clamp(150px, calc(100dvh - 530px), 36vh);
+  }
+
   .frame {
     inset: 0;
     border-radius: 0;

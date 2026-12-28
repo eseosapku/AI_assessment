@@ -1,13 +1,19 @@
+import { readyLevelFor, type ReadyLevel } from '@/lib/ready'
+
 export const FREE_ASSESSMENT_LIMIT = 2
 
 /** How many full lessons with Kana a student gets before paying. */
 export const FREE_LESSON_LIMIT = 1
 
 /**
- * The most a student can say inside the free lesson. A whole lesson takes a
- * fraction of this; without it, one free lesson is a free tutor for ever.
+ * What the free lesson may cost. Each question to Kana is a paid model call of
+ * a few cents and each step about eighteen, so without these one free lesson is
+ * a free tutor for ever. Questions run out first and the lesson itself carries
+ * on to its end; the higher number is the stop for anything else.
  */
-export const FREE_LESSON_MESSAGE_LIMIT = 120
+export const FREE_LESSON_QUESTIONS = 15
+export const FREE_LESSON_MESSAGE_LIMIT = 60
+export const FREE_LESSON_STEPS = 4
 
 /** A lesson a student deleted before paying: gone from every list, still counted as their free one. */
 export const REMOVED_LESSON_STATUS = 'removed'
@@ -32,6 +38,10 @@ export type SubscriptionUser = {
   lessons_started?: number | string | null
   first_lesson_id?: string | null
   first_lesson_status?: string | null
+  class?: string | null
+  country?: string | null
+  curriculum?: number | null
+  education_level?: string | null
 }
 
 export type SubscriptionSnapshot = {
@@ -39,7 +49,7 @@ export type SubscriptionSnapshot = {
   freeAssessmentsUsed: number
   freeAssessmentsRemaining: number
   canGenerateAssessment: boolean
-  /** May start a new lesson. */
+  /** May start a new lesson on anything. */
   canStartStudyPlan: boolean
   /** May keep working in a lesson already started. */
   canUseLesson: boolean
@@ -47,6 +57,8 @@ export type SubscriptionSnapshot = {
   /** The free lesson, while it is still theirs to open. */
   freeLessonId: string | null
   freeLessonDone: boolean
+  /** Their free lesson is one of the ready-made ones for this level, and is still to come. Null: they pick their own. */
+  readyLevel: ReadyLevel | null
   status: SubscriptionStatus
   expiresAt: string | null
 }
@@ -90,6 +102,7 @@ export function buildSubscriptionSnapshot(user: SubscriptionUser | null | undefi
       freeLesson: 'available',
       freeLessonId: null,
       freeLessonDone: false,
+      readyLevel: null,
       status: 'active',
       expiresAt: null,
     }
@@ -100,17 +113,19 @@ export function buildSubscriptionSnapshot(user: SubscriptionUser | null | undefi
   const remaining = Math.max(0, FREE_ASSESSMENT_LIMIT - used)
   const status = normalizeSubscriptionStatus(user.subscription_status)
   const freeLesson = freeLessonState(user)
+  const readyLevel = !subscribed && freeLesson === 'available' ? readyLevelFor(user) : null
 
   return {
     isSubscribed: subscribed,
     freeAssessmentsUsed: used,
     freeAssessmentsRemaining: subscribed ? FREE_ASSESSMENT_LIMIT : remaining,
     canGenerateAssessment: subscribed || used < FREE_ASSESSMENT_LIMIT,
-    canStartStudyPlan: subscribed || freeLesson === 'available',
+    canStartStudyPlan: subscribed || (freeLesson === 'available' && !readyLevel),
     canUseLesson: subscribed || freeLesson !== 'used',
     freeLesson,
     freeLessonId: freeLesson === 'open' && user.first_lesson_id ? String(user.first_lesson_id) : null,
     freeLessonDone: freeLesson === 'used' || (freeLesson === 'open' && user.first_lesson_status === 'completed'),
+    readyLevel,
     status: subscribed ? 'active' : status,
     expiresAt: user.subscription_expires_at ?? null,
   }

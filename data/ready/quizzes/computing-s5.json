@@ -1,0 +1,192 @@
+{
+ "id": "computing-s5",
+ "grade": 11,
+ "subject": "Computer Science",
+ "title": "Introduction to computer networks",
+ "textbook_id": 78,
+ "topic_ids": [
+  852
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 4046,
+   "topic_id": 852,
+   "topic_label": "Computer Network Concept and Technology",
+   "id": 1,
+   "question": "Which of these is an advantage of connecting the computers in an office to a network?",
+   "options": [
+    "They no longer need passwords",
+    "They can share one printer",
+    "They cannot catch viruses",
+    "They each get a faster processor"
+   ],
+   "correct_answer": 1,
+   "explanation": "Computers on a network can share printers, files and an internet connection. A network does not change the processor, and it makes viruses and passwords more of a concern, not less.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4047,
+   "topic_id": 852,
+   "topic_label": "Local Area Networks (LANs)",
+   "id": 2,
+   "question": "A school connects all the computers in one building. What type of network is this?",
+   "options": [
+    "PAN",
+    "LAN",
+    "WAN",
+    "MAN"
+   ],
+   "correct_answer": 1,
+   "explanation": "A local area network (LAN) covers a small area such as one building. A MAN covers a city, and a WAN covers a country or the world. A PAN connects the devices of one person, such as a phone and a headset.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4047,
+   "topic_id": 852,
+   "topic_label": "Local Area Networks (LANs)",
+   "id": 3,
+   "question": "What is the internet an example of?",
+   "options": [
+    "A WAN",
+    "A LAN",
+    "A PAN",
+    "A bus topology"
+   ],
+   "correct_answer": 0,
+   "explanation": "The internet joins networks all over the world, so it is a wide area network (WAN), and the largest one. A LAN covers only a small area, such as one building.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4046,
+   "topic_id": 852,
+   "topic_label": "Computer Network Concept and Technology",
+   "id": 4,
+   "question": "In a star topology, what happens if the cable to one computer breaks?",
+   "options": [
+    "The computers on both sides of it are cut off",
+    "The switch in the middle stops working",
+    "Only that computer loses its connection",
+    "All the computers lose their connection"
+   ],
+   "correct_answer": 2,
+   "explanation": "In a star, each computer has its own cable to the switch, so one broken cable affects one computer. If the switch in the middle fails, the whole network stops. In a bus, a break in the main cable affects everyone.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4046,
+   "topic_id": 852,
+   "topic_label": "Computer Network Concept and Technology",
+   "id": 5,
+   "question": "Which device sends data only to the computer it is meant for, using MAC addresses?",
+   "options": [
+    "Hub",
+    "Modem",
+    "Repeater",
+    "Switch"
+   ],
+   "correct_answer": 3,
+   "explanation": "A switch learns which MAC address is on each port and sends each frame only there. A hub sends everything to every port. A repeater only makes a weak signal stronger.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4046,
+   "topic_id": 852,
+   "topic_label": "Computer Network Concept and Technology",
+   "id": 6,
+   "question": "Which device joins two different networks and chooses a path for the data?",
+   "options": [
+    "Network card",
+    "Switch",
+    "Router",
+    "Hub"
+   ],
+   "correct_answer": 2,
+   "explanation": "A router reads the IP address of each packet and sends it towards the right network. A switch and a hub connect devices inside one network. A network card connects one computer.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4046,
+   "topic_id": 852,
+   "topic_label": "Computer Network Concept and Technology",
+   "id": 7,
+   "question": "Which cable carries data as light?",
+   "options": [
+    "Twisted-pair cable",
+    "Coaxial cable",
+    "USB cable",
+    "Fibre-optic cable"
+   ],
+   "correct_answer": 3,
+   "explanation": "A fibre-optic cable sends light along thin strands of glass or plastic. It is very fast and works over long distances. The other cables carry electrical signals in copper wires.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4046,
+   "topic_id": 852,
+   "topic_label": "Computer Network Concept and Technology",
+   "id": 8,
+   "question": "How many bits are there in an IPv4 address?",
+   "options": [
+    "128",
+    "64",
+    "4",
+    "32"
+   ],
+   "correct_answer": 3,
+   "explanation": "An IPv4 address has 4 numbers, such as 192.168.1.10, and each number uses 8 bits: 4 × 8 = 32 bits. An IPv6 address has 128 bits.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4046,
+   "topic_id": 852,
+   "topic_label": "Computer Network Concept and Technology",
+   "id": 9,
+   "question": "A computer has the address 192.168.1.10 and the subnet mask 255.255.255.0. Which address can another computer on the same network use?",
+   "options": [
+    "192.168.1.20",
+    "192.168.1.10",
+    "192.168.1.255",
+    "192.168.2.20"
+   ],
+   "correct_answer": 0,
+   "explanation": "The mask shows that the first three numbers must match: 192.168.1. The address 192.168.2.20 is on a different network. The one ending in 255 is kept for broadcasts, and 192.168.1.10 is already in use.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 852,
+   "topic_label": "Unit 3: Introduction to Computer Network",
+   "id": 10,
+   "question": "How many computers can have an address on the network 192.168.20.0/24?",
+   "options": [
+    "24",
+    "255",
+    "254",
+    "256"
+   ],
+   "correct_answer": 2,
+   "explanation": "/24 leaves 32 − 24 = 8 bits for the hosts, which gives $2^8 = 256$ addresses. Two of them cannot be used by computers: the network address (.0) and the broadcast address (.255). That leaves 254.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

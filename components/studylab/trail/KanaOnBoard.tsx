@@ -29,7 +29,7 @@ const place = (el: HTMLElement, p: Point) => {
  * Kana on the board with the tutor's latest line. The bubble is the newest thing
  * said; open the chat and it hides, because the same line is there.
  */
-export function KanaOnBoard({ world, focusId, line, chips, extra, hidden, inChat, band, bandKana = BAND_KANA, onAskBand, steppedBack, cheer, celebrating, pointer, onMore, onChip, onShowCard, onSpeechHeight }: {
+export function KanaOnBoard({ world, focusId, line, chips, extra, hidden, inChat, band, bandKana = BAND_KANA, onAskBand, steppedBack, cheer, celebrating, pointer, onMore, onChip, onShowCard, onSpeechHeight, tucked }: {
   world: TrailWorld
   focusId: string | null
   line: BubbleLine | null
@@ -58,6 +58,8 @@ export function KanaOnBoard({ world, focusId, line, chips, extra, hidden, inChat
   onShowCard: (rect: Rect) => void
   /** How much room her words take, so the card sits clear of them. */
   onSpeechHeight?: (height: number) => void
+  /** The learner moved the board to see past her words: they step aside until the next line. Tapping her still opens the chat. */
+  tucked?: boolean
 }) {
   const spot = band || inChat ? null : (world.speaker ?? restingSpot(world))
   const target = spot?.kana ?? null
@@ -236,7 +238,8 @@ export function KanaOnBoard({ world, focusId, line, chips, extra, hidden, inChat
   const reportHeight = useRef(onSpeechHeight)
   reportHeight.current = onSpeechHeight
   useEffect(() => {
-    if (!speech || typeof ResizeObserver === 'undefined') return
+    if (!speech) return reportHeight.current?.(0)
+    if (typeof ResizeObserver === 'undefined') return
     const report = () => reportHeight.current?.(speech.offsetHeight)
     report()
     const ro = new ResizeObserver(report)
@@ -245,7 +248,7 @@ export function KanaOnBoard({ world, focusId, line, chips, extra, hidden, inChat
   }, [speech])
 
   const pose = kanaPoseFor({ flying, reaction: celebrating ? 'good' : reaction, talking, pointing: !!pointer })
-  const words = line && !hidden && (
+  const words = line && !hidden && !tucked && (
     <div key={line.key} className={`ss-trail-bubble ss-trail-bubble-${line.tone}`}>
       <span>
         <SafeLatex>{line.text}</SafeLatex>
@@ -284,7 +287,7 @@ export function KanaOnBoard({ world, focusId, line, chips, extra, hidden, inChat
           ) : (
             <KanaLive pose={pose} size={bandKana} className="shrink-0" />
           )}
-          <div className="ss-trail-band-speech">
+          <div ref={setSpeech} className="ss-trail-band-speech">
             {words}
             {answers}
           </div>
@@ -307,7 +310,7 @@ export function KanaOnBoard({ world, focusId, line, chips, extra, hidden, inChat
           </div>
         )}
         {spot && line && !hidden && (
-          <div ref={setSpeech} className="ss-trail-speech" style={{ left: spot.bubble.x, top: spot.bubble.y, width: spot.bubble.w }}>
+          <div ref={setSpeech} className={`ss-trail-speech${world.speaker?.under ? ' ss-trail-speech-under' : ''}`} style={{ left: spot.bubble.x, top: spot.bubble.y, width: spot.bubble.w }}>
             {words}
             {answers}
           </div>

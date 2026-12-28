@@ -74,18 +74,22 @@ export function SafeLatex({ children }: { children?: unknown }) {
   if (parts.length === 1 && parts[0].kind === 'text') return <LatexText text={parts[0].text} />
   return (
     <>
-      {parts.map((part, i) =>
-        part.kind === 'text' ? (
-          <LatexText key={i} text={part.text} />
-        ) : (
+      {parts.map((part, i) => {
+        // A full stop after a term wrapped onto a line of its own.
+        const before = parts[i - 1]
+        if (part.kind === 'text') return <LatexText key={i} text={before && before.kind !== 'text' ? part.text.replace(TRAILING_PUNCT, '') : part.text} />
+        const after = parts[i + 1]
+        const tail = after?.kind === 'text' ? (after.text.match(TRAILING_PUNCT)?.[0] ?? '') : ''
+        const term = (
           <GlossaryTerm
             key={i}
             label={part.term}
             term={<LatexText text={part.term} />}
             definition={<LatexText text={part.definition} />}
           />
-        ),
-      )}
+        )
+        return tail ? <span key={i} style={{ whiteSpace: 'nowrap' }}><span style={{ whiteSpace: 'normal' }}>{term}</span>{tail}</span> : term
+      })}
     </>
   )
 }
@@ -116,13 +120,20 @@ function isMathPart(p: string): boolean {
 /** Full stops and the like that belong to the formula before them. */
 const TRAILING_PUNCT = /^[.,;:!?)\]]+/
 
+/** A formula this long needs to break at its equals signs on a phone, full stop or not. */
+const LONG_MATH = 20
+
+/** The punctuation goes inside the formula's last piece, so a long one can break without dropping its full stop. */
+const withTail = (math: string, tail: string) => `${math.slice(0, -1)}\\text{${tail}}$`
+
 function LatexText({ text: raw }: { text: string }) {
   if (!raw) return null
   const text = toDollarMath(stripHtmlTags(raw))
   // Bold around a formula: the marks would be split apart below and show as they are.
-  const bold = text.split(/(\*\*[^*]*\$[^*]*\*\*)/g)
-  if (bold.length > 1) {
-    return <>{bold.map((run, i) => (run.startsWith('**') ? <strong key={i}><LatexText text={run.slice(2, -2)} /></strong> : <LatexText key={i} text={run} />))}</>
+  // Every bold run is matched in turn, or the words between two of them pair up instead.
+  const bold = text.split(/(\*\*[^*]+\*\*)/g)
+  if (bold.some((run, i) => i % 2 === 1 && run.includes('$'))) {
+    return <>{bold.map((run, i) => (i % 2 === 1 ? <strong key={i}><LatexText text={run.slice(2, -2)} /></strong> : <LatexText key={i} text={run} />))}</>
   }
   const parts = text.split(INLINE_MATH)
   return (
@@ -139,7 +150,7 @@ function LatexText({ text: raw }: { text: string }) {
         // table pipe or a line break is not an inline formula.
         if (isMathPart(p)) {
           try {
-            return tail ? <span key={i} style={{ whiteSpace: 'nowrap' }}><Latex>{p}</Latex>{tail}</span> : <Latex key={i}>{p}</Latex>
+            return tail ? (p.length > LONG_MATH && !p.startsWith('$$') ? <Latex key={i}>{withTail(p, tail)}</Latex> : <span key={i} style={{ whiteSpace: 'nowrap' }}><Latex>{p}</Latex>{tail}</span>) : <Latex key={i}>{p}</Latex>
           } catch {
             return <span key={i}>{p}{tail}</span>
           }

@@ -1,0 +1,195 @@
+{
+ "id": "chemistry-s3",
+ "grade": 9,
+ "subject": "Chemistry",
+ "title": "Rate of reactions",
+ "textbook_id": 95,
+ "topic_ids": [
+  984
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 1,
+   "question": "A reaction gives off 20 cm³ of gas in 10 seconds. What is the average rate?",
+   "options": [
+    "10 cm³/s",
+    "0.5 cm³/s",
+    "2 cm³/s",
+    "200 cm³/s"
+   ],
+   "correct_answer": 2,
+   "explanation": "Rate = volume of gas ÷ time = 20 ÷ 10 = 2 cm³/s. The answer 0.5 cm³/s divides the wrong way round, and 200 cm³/s multiplies.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 2,
+   "question": "Look at the diagram. Both flasks hold the same acid and the same mass of magnesium. A has ribbon and B has powder. Which reacts faster, and why?",
+   "options": [
+    "A, because the ribbon has a larger surface area",
+    "B, because the powder has a larger surface area",
+    "B, because the powder has a larger mass",
+    "Neither, because the acid is the same"
+   ],
+   "correct_answer": 1,
+   "explanation": "Powder has much more surface touching the acid, so more collisions happen each second. A single piece of ribbon hides most of its magnesium inside. The mass is the same in both flasks, so mass is not the reason.",
+   "image_url": "/textbook-images/textbook-bank/95/p172-f0.png",
+   "image_alt": "Two identical conical flasks, each stoppered at the top and holding a liquid (hydrochloric acid). Flask A, labelled A, contains a coiled or folded piece of magnesium ribbon at the bottom. Flask B, labelled B, contains fine magnesium powder, drawn as a grey patch at the bottom. Printed on it: A | B | Figure 5.6: Experimental set-up for measuring reaction rates between HCl and magnesium of different surface areas.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 3,
+   "question": "Which change makes magnesium react faster with hydrochloric acid?",
+   "options": [
+    "Using more concentrated acid",
+    "Using one large piece of magnesium",
+    "Cooling the acid with ice",
+    "Adding water to the acid"
+   ],
+   "correct_answer": 0,
+   "explanation": "A more concentrated acid has more acid particles in the same volume, so they hit the magnesium more often. Adding water, cooling the acid or using one large piece all make the reaction slower.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 4,
+   "question": "Why does heating the reactants make a reaction faster?",
+   "options": [
+    "More collisions have enough energy to react",
+    "The activation energy becomes greater",
+    "The acid becomes more concentrated",
+    "The particles become larger and collide more"
+   ],
+   "correct_answer": 0,
+   "explanation": "Hotter particles move faster. They collide more often, and more of the collisions have at least the activation energy. The activation energy itself does not change when you heat the mixture.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 984,
+   "topic_label": "Rate of reactions",
+   "id": 5,
+   "question": "Look at the diagram. Sodium thiosulfate reacts with acid and makes solid sulphur. Which flask has been reacting for the longest time?",
+   "options": [
+    "B, because the cross is just starting to fade",
+    "A, because the cross is the easiest to see",
+    "They have all been reacting for the same time",
+    "C, because the cross can no longer be seen"
+   ],
+   "correct_answer": 3,
+   "explanation": "The sulphur makes the liquid cloudy and slowly hides the cross. In C the cross has disappeared, so the most sulphur has formed. A is at the start of the reaction and B is partly through it.",
+   "image_url": "/textbook-images/textbook-bank/95/p167-f0.png",
+   "image_alt": "Three conical flasks labelled A, B and C, each standing on a sheet of paper. A and B have a cross marked on the paper under the flask, and the cross is visible through the liquid. In A the liquid is palest and the cross is clearly visible. In B the liquid is darker and the cross is fainter. In C the liquid is darkest and the paper has no cross visible. An eye symbol is drawn above flasks B and C, showing the view from above. Printed on it: A | B | C.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 6,
+   "question": "In an experiment, 30 cm³ of gas had formed after 20 s and 60 cm³ after 40 s. What was the average rate between 20 s and 40 s?",
+   "options": [
+    "1.5 cm³/s",
+    "3 cm³/s",
+    "30 cm³/s",
+    "0.67 cm³/s"
+   ],
+   "correct_answer": 0,
+   "explanation": "Use the changes: 60 − 30 = 30 cm³ of gas in 40 − 20 = 20 s. The rate is 30 ÷ 20 = 1.5 cm³/s. The answer 3 cm³/s divides 60 cm³ by 20 s, and 0.67 cm³/s divides the wrong way round.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 7,
+   "question": "A learner compares how fast chalk lumps and chalk powder react with acid. What must be kept the same to make it a fair test?",
+   "options": [
+    "The size of the chalk pieces",
+    "The time each reaction takes",
+    "The volume of gas after 10 s",
+    "The concentration of the acid"
+   ],
+   "correct_answer": 3,
+   "explanation": "The learner is changing the size of the pieces, so everything else that affects the rate must stay the same, such as the concentration of the acid. The time and the volume of gas are results that are measured.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 8,
+   "question": "What does a catalyst do?",
+   "options": [
+    "Makes the reactants hotter",
+    "Speeds up a reaction without being used up",
+    "Makes a reaction give more product",
+    "Speeds up a reaction and is used up by it"
+   ],
+   "correct_answer": 1,
+   "explanation": "A catalyst gives the reaction a way to happen with a lower activation energy, so it goes faster. All of the catalyst is still there at the end. It changes how fast the product forms, not how much.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 984,
+   "topic_label": "Rate of reactions",
+   "id": 9,
+   "question": "2.0 g of chalk lumps and 2.0 g of chalk powder are each added to plenty of the same acid. How do the results compare?",
+   "options": [
+    "The lumps are faster, and both give the same volume of gas",
+    "Both are equally fast, and the powder gives more gas",
+    "The powder is faster, and both give the same volume of gas",
+    "The powder is faster and gives a larger volume of gas"
+   ],
+   "correct_answer": 2,
+   "explanation": "Powder has a larger surface area, so it reacts faster. The volume of gas depends on how much chalk there is, and that is 2.0 g both times. So the powder finishes sooner but gives no more gas.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4742,
+   "topic_id": 984,
+   "topic_label": "Definition of reaction rate (speed of reaction)",
+   "id": 10,
+   "question": "The cross under a flask disappears after 80 s with acid of 0.10 mol/dm³ and after 20 s with acid of 0.40 mol/dm³. How many times faster is the second reaction?",
+   "options": [
+    "60 times",
+    "20 times",
+    "4 times",
+    "2 times"
+   ],
+   "correct_answer": 2,
+   "explanation": "The same amount of sulphur forms each time, so the rate is proportional to $\\frac{1}{\\text{time}}$. $80 \\div 20 = 4$, so the second reaction is 4 times faster. The answer 60 subtracts the times instead of comparing them.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

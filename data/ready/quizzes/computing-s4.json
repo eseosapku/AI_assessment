@@ -1,0 +1,193 @@
+{
+ "id": "computing-s4",
+ "grade": 10,
+ "subject": "Computer Science",
+ "title": "Number systems",
+ "textbook_id": 60,
+ "topic_ids": [
+  666
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 2744,
+   "topic_id": 666,
+   "topic_label": "Binary to other Base System Conversion",
+   "id": 1,
+   "question": "Which digits does the binary number system use?",
+   "options": [
+    "0 and 1",
+    "0 to 7",
+    "1 and 2",
+    "0 to 9"
+   ],
+   "correct_answer": 0,
+   "explanation": "Binary is base two, so it has two digits: 0 and 1. They match the two states of a computer circuit, off and on. Octal uses 0 to 7 and decimal uses 0 to 9.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2749,
+   "topic_id": 666,
+   "topic_label": "Binary Fraction to Decimal Conversion",
+   "id": 2,
+   "question": "Convert $11011_2$ to decimal.",
+   "options": [
+    "26",
+    "27",
+    "54",
+    "11"
+   ],
+   "correct_answer": 1,
+   "explanation": "The place values are 16, 8, 4, 2, 1. Add the ones that have a 1: 16 + 8 + 2 + 1 = 27. The answer 54 starts the place values at 2 instead of 1.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2743,
+   "topic_id": 666,
+   "topic_label": "Converting Decimal to other Base Systems",
+   "id": 3,
+   "question": "Convert $3A_{16}$ to decimal.",
+   "options": [
+    "310",
+    "48",
+    "58",
+    "13"
+   ],
+   "correct_answer": 2,
+   "explanation": "In hexadecimal A is 10, and the place values are 16 and 1. So $3 \\times 16 + 10 = 58$. The answer 310 writes 10 after the 3. The answer 13 only adds the digits.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2744,
+   "topic_id": 666,
+   "topic_label": "Binary to other Base System Conversion",
+   "id": 4,
+   "question": "Convert $327_8$ to decimal.",
+   "options": [
+    "1,720",
+    "96",
+    "327",
+    "215"
+   ],
+   "correct_answer": 3,
+   "explanation": "The place values in base eight are 64, 8 and 1. So $3 \\times 64 + 2 \\times 8 + 7 = 192 + 16 + 7 = 215$. The answer 96 multiplies the sum of the digits by 8.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2751,
+   "topic_id": 666,
+   "topic_label": "Arithmetic Operations on Binary Numbers",
+   "id": 5,
+   "question": "What is $1101_2 + 1011_2$?",
+   "options": [
+    "$2112_2$",
+    "$11000_2$",
+    "$11001_2$",
+    "$10100_2$"
+   ],
+   "correct_answer": 1,
+   "explanation": "Add column by column and carry when you reach 2: the answer is $11000_2$. Check in decimal: 13 + 11 = 24, and $11000_2 = 16 + 8 = 24$. The digit 2 cannot appear in a binary number.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2743,
+   "topic_id": 666,
+   "topic_label": "Converting Decimal to other Base Systems",
+   "id": 6,
+   "question": "Convert $1011\\,1110_2$ to hexadecimal.",
+   "options": [
+    "$AD_{16}$",
+    "$EB_{16}$",
+    "$BE_{16}$",
+    "$1114_{16}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Take the bits in groups of four. $1011_2 = 11 = B$ and $1110_2 = 14 = E$, so the answer is $BE_{16}$. The answer 1114 writes the decimal values instead of the hexadecimal digits.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2744,
+   "topic_id": 666,
+   "topic_label": "Binary to other Base System Conversion",
+   "id": 7,
+   "question": "What is $1010_2 - 0111_2$?",
+   "options": [
+    "$0101_2$",
+    "$0011_2$",
+    "$0001_2$",
+    "$1101_2$"
+   ],
+   "correct_answer": 1,
+   "explanation": "In decimal this is 10 − 7 = 3, and $3 = 0011_2$. In binary you have to borrow from the columns on the left. The answer $1101_2$ is 13, which is bigger than the number you started with.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2749,
+   "topic_id": 666,
+   "topic_label": "Binary Fraction to Decimal Conversion",
+   "id": 8,
+   "question": "Convert $0.625$ to binary.",
+   "options": [
+    "$0.111_2$",
+    "$0.011_2$",
+    "$0.101_2$",
+    "$0.110_2$"
+   ],
+   "correct_answer": 2,
+   "explanation": "After the point, the place values are 0.5, 0.25 and 0.125. $0.625 = 0.5 + 0.125$, so the first and third places are 1: $0.101_2$. The answer $0.110_2$ is 0.75 and $0.011_2$ is 0.375.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2751,
+   "topic_id": 666,
+   "topic_label": "Arithmetic Operations on Binary Numbers",
+   "id": 9,
+   "question": "How is $-6$ written in 8-bit two's complement?",
+   "options": [
+    "10000110",
+    "00000110",
+    "11111001",
+    "11111010"
+   ],
+   "correct_answer": 3,
+   "explanation": "Write 6 as 00000110, change every bit to get 11111001, and then add 1: 11111010. The answer 10000110 only sets the sign bit, and 11111001 forgets to add 1.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2744,
+   "topic_id": 666,
+   "topic_label": "Binary to other Base System Conversion",
+   "id": 10,
+   "question": "What is the largest number that 8 bits can hold, if there are no negative numbers?",
+   "options": [
+    "255",
+    "128",
+    "256",
+    "127"
+   ],
+   "correct_answer": 0,
+   "explanation": "When all 8 bits are 1, the value is $2^8 - 1 = 255$. There are 256 different values, but the first one is 0. In two's complement the largest value is 127, because one bit is used for the sign.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

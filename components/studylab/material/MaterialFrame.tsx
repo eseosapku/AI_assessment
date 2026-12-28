@@ -29,7 +29,7 @@ export function MaterialFrame({
   says?: string[]
   /** Solved: every group closes, a lid with a tick dropping over it. */
   solved?: boolean
-  /** 'rows' stacks the bins full width, for sentences; 'columns' is the compact side-by-side. */
+  /** 'rows' stacks the bins full width, for sentences; 'grid' is two across, for phrases; 'columns' is the compact side-by-side. */
   layout?: GroupLayout
   /** An item is picked up by tap, so every bin is a place to put it. */
   holding?: boolean
@@ -46,13 +46,13 @@ export function MaterialFrame({
       }}
     >
       {displays}
-      <div className={layout === 'rows' ? 'flex flex-col' : 'flex'} style={{ gap: MATERIAL_BOX.gridGapPx }}>
+      <div className={layout === 'rows' ? 'flex flex-col' : layout === 'grid' ? 'grid grid-cols-2' : 'flex'} style={{ gap: MATERIAL_BOX.gridGapPx }}>
         {spec.groups.map((group) => (
           <div
             key={group.id}
             data-group={group.id}
             onClick={holding && onGroupTap ? () => onGroupTap(group) : undefined}
-            className={`relative min-w-0 rounded-lg border-2 p-2 transition-colors duration-200 motion-reduce:transition-none ${layout === 'rows' ? 'w-full' : 'flex-1'} ${holding ? 'cursor-pointer' : ''}`}
+            className={`relative min-w-0 rounded-lg border-2 p-2 transition-colors duration-200 motion-reduce:transition-none ${layout === 'columns' ? 'flex-1' : 'w-full'} ${holding ? 'cursor-pointer' : ''}`}
             style={{
               borderColor: solved ? 'var(--ss-good)' : holding ? 'var(--ss-accent)' : 'var(--ss-line)',
               borderStyle: holding && !solved ? 'dashed' : 'solid',

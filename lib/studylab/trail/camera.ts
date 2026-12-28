@@ -71,6 +71,14 @@ export function footClearance(input: { top: number; bottom: number; viewportH: n
   return over <= 0 ? 0 : Math.max(0, Math.min(over, input.top - input.insets.top))
 }
 
+/** Below this much height for Kana and the card together, she stands beside it. */
+const SHORT_ROOM = 640
+
+/** Whether Kana stands beside the focus card: the room is short, and wide enough for both at a size that reads. */
+export function standsBeside(room: { w: number; h: number }, besideW: number): boolean {
+  return room.h < SHORT_ROOM && (FULL_CARD + besideW) * MIN_ZOOM <= room.w
+}
+
 /** How wide the card in focus is drawn: full size on a desktop, the width of the screen on a phone. */
 export function focusWidthFor(viewportWidth: number): number {
   return Math.min(FULL_CARD, viewportWidth - PHONE_GUTTERS)

@@ -66,7 +66,7 @@ describe('anchors', () => {
     const known: Record<TourId, string[]> = {
       home: ['hero-cta', '/practice', '/studylab', '/studylab/gap-map', '/progress', '/classrooms'],
       practice: ['practice-build', 'practice-custom', 'practice-modes'],
-      learnspace: ['learnspace-new', 'learnspace-homework', 'learnspace-list'],
+      learnspace: ['learnspace-new', 'learnspace-notes', 'learnspace-homework', 'learnspace-list'],
       gapmap: ['gapmap-canvas', 'gapmap-legend'],
       progress: ['progress-overall', 'progress-subjects', 'progress-recent'],
       recall: ['recall-due', 'recall-decks'],

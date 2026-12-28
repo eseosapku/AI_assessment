@@ -1,0 +1,193 @@
+{
+ "id": "chemistry-s6",
+ "grade": 12,
+ "subject": "Chemistry",
+ "title": "Extraction of metals",
+ "textbook_id": 57,
+ "topic_ids": [
+  628
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 2584,
+   "topic_id": 628,
+   "topic_label": "Methods of extraction of Aluminium",
+   "id": 1,
+   "question": "Which of these is the main ore of tin?",
+   "options": [
+    "Bauxite",
+    "Cassiterite",
+    "Galena",
+    "Haematite"
+   ],
+   "correct_answer": 1,
+   "explanation": "Cassiterite is tin(IV) oxide, $\\text{SnO}_2$, and it is mined in Rwanda. Bauxite is an ore of aluminium, haematite of iron and galena of lead.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2581,
+   "topic_id": 628,
+   "topic_label": "Methods of extraction of Tin",
+   "id": 2,
+   "question": "In a furnace, tin(IV) oxide reacts with carbon: $\\text{SnO}_2 + 2\\text{C} \\rightarrow \\text{Sn} + 2\\text{CO}$. What does the carbon do?",
+   "options": [
+    "It forms an alloy with the tin",
+    "It oxidises the tin(IV) oxide",
+    "It reduces the tin(IV) oxide",
+    "It acts as a catalyst"
+   ],
+   "correct_answer": 2,
+   "explanation": "Carbon takes the oxygen away from the tin, so the tin(IV) oxide is reduced and the carbon is oxidised to carbon monoxide. A catalyst would not be used up, but here the carbon is.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2587,
+   "topic_id": 628,
+   "topic_label": "Dangers associated with extraction of metals",
+   "id": 3,
+   "question": "Why is aluminium extracted by electrolysis and not by heating its oxide with carbon?",
+   "options": [
+    "Aluminium oxide does not contain oxygen",
+    "Aluminium is more reactive than carbon",
+    "Aluminium is less reactive than carbon",
+    "Aluminium oxide has no fixed melting point"
+   ],
+   "correct_answer": 1,
+   "explanation": "Carbon can take oxygen only from metals below it in the reactivity series, such as zinc, iron and tin. Aluminium is above carbon and holds its oxygen too strongly, so an electric current is used.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2584,
+   "topic_id": 628,
+   "topic_label": "Methods of extraction of Aluminium",
+   "id": 4,
+   "question": "Why is cryolite added to aluminium oxide before electrolysis?",
+   "options": [
+    "To reduce the aluminium ions",
+    "To take iron out of the ore",
+    "To let it melt at a lower temperature",
+    "To stop the anodes from burning away"
+   ],
+   "correct_answer": 2,
+   "explanation": "Pure aluminium oxide melts at about 2,050 °C. Dissolved in molten cryolite, it can be electrolysed at about 950 °C, which saves a lot of energy. The aluminium ions are reduced at the cathode, not by the cryolite.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2579,
+   "topic_id": 628,
+   "topic_label": "Methods of extraction of Copper",
+   "id": 5,
+   "question": "How is copper pyrites, $\\text{CuFeS}_2$, separated from waste rock before it is smelted?",
+   "options": [
+    "By adding carbon",
+    "By roasting in air",
+    "By electrolysis",
+    "By froth flotation"
+   ],
+   "correct_answer": 3,
+   "explanation": "In froth flotation the crushed ore is mixed with water, oil and air. The sulfide sticks to the bubbles and floats, and the rock sinks. Roasting and smelting come later. Electrolysis is used at the end to purify the copper.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2582,
+   "topic_id": 628,
+   "topic_label": "Methods of extraction of Zinc",
+   "id": 6,
+   "question": "Why is zinc blende, $\\text{ZnS}$, roasted in air before it is reduced?",
+   "options": [
+    "To change the sulfide into an oxide",
+    "To change the oxide into a sulfide",
+    "To melt the zinc out of the ore",
+    "To remove water from the ore"
+   ],
+   "correct_answer": 0,
+   "explanation": "Roasting gives $2\\text{ZnS} + 3\\text{O}_2 \\rightarrow 2\\text{ZnO} + 2\\text{SO}_2$. The oxide can then be reduced with carbon, but the sulfide cannot be reduced easily. The sulfur dioxide must be collected because it causes acid rain.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 628,
+   "topic_label": "Extraction of Metals",
+   "id": 7,
+   "question": "When copper is purified by electrolysis, what is the anode made of?",
+   "options": [
+    "Platinum",
+    "Graphite",
+    "Impure copper",
+    "Pure copper"
+   ],
+   "correct_answer": 2,
+   "explanation": "The impure copper is the anode. It dissolves as $\\text{Cu}^{2+}$ ions, which travel to the cathode, a thin sheet of pure copper, and are deposited there. The impurities fall below the anode or stay in the solution.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 628,
+   "topic_label": "Extraction of Metals",
+   "id": 8,
+   "question": "Look at the diagram. In this cell molten sodium chloride is electrolysed. Why is there an iron screen between the electrodes?",
+   "options": [
+    "To keep the sodium and chlorine apart",
+    "To turn chloride ions into chlorine",
+    "To carry the current to the cathode",
+    "To make the sodium chloride melt sooner"
+   ],
+   "correct_answer": 0,
+   "explanation": "Sodium forms at the cathode and chlorine at the anode. If they met, they would react and make sodium chloride again. The screen keeps them apart. It is the calcium chloride that lowers the melting point.",
+   "image_url": "/textbook-images/rwanda/57/page96-embedded-0.jpeg",
+   "image_alt": "A cutaway diagram of a Down's cell for the electrolysis of molten NaCl. A central graphite anode (+) at the bottom sits inside an iron screen, under a funnel that carries Cl2 gas up and out through the lid. A cylindrical steel cathode (−) surrounds it, with molten Na collecting above the cathode and leaving through a side pipe. NaCl is fed in through the lid, and the cell is filled with molten NaCl and CaCl2. The electrode reactions are printed on the figure. Printed on it: Cl2 gas | NaCl | Molten Na | Molten NaCl and CaCl2 | Molten Na | Cylindrical steel cathode | 2 Na+(l) + 2 e− → 2 Na(l) | ",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2584,
+   "topic_id": 628,
+   "topic_label": "Methods of extraction of Aluminium",
+   "id": 9,
+   "question": "In the electrolysis of aluminium oxide, why must the graphite anodes be replaced regularly?",
+   "options": [
+    "They dissolve in the molten aluminium",
+    "They react with the cryolite",
+    "They melt at the high temperature",
+    "They react with the oxygen made there"
+   ],
+   "correct_answer": 3,
+   "explanation": "Oxygen is made at the anodes. At about 950 °C it reacts with the graphite to form carbon dioxide, so the anodes slowly burn away. Graphite does not melt at this temperature.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2581,
+   "topic_id": 628,
+   "topic_label": "Methods of extraction of Tin",
+   "id": 10,
+   "question": "What mass of tin can be made from 151 g of pure $\\text{SnO}_2$? (Sn = 119, O = 16)",
+   "options": [
+    "135 g",
+    "119 g",
+    "32 g",
+    "75.5 g"
+   ],
+   "correct_answer": 1,
+   "explanation": "The molar mass of $\\text{SnO}_2$ is $119 + 2(16) = 151$ g/mol, so 151 g is 1 mole. Each mole of $\\text{SnO}_2$ gives 1 mole of tin, which is 119 g. The other 32 g is oxygen.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

@@ -1,0 +1,719 @@
+{
+ "id": "chemistry-senior",
+ "title": "Ionic and covalent bonding",
+ "subject": "Chemistry",
+ "steps": [
+  {
+   "title": "Giving and taking electrons",
+   "goal": "Explain how a metal and a non-metal form ions and an ionic bond by transferring electrons"
+  },
+  {
+   "title": "Sharing electrons",
+   "goal": "Explain how non-metal atoms form covalent bonds by sharing pairs of electrons"
+  },
+  {
+   "title": "Which bond, and how you can tell",
+   "goal": "Use melting point and electrical conductivity to decide whether a substance is ionic or simple covalent"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "08031c59dc2d9ae3",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch where each electron starts, and what happens to the atoms’ outer shells.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Make magnesium chloride: move electrons until every atom has a full outer shell.",
+      "payload": {
+       "engine": "bonding",
+       "config": {
+        "task": {
+         "kind": "make-ionic",
+         "metal": "Mg",
+         "nonmetal": "Cl"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Magnesium can empty its outer shell by giving electrons away.",
+       "Each chlorine atom needs one more electron to fill its outer shell."
+      ],
+      "reveal": "Magnesium transfers one electron to each of two chlorine atoms. The resulting oppositely charged ions attract one another, forming an ionic bond."
+     }
+    },
+    "intent": {
+     "goal": "Form magnesium chloride by transferring electrons until every atom has a full outer shell.",
+     "isolates": "structure",
+     "apparatus": "scene:bonding",
+     "why": "Moving electrons between real dot-and-cross atoms makes the transfer and the resulting ionic structure directly visible."
+    },
+    "hints": [
+     "Magnesium can empty its outer shell by giving electrons away.",
+     "Each chlorine atom needs one more electron to fill its outer shell."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "You made magnesium chloride by transfer: magnesium became $\\mathrm{Mg}^{2+}$, each chlorine became $\\mathrm{Cl}^{-}$, and their opposite charges attracted.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Ionic bonding: electrons are transferred",
+       "body": "An [[ion|An atom or group of atoms with an electrical charge because it has lost or gained electrons.]] forms when an atom loses or gains electrons. In magnesium chloride, magnesium loses its two outer electrons to become $\\mathrm{Mg}^{2+}$, while each of two chlorine atoms gains one to become $\\mathrm{Cl}^{-}$. The attraction between these opposite charges is the ionic bond. The same idea makes sodium chloride: one sodium atom transfers one electron to one chlorine atom.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The key was splitting magnesium’s two outer electrons: one goes to each chlorine, so all three ions have full outer shells.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Ionic bonding: electrons are transferred",
+       "body": "An [[ion|An atom or group of atoms with an electrical charge because it has lost or gained electrons.]] forms when an atom loses or gains electrons. In magnesium chloride, magnesium loses its two outer electrons to become $\\mathrm{Mg}^{2+}$, while each of two chlorine atoms gains one to become $\\mathrm{Cl}^{-}$. The attraction between these opposite charges is the ionic bond. The same idea makes sodium chloride: one sodium atom transfers one electron to one chlorine atom.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "untried": {
+     "say": "When completed, magnesium gives one electron to each of two chlorine atoms, and the resulting oppositely charged ions attract.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "worked",
+       "title": "The completed electron transfer",
+       "steps": [
+        "Magnesium has two outer electrons; losing both leaves a full shell underneath and forms $\\mathrm{Mg}^{2+}$.",
+        "Each chlorine atom needs one electron, so two chlorine atoms each gain one and form $\\mathrm{Cl}^{-}$.",
+        "The positive magnesium ion attracts the negative chloride ions: this electrostatic attraction is the ionic bond."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Ionic bonding: electrons are transferred",
+       "body": "An [[ion|An atom or group of atoms with an electrical charge because it has lost or gained electrons.]] forms when an atom loses or gains electrons. In magnesium chloride, magnesium loses its two outer electrons to become $\\mathrm{Mg}^{2+}$, while each of two chlorine atoms gains one to become $\\mathrm{Cl}^{-}$. The attraction between these opposite charges is the ionic bond. The same idea makes sodium chloride: one sodium atom transfers one electron to one chlorine atom.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try the same electron transfer with a different metal.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-practice",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Make sodium chloride: move electrons until every atom has a full outer shell.",
+      "payload": {
+       "engine": "bonding",
+       "config": {
+        "task": {
+         "kind": "make-ionic",
+         "metal": "Na",
+         "nonmetal": "Cl"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Sodium can empty its outer shell by giving one electron away.",
+       "Chlorine needs one more electron to fill its outer shell."
+      ],
+      "reveal": "Sodium transfers its outer electron to chlorine. The resulting oppositely charged ions attract one another, forming an ionic bond."
+     }
+    },
+    "intent": {
+     "goal": "Form sodium chloride by transferring electrons so every atom has a full outer shell.",
+     "isolates": "structure",
+     "apparatus": "scene:bonding",
+     "why": "The dot-and-cross scene lets the student change only where the outer-shell electrons go and see the ions that result."
+    }
+   },
+   "check": {
+    "say": "Now check how ionic bonds form.",
+    "questions": [
+     {
+      "id": "s1-check-transfer",
+      "format": "mcq",
+      "prompt": "What happens when magnesium forms magnesium chloride?",
+      "options": [
+       "Magnesium shares its outer electrons with chlorine.",
+       "Each chlorine atom transfers one electron to magnesium.",
+       "Magnesium's outer electrons disappear.",
+       "Magnesium transfers two outer electrons, one to each chlorine atom."
+      ],
+      "answer": 3,
+      "explain": "Magnesium loses its two outer electrons and each chlorine atom gains one, producing oppositely charged ions that attract.",
+      "optionFeedback": [
+       "Sharing electrons between atoms forms covalent bonds, not this ionic compound.",
+       "This transfer in the wrong direction would not give either atom a full outer shell.",
+       "Electrons are transferred between atoms; they are not destroyed.",
+       "Correct: magnesium becomes Mg2+ and each chlorine atom becomes Cl−; their attraction is the ionic bonding."
+      ]
+     },
+     {
+      "id": "s1-check-order",
+      "format": "order",
+      "prompt": "Put the formation of magnesium chloride in order.",
+      "items": [
+       "A magnesium atom loses its two outer-shell electrons.",
+       "Each chlorine atom gains one electron.",
+       "The oppositely charged ions attract and form ionic bonds."
+      ],
+      "clues": [
+       {
+        "text": "Electrons must be lost before chlorine can gain them.",
+        "before": "A magnesium atom loses its two outer-shell electrons.",
+        "after": "Each chlorine atom gains one electron."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "4b70eb90c28a14c2",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Watch each atom’s outer shell as you share electrons between neighbours.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Make a water molecule: share electrons until every shell is full.",
+      "payload": {
+       "engine": "bonding",
+       "config": {
+        "task": {
+         "kind": "make-covalent",
+         "molecule": "H2O"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Each shared pair contains one electron from each neighbouring atom.",
+       "Hydrogen needs 2 electrons in its shell, while oxygen needs 8."
+      ],
+      "reveal": "The atoms share pairs of electrons. Each shared pair is a covalent bond, and both atoms count the pair in their outer shells."
+     }
+    },
+    "intent": {
+     "goal": "Build a water molecule by sharing electron pairs so that every atom has a full outer shell.",
+     "isolates": "structure",
+     "apparatus": "scene:bonding",
+     "why": "The dot-and-cross scene lets the student construct the shared pairs directly and see how they complete each atom’s shell."
+    },
+    "hints": [
+     "Each shared pair contains one electron from each neighbouring atom.",
+     "Hydrogen needs 2 electrons in its shell, while oxygen needs 8."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Each shared pair counts for both atoms—oxygen now has 8 outer electrons, and each hydrogen has 2.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Covalent bonds: shared electron pairs",
+       "body": "When two non-metal atoms share a pair of electrons, the shared pair is a [[covalent bond|A bond formed by atoms sharing a pair of electrons]]. In water, oxygen forms one covalent bond with each hydrogen. Both atoms count the shared pair in their outer shells, so oxygen reaches 8 electrons and each hydrogen reaches 2. The same idea forms a chlorine molecule: two chlorine atoms share one pair, which counts towards both full outer shells.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The key step is counting each shared pair for both atoms: oxygen reaches 8, while each hydrogen reaches 2.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Covalent bonds: shared electron pairs",
+       "body": "When two non-metal atoms share a pair of electrons, the shared pair is a [[covalent bond|A bond formed by atoms sharing a pair of electrons]]. In water, oxygen forms one covalent bond with each hydrogen. Both atoms count the shared pair in their outer shells, so oxygen reaches 8 electrons and each hydrogen reaches 2. The same idea forms a chlorine molecule: two chlorine atoms share one pair, which counts towards both full outer shells.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "One pair, counted twice",
+       "body": "Sharing does not split the pair between the atoms. In H₂, each hydrogen supplies one electron to the shared pair, and both atoms count both electrons. Each hydrogen therefore has a full outer shell of 2 without gaining or losing an electron permanently.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "A finished water molecule has two shared pairs, with each pair counted by both atoms.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "concept",
+       "title": "The completed water molecule",
+       "body": "Oxygen shares one electron pair with each hydrogen, making two covalent bonds. Oxygen counts its 6 original outer electrons plus 2 shared electrons to reach 8. Each hydrogen counts its own electron plus 1 shared electron to reach 2.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Covalent bonds: shared electron pairs",
+       "body": "When two non-metal atoms share a pair of electrons, the shared pair is a [[covalent bond|A bond formed by atoms sharing a pair of electrons]]. In water, oxygen forms one covalent bond with each hydrogen. Both atoms count the shared pair in their outer shells, so oxygen reaches 8 electrons and each hydrogen reaches 2. The same idea forms a chlorine molecule: two chlorine atoms share one pair, which counts towards both full outer shells.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try the same sharing idea with hydrogen chloride.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Make a hydrogen chloride molecule: share electrons until every shell is full.",
+      "payload": {
+       "engine": "bonding",
+       "config": {
+        "task": {
+         "kind": "make-covalent",
+         "molecule": "HCl"
+        }
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Each shared pair contains one electron from each atom.",
+       "Hydrogen needs 2 electrons in its shell, while chlorine needs 8."
+      ],
+      "reveal": "Hydrogen and chlorine share one pair of electrons. This shared pair is a covalent bond, and both atoms count it in their outer shells."
+     }
+    },
+    "intent": {
+     "goal": "Build a covalent molecule by sharing electron pairs so both atoms have full outer shells.",
+     "isolates": "structure",
+     "apparatus": "scene:bonding",
+     "why": "The student directly changes how the outer-shell electrons are shared, making the structure of a covalent bond visible."
+    }
+   },
+   "check": {
+    "say": "Check what sharing electrons means.",
+    "questions": [
+     {
+      "id": "s2-check-q1",
+      "format": "mcq",
+      "prompt": "What happens to the electrons in one covalent bond?",
+      "options": [
+       "One atom transfers electrons to the other, forming ions.",
+       "The atoms share a pair, with one electron from each atom.",
+       "One atom loses electrons, which disappear between the atoms.",
+       "Each atom keeps only its own electrons, with nothing shared."
+      ],
+      "answer": 1,
+      "explain": "A covalent bond is a shared pair of electrons, usually with one electron contributed by each atom.",
+      "optionFeedback": [
+       "That describes electron transfer and ionic bonding, not sharing.",
+       "Correct: both atoms count the shared pair in their outer shells.",
+       "Electrons are not destroyed; covalent bonding shares them between atoms.",
+       "Without a shared pair, there is no covalent bond holding the atoms together."
+      ]
+     },
+     {
+      "id": "s2-check-q2",
+      "format": "fill",
+      "prompt": "Complete the sentence.",
+      "text": "A shared pair of electrons is called a ___ bond, and both atoms count the pair in their ___ shells.",
+      "tiles": [
+       "outer",
+       "inner",
+       "ionic",
+       "covalent"
+      ],
+      "answer": [
+       "covalent",
+       "outer"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "54790254434fcbca",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch for two clues that travel together: melting point and electrical conductivity.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Sort each set of test results by the bonding it indicates.",
+      "payload": {
+       "bins": [
+        {
+         "id": "ionic",
+         "label": "Ionic compound"
+        },
+        {
+         "id": "covalent",
+         "label": "Simple covalent substance"
+        }
+       ],
+       "items": [
+        {
+         "id": "nacl",
+         "label": "Sodium chloride: melts at 801 °C; conducts when molten but not when solid",
+         "binId": "ionic"
+        },
+        {
+         "id": "mgcl2",
+         "label": "Magnesium chloride: melts at 714 °C; its aqueous solution conducts",
+         "binId": "ionic"
+        },
+        {
+         "id": "cacl2",
+         "label": "Calcium chloride: melts at 772 °C; conducts when molten",
+         "binId": "ionic"
+        },
+        {
+         "id": "methane",
+         "label": "Methane: melts at −182 °C; does not conduct electricity",
+         "binId": "covalent"
+        },
+        {
+         "id": "ethanol",
+         "label": "Ethanol: melts at −114 °C; liquid does not conduct electricity",
+         "binId": "covalent"
+        },
+        {
+         "id": "co2",
+         "label": "Carbon dioxide: turns directly to gas at −78 °C; does not conduct electricity",
+         "binId": "covalent"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "nacl": "ionic",
+        "mgcl2": "ionic",
+        "cacl2": "ionic",
+        "methane": "covalent",
+        "ethanol": "covalent",
+        "co2": "covalent"
+       }
+      },
+      "hints": [
+       "Look first at whether the melting or change-of-state temperature is high or low.",
+       "Now check conductivity: mobile charged particles are needed for a substance to conduct."
+      ],
+      "reveal": "Ionic compounds usually have high melting points and conduct when molten or dissolved because their ions can move. Simple covalent substances usually have low melting points and do not conduct because their molecules have no overall charge."
+     }
+    },
+    "intent": {
+     "goal": "Classify substances as ionic or simple covalent using melting point and conductivity evidence.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "The decision is a classification from test results, and each substance belongs in exactly one bonding category."
+    },
+    "hints": [
+     "Look first at whether the melting or change-of-state temperature is high or low.",
+     "Now check conductivity: mobile charged particles are needed for a substance to conduct."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Ions that can move carry charge. Molecules have no charge, so they cannot.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Two clues: melting point and conductivity",
+       "body": "Ionic compounds usually have high melting points because strong attractions between ions must be overcome. They conduct when molten or dissolved because their ions become mobile charged particles. Simple covalent substances usually have low melting points because only weak forces between molecules are overcome, and they do not conduct because their molecules have no overall charge. Another example: potassium bromide melts at $734\\,^\\circ\\mathrm{C}$ and conducts when molten, matching the ionic pattern.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "piece-nacl"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The sort now shows both patterns; the tricky step is that conductivity requires charged particles that are free to move.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Two clues: melting point and conductivity",
+       "body": "Ionic compounds usually have high melting points because strong attractions between ions must be overcome. They conduct when molten or dissolved because their ions become mobile charged particles. Simple covalent substances usually have low melting points because only weak forces between molecules are overcome, and they do not conduct because their molecules have no overall charge. Another example: potassium bromide melts at $734\\,^\\circ\\mathrm{C}$ and conducts when molten, matching the ionic pattern.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "callout",
+       "variant": "tip",
+       "title": "Conductivity needs mobile charge",
+       "body": "Ions in a solid ionic compound are fixed in place, so the solid does not conduct. Melting or dissolving frees the ions to move. Simple covalent molecules have no overall charge, so their movement does not carry an electric current.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "piece-nacl"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The completed sort demonstrates how melting point and conductivity together distinguish the two bonding types.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "concept",
+       "title": "The pattern in the completed sort",
+       "body": "High-melting substances that conduct when molten or dissolved belong under ionic compounds. Substances with low change-of-state temperatures and no electrical conductivity belong under simple covalent substances. The underlying difference is mobile ions in the first case and uncharged molecules in the second.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Two clues: melting point and conductivity",
+       "body": "Ionic compounds usually have high melting points because strong attractions between ions must be overcome. They conduct when molten or dissolved because their ions become mobile charged particles. Simple covalent substances usually have low melting points because only weak forces between molecules are overcome, and they do not conduct because their molecules have no overall charge. Another example: potassium bromide melts at $734\\,^\\circ\\mathrm{C}$ and conducts when molten, matching the ionic pattern.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "piece-nacl"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Use the same two clues on these new results.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-practice",
+     "step": 3,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Sort each set of test results by the bonding it indicates.",
+      "payload": {
+       "bins": [
+        {
+         "id": "ionic",
+         "label": "Ionic compound"
+        },
+        {
+         "id": "covalent",
+         "label": "Simple covalent substance"
+        }
+       ],
+       "items": [
+        {
+         "id": "kbr",
+         "label": "Lithium fluoride: melts at 845 °C; conducts when molten but not when solid",
+         "binId": "ionic"
+        },
+        {
+         "id": "cao",
+         "label": "Calcium oxide: melts at 2572 °C; conducts when molten",
+         "binId": "ionic"
+        },
+        {
+         "id": "sulfur",
+         "label": "Sulfur: melts at 115 °C; does not conduct electricity",
+         "binId": "covalent"
+        },
+        {
+         "id": "iodine",
+         "label": "Iodine: melts at 114 °C; does not conduct electricity",
+         "binId": "covalent"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "kbr": "ionic",
+        "cao": "ionic",
+        "sulfur": "covalent",
+        "iodine": "covalent"
+       }
+      },
+      "hints": [
+       "Compare the melting points: are they high or low?",
+       "Conducting when molten shows that charged particles can move."
+      ],
+      "reveal": "High melting points and conduction when molten indicate ionic bonding. Low melting points and no electrical conduction indicate a simple covalent substance."
+     }
+    },
+    "intent": {
+     "goal": "Classify substances as ionic or simple covalent using melting point and electrical conductivity.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "The student decides which bonding category each complete set of test results belongs to."
+    }
+   },
+   "check": {
+    "say": "Now check the clues and the reason.",
+    "questions": [
+     {
+      "id": "s3-check-mcq",
+      "format": "mcq",
+      "prompt": "Substance X melts at 650 °C. Its solid does not conduct electricity, but its liquid does. What does this show?",
+      "options": [
+       "Simple covalent bonding: its neutral molecules cannot conduct.",
+       "Simple covalent bonding: shared electrons carry charge through the liquid.",
+       "Ionic bonding: melting allows ions to move and carry charge.",
+       "Ionic bonding: its atoms share electrons, which melting releases."
+      ],
+      "answer": 2,
+      "explain": "The high melting point and conduction only when molten are characteristic of an ionic compound: solid ions are fixed, but molten ions can move.",
+      "optionFeedback": [
+       "This misses the high melting point and the liquid's conductivity, which do not fit a simple covalent substance.",
+       "Shared electrons in simple molecules are not free charge carriers, and the other results also point away from this classification.",
+       "Correct: the ions are fixed in the solid but mobile in the liquid, so only the liquid conducts.",
+       "The classification is right, but ionic compounds transfer electrons rather than share them; conduction comes from mobile ions."
+      ]
+     },
+     {
+      "id": "s3-check-fill",
+      "format": "fill",
+      "prompt": "Complete the explanation of conductivity.",
+      "text": "In a molten ionic compound, the moving charged particles are ___; simple covalent molecules have no overall ___.",
+      "tiles": [
+       "atoms",
+       "electrons",
+       "charge",
+       "ions"
+      ],
+      "answer": [
+       "ions",
+       "charge"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

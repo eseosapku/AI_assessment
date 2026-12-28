@@ -2,14 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Check, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, Check, PencilLine, SlidersHorizontal } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import { PbTile } from '@/components/practice/Tiles'
+import { useClassWork } from '@/components/practice/ClassWork'
 import { subjectsOf, topSubjects } from '@/components/practice/model'
 import { Kana } from '@/components/studylab/kana/Kana'
 import { useActiveClass } from '@/lib/hooks/useActiveClass'
 import { usePracticeCatalog } from '@/lib/hooks/usePracticeCatalog'
 import { usePlanSettings, useStudyPlan } from '@/lib/hooks/useStudyPlan'
+import type { HomeWork } from '@/lib/home/next-up'
+import { planWork, type PlanWork } from '@/lib/plan-work'
+import { fetchRecallSummary } from '@/lib/recall/client'
+import { reviewMinutes } from '@/lib/recall/hub-view'
 import { planLineParts, type PlanChapter, type PlanSession, type PlanSettings, type StudyPlan } from '@/lib/study-plan'
 import { addDays, dayKey, daysBetween, didStudy, longDay, mondayOf, weekdayName, whenWord, type StudyDay } from '@/lib/study-days'
 import { familyFor } from '@/lib/studylab/subjectFamily'
@@ -55,9 +60,24 @@ export default function PlanPage() {
   )
   const { today, plan, chapters, activity, streak } = useStudyPlan(userId, catalog, shown)
 
+  // What has its own date: work a teacher has set, and today's Recall cards.
+  const classes = useClassWork(user ? { id: user.id, email: user.email, studentId: user.studentId ?? null } : null, false)
+  const work = useMemo(
+    () => planWork(classes.work.filter((w) => w.canStart).map((w): HomeWork => ({ id: w.id, title: w.title, dueAt: w.deadline, subject: w.subject, classroom: w.classroom, count: w.count, started: w.status === 'started', topics: w.topics })), shown, today),
+    [classes.work, shown, today],
+  )
+  const [cards, setCards] = useState(0)
+  useEffect(() => {
+    if (!userId) return
+    let live = true
+    // A count that didn't load is left off; Recall itself says when it can't be reached.
+    fetchRecallSummary(userId).then((r) => live && setCards(Math.max(0, Number(r.due_today) || 0))).catch(() => {})
+    return () => { live = false }
+  }, [userId, today])
+
   const [picked, setPicked] = useState<string | null>(null)
   const [all, setAll] = useState(false)
-  const day = picked ?? (plan?.doneToday ? today : plan?.next?.day ?? today)
+  const day = picked ?? (plan?.doneToday || work.some((w) => w.day === today) ? today : plan?.next?.day ?? today)
   const panelRef = useRef<HTMLHeadingElement>(null)
 
   const onSave = async () => {
@@ -107,6 +127,7 @@ export default function PlanPage() {
             plan={plan}
             chapters={chapters}
             days={activity.days}
+            work={work}
             picked={draft ? null : day}
             all={all}
             onAll={() => setAll(true)}
@@ -130,7 +151,7 @@ export default function PlanPage() {
           ) : loading ? (
             <div className="sp-sk" aria-hidden="true" />
           ) : plan && shown ? (
-            <DayPanel day={day} today={today} plan={plan} settings={shown} done={activity.days.find((d) => d.day === day)} chapters={chapters} streak={streak.days} headRef={panelRef} />
+            <DayPanel day={day} today={today} work={work.filter((w) => w.day === day)} cards={day === today ? cards : 0} plan={plan} settings={shown} done={activity.days.find((d) => d.day === day)} chapters={chapters} streak={streak.days} headRef={panelRef} />
           ) : (
             <h2 id="sp-side-h" className="sr-only">Day</h2>
           )}
@@ -140,12 +161,13 @@ export default function PlanPage() {
   )
 }
 
-function Calendar({ today, settings, plan, chapters, days, picked, all, onAll, onPick, waiting }: {
+function Calendar({ today, settings, plan, chapters, days, work, picked, all, onAll, onPick, waiting }: {
   today: string
   settings: PlanSettings | null
   plan: StudyPlan | null
   chapters: PlanChapter[]
   days: StudyDay[]
+  work: PlanWork[]
   picked: string | null
   all: boolean
   onAll: () => void
@@ -182,8 +204,12 @@ function Calendar({ today, settings, plan, chapters, days, picked, all, onAll, o
           const q = past?.quizzes[past.quizzes.length - 1]
           const c = q?.topicId ? art.get(q.topicId) : undefined
           const isExam = d === exam
-          const what = isExam ? 'exams start' : past ? 'done' : mine.length ? mine.map((s) => s.title).join(', ') : d < today ? 'nothing done' : 'free'
-          const open = isExam || !!past || mine.length > 0 || d === today
+          const set = work.filter((w) => w.day === d)
+          const what = [
+            isExam ? 'exams start' : past ? 'done' : mine.length ? mine.map((s) => s.title).join(', ') : d < today ? 'nothing done' : set.length ? '' : 'free',
+            ...set.map((w) => `homework, ${w.title}`),
+          ].filter(Boolean).join(', ')
+          const open = isExam || !!past || mine.length > 0 || set.length > 0 || d === today
           return (
             <li key={d}>
               <button
@@ -195,6 +221,7 @@ function Calendar({ today, settings, plan, chapters, days, picked, all, onAll, o
                 onClick={() => onPick(d)}
               >
                 <span className="sp-n">{n === 1 || i === 0 ? `${n} ${longDay(d).split(' ')[1].slice(0, 3)}` : n}</span>
+                {set.length > 0 && <span className="sp-hw" data-urgent={set.some((w) => w.urgent) || undefined}><PencilLine aria-hidden="true" />{set.length > 1 && set.length}</span>}
                 {isExam ? (
                   <b className="sp-ex">Exams</b>
                 ) : past ? (
@@ -207,6 +234,7 @@ function Calendar({ today, settings, plan, chapters, days, picked, all, onAll, o
                     {mine.slice(0, 3).map((s) => <PbTile key={s.key} art={s.art} family={familyFor(s.subject).name} tone={toneOfSession(s)} />)}
                   </span>
                 ) : null}
+                {!mine[0] && !past && !isExam && set[0] && <span className="sp-nm sp-nm-hw">{set.length > 1 ? `${set.length} homeworks` : set[0].title}</span>}
                 {mine[0] && !past && !isExam && <span className="sp-nm">{mine.length > 1 ? `${mine.length} ${mine.every((s) => s.kind === 'mix') ? 'quizzes' : 'to do'}` : mine[0].kind === 'check' ? `${mine[0].subject} check` : mine[0].title}</span>}
               </button>
             </li>
@@ -222,9 +250,13 @@ function Calendar({ today, settings, plan, chapters, days, picked, all, onAll, o
   )
 }
 
-function DayPanel({ day, today, plan, settings, done, chapters, streak, headRef }: {
+function DayPanel({ day, today, work, cards, plan, settings, done, chapters, streak, headRef }: {
   day: string
   today: string
+  /** Homework laid on this day. */
+  work: PlanWork[]
+  /** Recall cards due, on today only. */
+  cards: number
   plan: StudyPlan
   settings: PlanSettings
   done?: StudyDay
@@ -265,6 +297,20 @@ function DayPanel({ day, today, plan, settings, done, chapters, streak, headRef 
       {day === today && studied && (
         <p className="sp-p">{streak >= 2 ? <b>{streak}-day streak. </b> : null}That’s today done.{plan.next ? ` Next is ${plan.next.title}, ${whenWord(plan.next.day, today)}.` : ''}</p>
       )}
+      {work.map((w, i) => (
+        <article key={w.id} className="sp-s sp-s-hw">
+          <span className="sp-hwt" aria-hidden="true"><PencilLine /></span>
+          <div>
+            <h3>{w.title}</h3>
+            <p>{['Homework', w.classroom || w.subject, w.count ? `${w.count} question${w.count === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ')}</p>
+            <p className={w.urgent ? 'sp-gap' : undefined}>{w.due}</p>
+          </div>
+          <Link href={w.href} className={day === today && i === 0 ? 'pl-go' : 'pl-b2'}>
+            {w.started ? 'Carry on' : day === today ? 'Start' : 'Do it now'}
+            {day === today && i === 0 && <ArrowRight aria-hidden="true" />}
+          </Link>
+        </article>
+      ))}
       {sessions.map((s, i) => (
         <article key={s.key} className="sp-s">
           <PbTile art={s.art} family={familyFor(s.subject).name} tone={toneOfSession(s)} size={92} />
@@ -273,16 +319,22 @@ function DayPanel({ day, today, plan, settings, done, chapters, streak, headRef 
             <p>{s.kind === 'check' || s.kind === 'mix' ? s.what : `${s.subject}. ${s.what}`}</p>
             <p className={s.kind === 'fix' ? 'sp-gap' : undefined}>{s.why}</p>
           </div>
-          <Link href={s.href} className={day === today && i === 0 ? 'pl-go' : 'pl-b2'}>
+          <Link href={s.href} className={day === today && i === 0 && !work.length ? 'pl-go' : 'pl-b2'}>
             {day === today ? 'Start' : 'Do it now'}
-            {day === today && i === 0 && <ArrowRight aria-hidden="true" />}
+            {day === today && i === 0 && !work.length && <ArrowRight aria-hidden="true" />}
           </Link>
         </article>
       ))}
-      {!studied && !sessions.length && !isExam && (
+      {cards > 0 && (
+        <Link href="/recall/review" className="sp-rc">
+          <span><b>{cards} Recall card{cards === 1 ? '' : 's'} due</b><small>About {reviewMinutes(cards)} minute{reviewMinutes(cards) === 1 ? '' : 's'}</small></span>
+          <em>Review</em>
+        </Link>
+      )}
+      {!studied && !sessions.length && !work.length && !isExam && (
         <p className="sp-p">{day < today ? 'Nothing that day. Its work moved on to the next one.' : `A free day.${plan.next ? ` Next is ${plan.next.title}, ${whenWord(plan.next.day, today)}.` : ''}`}</p>
       )}
-      {day === today && !studied && plan.next && plan.next.day !== today && (
+      {day === today && !studied && !work.length && plan.next && plan.next.day !== today && (
         <Link href={plan.next.href} className="pl-b2">Do it now</Link>
       )}
     </>

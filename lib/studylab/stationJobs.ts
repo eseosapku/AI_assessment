@@ -1,5 +1,6 @@
 // lib/studylab/stationJobs.ts
 import { db } from '@/lib/db'
+import { readyStation } from '@/lib/ready/content'
 import type { StationBundle } from './stationBundle'
 
 /**
@@ -119,6 +120,9 @@ const SUPERSEDED = 'superseded'
 
 /** Where this station's authoring stands, for this version only. */
 export async function authorState(spaceId: string, stepId: string, version: string): Promise<AuthorState> {
+  // A ready-made lesson's stations are written already: nothing to look up, nothing to write.
+  const ready = await readyStation(stepId, version)
+  if (ready) return { status: 'ready', done: [...PASSES], partial: {}, bundle: ready, retries: 0, lastFailure: {} }
   const { rows } = await db.query<{ id: string; pass: string; status: string; result_payload: Record<string, unknown> | null; error_message?: string | null }>(
     `SELECT id, input_payload->>'pass' AS pass, status, result_payload, error_message
        FROM ai_jobs

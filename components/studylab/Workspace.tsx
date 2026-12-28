@@ -8,6 +8,7 @@ import { Loader2, AlertCircle } from 'lucide-react'
 import type { LessonStageProps, CanvasEffects, LastAsk } from './trail/stageProps'
 import { useActiveTime } from './stage/useActiveTime'
 import { proveItTopics } from '@/lib/studylab/proveIt'
+import { fetchPart, partQuizPayload } from '@/lib/studylab/documents/quiz'
 import { toggleStepGroup, plainTitle, createImageCard } from '@/lib/studylab/actions'
 import { createFreeformBlock } from '@/lib/studylab/freeform'
 import { takeHomeworkImage, takeHomeworkText } from '@/lib/studylab/homeworkHandoff'
@@ -60,6 +61,8 @@ interface SpaceMeta {
   textbook_id: number | null
   topic_id: number | null
   subtopic_id: number | null
+  /** The part of the student's own notes it teaches. Null once the file is removed. */
+  part: { documentId: string; section: string } | null
 }
 
 const EMPTY_CANVAS: CanvasState = { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }
@@ -888,8 +891,15 @@ export default function Workspace({ id }: { id: string }) {
       // The lesson's own book and topic, as the Gap Map's "Quiz me" sends
       // them. With the title alone the score landed in a "Mastering ..."
       // group of its own and never moved the tile the student came from.
-      const quizPayload =
-        space?.textbook_id && space?.topic_id
+      const quizPayload: Record<string, unknown> =
+        space?.part && user?.id
+          ? // From their own notes: the quiz is on those pages and nothing else.
+            partQuizPayload(
+              await fetchPart(space.part.documentId, space.part.section, user.id),
+              { userId: user.id, className: user.class, points: proveItTopics(runRef.current, space.title) },
+              true,
+            )
+          : space?.textbook_id && space?.topic_id
           ? {
               user_id: user?.id,
               className: user?.class ?? undefined,
@@ -1108,6 +1118,7 @@ export default function Workspace({ id }: { id: string }) {
           textbook_id: Number(s.textbook_id) > 0 ? Number(s.textbook_id) : null,
           topic_id: Number(s.topic_id) > 0 ? Number(s.topic_id) : null,
           subtopic_id: Number(s.subtopic_id) > 0 ? Number(s.subtopic_id) : null,
+          part: s.document_id && s.document_section ? { documentId: String(s.document_id), section: String(s.document_section) } : null,
         })
         setCurrentStep(s.current_step || 0)
         const saved: CanvasState =

@@ -27,6 +27,13 @@ describe('chooseGroupLayout', () => {
     })
     expect(chooseGroupLayout(four)).toBe('rows')
   })
+  it('puts three or more bins two across for phrases, so the items stay on the card', () => {
+    const bins = (n: number) => spec(['A keyboard sends letters in'], {
+      groups: Array.from({ length: n }, (_, i) => ({ id: `g${i}`, label: `G${i}`, ordered: false })),
+      slots: Array.from({ length: n }, (_, i) => ({ id: `s${i}`, groupId: `g${i}`, x: i, y: 0, capacity: 1 })),
+    })
+    expect([2, 3, 4].map((n) => chooseGroupLayout(bins(n)))).toEqual(['rows', 'grid', 'grid'])
+  })
   it('leaves ordered groups alone', () => {
     const s = spec(['x'.repeat(40)], { groups: [{ id: 'a', label: 'A', ordered: true }, { id: 'b', label: 'B', ordered: false }] })
     expect(chooseGroupLayout(s)).toBe('columns')

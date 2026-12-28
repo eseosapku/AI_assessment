@@ -56,3 +56,25 @@ export async function sendPasswordResetOtp(to: string, otp: string): Promise<voi
     ].join(''),
   })
 }
+
+let pooled: ReturnType<typeof nodemailer.createTransport> | null = null
+
+/**
+ * An email from lib/mailer. The two List- headers are what puts "Unsubscribe"
+ * beside the sender's name in Gmail and Yahoo, and both ask for them.
+ */
+export async function sendEmail(mail: { to: string; subject: string; html: string; text: string; stopNow: string | null }): Promise<void> {
+  const config = smtpConfig()
+  if (!config) throw new Error('Email is not configured')
+  // One connection kept open for a whole round, instead of signing in for every email.
+  pooled ??= nodemailer.createTransport({ ...config, pool: true, maxConnections: 3, maxMessages: 50 } as Parameters<typeof nodemailer.createTransport>[0])
+  await pooled.sendMail({
+    from: { name: emailFromName(), address: emailFromAddress() },
+    ...(process.env.EMAIL_REPLY_TO?.trim() ? { replyTo: process.env.EMAIL_REPLY_TO.trim() } : {}),
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.text,
+    html: mail.html,
+    ...(mail.stopNow ? { headers: { 'List-Unsubscribe': `<${mail.stopNow}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}),
+  })
+}

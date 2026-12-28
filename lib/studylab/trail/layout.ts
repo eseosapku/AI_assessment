@@ -29,10 +29,10 @@ export const TITLE = { w: 900, h: 260 }
 
 const MAX_FOCUS_SCALE = 1.5
 /** A tall card comes down to fit the screen, but no further than it can be read. */
-const MIN_TALL_SCALE = 1.15
+const MIN_TALL_SCALE = 1
 /** However much Kana is saying, a card keeps this share of the room. */
 const MIN_CARD_ROOM = 0.5
-const CARD_GAP = 24
+export const CARD_GAP = 24
 const FILED_GAP = 16
 const COLUMN_SIZE = 3
 const ROW_SIZE = 4
@@ -43,7 +43,13 @@ const DETOUR_GAP = 80
 const TURN_REACH = 420
 const MARGIN = 40
 const KANA_W = 150
+/** How much room she takes standing up, at that width. */
+export const KANA_TALL = 176
+/** Beside the card her words sit closer under her: that column is the tallest thing on a short screen. */
+const BESIDE_TALL = 146
 const BUBBLE_MIN_W = 360
+/** Her column beside the card: she stands at its top with her words under her. */
+export const BESIDE_W = 320
 
 function placeAt(card: CardInput, w: number, role: CardPlace['role'], x = 0, y = 0, room?: number): CardPlace {
   const scale = w / card.natural.w
@@ -62,13 +68,13 @@ interface Contents {
   h: number
   cards: Record<string, CardPlace>
   links: { from: Point; to: Point }[]
-  speaker: { kana: Point; bubble: Rect; frame: Rect } | null
+  speaker: TrailWorld['speaker']
 }
 
 const centre = (r: Rect): Point => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 })
 
-/** A plot in use: what is finished down one side, the focus card beside it, the speaker above that. */
-function openContents(finished: CardInput[], filed: CardInput[], focus: CardInput | null, focusWidth: number, speaker: boolean, speakerH: number, focusRoom?: number): Contents {
+/** A plot in use: what is finished down one side, the focus card beside it, the speaker above that or, on a short screen, beside it. */
+function openContents(finished: CardInput[], filed: CardInput[], focus: CardInput | null, focusWidth: number, speaker: boolean, speakerH: number, focusRoom?: number, beside = false): Contents {
   const cards: Contents['cards'] = {}
   const side: { card: CardInput; w: number; role: CardPlace['role'] }[] = [
     ...finished.map((card) => ({ card, w: FINISHED_W, role: 'finished' as const })),
@@ -87,10 +93,10 @@ function openContents(finished: CardInput[], filed: CardInput[], focus: CardInpu
 
   const slotX = PAD + columns * (sideW + CARD_GAP)
   const showSpeaker = speaker && focus !== null
-  const strip = showSpeaker ? speakerH + CARD_GAP : 0
+  const strip = showSpeaker && !beside ? speakerH + CARD_GAP : 0
   const room = focusRoom === undefined ? undefined : Math.max(focusRoom - strip, focusRoom * MIN_CARD_ROOM)
   const focusW = focus ? focusWidthOf(focus, focusWidth, room) : focusWidth
-  const slotW = Math.max(focusW, speaker ? KANA_W + BUBBLE_MIN_W : 0)
+  const slotW = beside && speaker ? focusW + CARD_GAP + BESIDE_W : Math.max(focusW, speaker ? KANA_W + BUBBLE_MIN_W : 0)
   let slotH = strip
   if (focus) {
     cards[focus.id] = placeAt(focus, focusW, 'focus', slotX, PAD + strip, room)
@@ -104,9 +110,16 @@ function openContents(finished: CardInput[], filed: CardInput[], focus: CardInpu
   let spoken: Contents['speaker'] = null
   if (showSpeaker && focus) {
     const place = cards[focus.id]
-    const bubble = { x: slotX + KANA_W, y: PAD, w: slotW - KANA_W, h: speakerH }
-    const right = Math.max(bubble.x + bubble.w, place.x + place.w)
-    spoken = { kana: { x: slotX, y: PAD }, bubble, frame: { x: slotX, y: PAD, w: right - slotX, h: place.y + place.h - PAD } }
+    if (beside) {
+      const x = slotX + focusW + CARD_GAP
+      const h = Math.max(place.h, BESIDE_TALL + speakerH)
+      spoken = { kana: { x, y: PAD }, bubble: { x, y: PAD + BESIDE_TALL, w: BESIDE_W, h: speakerH }, frame: { x: slotX, y: PAD, w: slotW, h }, under: true }
+      slotH = Math.max(slotH, h)
+    } else {
+      const bubble = { x: slotX + KANA_W, y: PAD, w: slotW - KANA_W, h: speakerH }
+      const right = Math.max(bubble.x + bubble.w, place.x + place.w)
+      spoken = { kana: { x: slotX, y: PAD }, bubble, frame: { x: slotX, y: PAD, w: right - slotX, h: place.y + place.h - PAD } }
+    }
   }
 
   return {
@@ -140,8 +153,8 @@ function restingContents(filed: CardInput[]): Contents {
   }
 }
 
-function plotContents(p: PlotInput, focusWidth: number, speaker: boolean, speakerH: number, focusRoom?: number): Contents {
-  return p.focus || p.state === 'current' ? openContents(p.finished, p.filed, p.focus, focusWidth, speaker, speakerH, focusRoom) : restingContents([...p.finished, ...p.filed])
+function plotContents(p: PlotInput, focusWidth: number, speaker: boolean, speakerH: number, focusRoom?: number, beside?: boolean): Contents {
+  return p.focus || p.state === 'current' ? openContents(p.finished, p.filed, p.focus, focusWidth, speaker, speakerH, focusRoom, beside) : restingContents([...p.finished, ...p.filed])
 }
 
 /** Every `TILE_EVERY` along a path, clear of the plots at either end, two tones like the mark's squares. */
@@ -196,10 +209,10 @@ function branchPath(from: Point, to: Point, gapY: number): Point[] {
 }
 
 export function trailLayout(input: TrailLayoutInput): TrailWorld {
-  const { stations, detours, focusWidth, speaker, speakerH = SPEAKER_H, focusRoom, reopened } = input
+  const { stations, detours, focusWidth, speaker, speakerH = SPEAKER_H, focusRoom, beside, reopened } = input
   const n = stations.length
-  const contents = stations.map((s) => plotContents(s, focusWidth, speaker, speakerH, focusRoom))
-  const detourContents = detours.map((d) => (d.focus ? openContents([], d.filed, d.focus, focusWidth, speaker, speakerH, focusRoom) : restingContents(d.filed)))
+  const contents = stations.map((s) => plotContents(s, focusWidth, speaker, speakerH, focusRoom, beside))
+  const detourContents = detours.map((d) => (d.focus ? openContents([], d.filed, d.focus, focusWidth, speaker, speakerH, focusRoom, beside) : restingContents(d.filed)))
 
   const firstRow = n <= ONE_ROW_UP_TO ? n : Math.ceil(n / 2)
   const rows = [stations.map((_, i) => i).slice(0, firstRow), stations.map((_, i) => i).slice(firstRow)].filter((r) => r.length > 0)
@@ -300,7 +313,7 @@ export function trailLayout(input: TrailLayoutInput): TrailWorld {
   const settle = (c: Contents, at: Point) => {
     for (const [id, place] of Object.entries(c.cards)) cards[id] = shifted(place, at)
     for (const link of c.links) links.push({ from: shifted(link.from, at), to: shifted(link.to, at) })
-    if (c.speaker) spoken = { kana: shifted(c.speaker.kana, at), bubble: shifted(c.speaker.bubble, at), frame: shifted(c.speaker.frame, at) }
+    if (c.speaker) spoken = { ...c.speaker, kana: shifted(c.speaker.kana, at), bubble: shifted(c.speaker.bubble, at), frame: shifted(c.speaker.frame, at) }
   }
   contents.forEach((c, i) => settle(c, plots[i].rect))
   detourContents.forEach((c, i) => settle(c, detourRects[i]))

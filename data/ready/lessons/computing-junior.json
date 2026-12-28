@@ -1,0 +1,924 @@
+{
+ "id": "computing-junior",
+ "title": "How a computer works",
+ "subject": "ICT",
+ "steps": [
+  {
+   "title": "Input, processing and output",
+   "goal": "Sort what a computer does into input, processing, output and storage"
+  },
+  {
+   "title": "What the processor does",
+   "goal": "Describe how the CPU fetches, decodes and executes one instruction after another"
+  },
+  {
+   "title": "Memory and storage",
+   "goal": "Tell the difference between RAM, which is lost when the power goes off, and storage, which keeps files"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "1a50363ea5413f54",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch for what happens to the data in each job.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Sort each computer job into its category.",
+      "payload": {
+       "bins": [
+        {
+         "id": "input",
+         "label": "Input"
+        },
+        {
+         "id": "processing",
+         "label": "Processing"
+        },
+        {
+         "id": "output",
+         "label": "Output"
+        },
+        {
+         "id": "storage",
+         "label": "Storage"
+        }
+       ],
+       "items": [
+        {
+         "id": "typing",
+         "label": "Typing on a keyboard",
+         "binId": "input"
+        },
+        {
+         "id": "webcam",
+         "label": "A webcam capturing video",
+         "binId": "input"
+        },
+        {
+         "id": "adding",
+         "label": "The CPU adding two numbers",
+         "binId": "processing"
+        },
+        {
+         "id": "editing",
+         "label": "Editing a photo to change its size",
+         "binId": "processing"
+        },
+        {
+         "id": "monitor",
+         "label": "A monitor showing a web page",
+         "binId": "output"
+        },
+        {
+         "id": "printer",
+         "label": "A printer producing a document",
+         "binId": "output"
+        },
+        {
+         "id": "saving",
+         "label": "Saving an essay on an SSD",
+         "binId": "storage"
+        },
+        {
+         "id": "keeping",
+         "label": "A hard drive keeping photos for later",
+         "binId": "storage"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "typing": "input",
+        "webcam": "input",
+        "adding": "processing",
+        "editing": "processing",
+        "monitor": "output",
+        "printer": "output",
+        "saving": "storage",
+        "keeping": "storage"
+       }
+      },
+      "hints": [
+       "Ask whether data is entering the computer or being presented to someone.",
+       "Processing changes data; storage keeps it so it can be used again later."
+      ],
+      "reveal": "Input brings data in, processing works on it, output presents the result, and storage keeps data for later."
+     }
+    },
+    "intent": {
+     "goal": "Sort common computer jobs into input, processing, output and storage.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "The lesson is about classifying what a computer does, so the student decides only which category each job belongs to."
+    },
+    "hints": [
+     "Ask whether data is entering the computer or being presented to someone.",
+     "Processing changes data; storage keeps it so it can be used again later."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "That is the whole journey of data: it goes in, is changed, is shown and is kept.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "How a computer handles data",
+       "body": "A computer system handles data in four main ways. Input brings data in, processing changes or works on it, output presents a result, and storage keeps data so it can be used again. These stages can repeat: for example, you can open a saved photo, edit it, view the new version, and save it again.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-1-explore",
+       "part": "piece-adding"
+      }
+     ]
+    },
+    "helped": {
+     "say": "Processing changes data. Storage only keeps it, so you can use it again.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "How a computer handles data",
+       "body": "A computer system handles data in four main ways. Input brings data in, processing changes or works on it, output presents a result, and storage keeps data so it can be used again. These stages can repeat: for example, you can open a saved photo, edit it, view the new version, and save it again.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "concept",
+       "title": "Changing data or keeping it?",
+       "body": "Processing produces a changed version of data; storage keeps a copy for later. Editing a document is processing even before you save it, while saving the document is storage.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-1-explore",
+       "part": "piece-adding"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The completed sort groups each job by whether data enters, is changed, is presented, or is kept.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "concept",
+       "title": "The completed sort",
+       "body": "Typing on a keyboard and a webcam capturing video are input. The CPU adding two numbers and editing a photo are processing. A monitor showing a web page and a printer producing a document are output. Saving an essay on an SSD and a hard drive keeping photos are storage.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "How a computer handles data",
+       "body": "A computer system handles data in four main ways. Input brings data in, processing changes or works on it, output presents a result, and storage keeps data so it can be used again. These stages can repeat: for example, you can open a saved photo, edit it, view the new version, and save it again.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-1-explore",
+       "part": "piece-adding"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try it with some new jobs.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-practice",
+     "step": 1,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Sort each computer job into its category.",
+      "payload": {
+       "bins": [
+        {
+         "id": "input",
+         "label": "Input"
+        },
+        {
+         "id": "processing",
+         "label": "Processing"
+        },
+        {
+         "id": "output",
+         "label": "Output"
+        },
+        {
+         "id": "storage",
+         "label": "Storage"
+        }
+       ],
+       "items": [
+        {
+         "id": "scanning",
+         "label": "A scanner capturing a document",
+         "binId": "input"
+        },
+        {
+         "id": "microphone",
+         "label": "A microphone recording speech",
+         "binId": "input"
+        },
+        {
+         "id": "calculating",
+         "label": "The CPU calculating a total",
+         "binId": "processing"
+        },
+        {
+         "id": "filtering",
+         "label": "Software applying a filter to a photo",
+         "binId": "processing"
+        },
+        {
+         "id": "speakers",
+         "label": "Speakers playing music",
+         "binId": "output"
+        },
+        {
+         "id": "chart",
+         "label": "A screen displaying a chart",
+         "binId": "output"
+        },
+        {
+         "id": "backup",
+         "label": "Backing up files to an external drive",
+         "binId": "storage"
+        },
+        {
+         "id": "usb",
+         "label": "A USB drive keeping videos for later",
+         "binId": "storage"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "scanning": "input",
+        "microphone": "input",
+        "calculating": "processing",
+        "filtering": "processing",
+        "speakers": "output",
+        "chart": "output",
+        "backup": "storage",
+        "usb": "storage"
+       }
+      },
+      "hints": [
+       "Decide whether data is entering, being changed, being presented or being kept.",
+       "A result shown or played to someone is output; a copy kept for later is storage."
+      ],
+      "reveal": "Input captures data, processing changes it, output presents results, and storage keeps data for later."
+     }
+    },
+    "intent": {
+     "goal": "Classify computer jobs as input, processing, output or storage.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "The student decides what happens to the data in each job and places it in the matching category."
+    }
+   },
+   "check": {
+    "say": "Check how you sort each job.",
+    "questions": [
+     {
+      "id": "s1-check-mcq",
+      "format": "mcq",
+      "prompt": "Which computer job is processing?",
+      "options": [
+       "Saving a document on an SSD",
+       "Typing a sentence on a keyboard",
+       "Resizing a photo with software",
+       "Playing a sound through speakers"
+      ],
+      "answer": 2,
+      "explain": "Processing changes data, and resizing a photo changes its dimensions.",
+      "optionFeedback": [
+       "Saving keeps the document for later, so this is storage.",
+       "Typing sends data into the computer, so this is input.",
+       "Correct: the software changes the photo's data.",
+       "Speakers present sound to the user, so this is output."
+      ]
+     },
+     {
+      "id": "s1-check-fill",
+      "format": "fill",
+      "prompt": "Complete the sentence about computer jobs.",
+      "text": "___ brings data into a computer, ___ changes it, ___ presents results, and ___ keeps data for later.",
+      "tiles": [
+       "Output",
+       "Storage",
+       "Processing",
+       "Input",
+       "Electricity"
+      ],
+      "answer": [
+       "Input",
+       "Processing",
+       "Output",
+       "Storage"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "23d935ac474c7576",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Notice what the processor must do before it can carry out an instruction.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "sequence",
+      "prompt": "Put the processor's stages in the order they happen.",
+      "payload": {
+       "items": [
+        {
+         "id": "fetch",
+         "label": "Fetch the next instruction from memory"
+        },
+        {
+         "id": "decode",
+         "label": "Decode the instruction to work out what it means"
+        },
+        {
+         "id": "execute",
+         "label": "Execute the instruction"
+        }
+       ]
+      },
+      "success": {
+       "kind": "exactOrder",
+       "itemIds": [
+        "fetch",
+        "decode",
+        "execute"
+       ]
+      },
+      "hints": [
+       "The processor needs an instruction before it can work out what it means.",
+       "Carrying out the instruction comes after understanding it."
+      ],
+      "reveal": "The CPU repeats fetch, decode and execute, completing one instruction after another."
+     }
+    },
+    "intent": {
+     "goal": "Put the stages of the processor's instruction cycle into the correct order.",
+     "isolates": "order",
+     "apparatus": "sequence",
+     "why": "The CPU's work is a repeated process, so arranging its stages isolates the order in which they happen."
+    },
+    "hints": [
+     "The processor needs an instruction before it can work out what it means.",
+     "Carrying out the instruction comes after understanding it."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "That is the fetch–decode–execute cycle. The processor repeats it for every instruction.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The fetch–decode–execute cycle",
+       "body": "The processor, or CPU (central processing unit), repeats the fetch–decode–execute cycle to run instructions one after another. For example, with an ADD instruction, it brings the instruction from memory, works out that addition is required, and then carries out the addition.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-fetch"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The sequence forms the fetch–decode–execute cycle; decoding is the stage where the CPU works out what the fetched instruction means.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The fetch–decode–execute cycle",
+       "body": "The processor, or CPU (central processing unit), repeats the fetch–decode–execute cycle to run instructions one after another. For example, with an ADD instruction, it brings the instruction from memory, works out that addition is required, and then carries out the addition.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "Decode: work out the meaning",
+       "body": "During decoding, the CPU identifies the operation and the data it needs. For example, it recognises an ADD instruction as a request to perform addition before that addition is executed.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-fetch"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The completed sequence demonstrates the fetch–decode–execute cycle, which the CPU repeats to run a program.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "worked",
+       "title": "The cycle in action",
+       "steps": [
+        "Fetch: the CPU takes the next instruction from memory.",
+        "Decode: it works out what that instruction means.",
+        "Execute: it carries out the instruction.",
+        "The cycle repeats with the following instruction."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The fetch–decode–execute cycle",
+       "body": "The processor, or CPU (central processing unit), repeats the fetch–decode–execute cycle to run instructions one after another. For example, with an ADD instruction, it brings the instruction from memory, works out that addition is required, and then carries out the addition.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-fetch"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now trace the same cycle for one addition instruction.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "sequence",
+      "prompt": "Put the processor's stages in order for an ADD instruction.",
+      "payload": {
+       "items": [
+        {
+         "id": "fetch-add",
+         "label": "Fetch the ADD instruction from memory"
+        },
+        {
+         "id": "decode-add",
+         "label": "Decode the instruction to work out that it means add"
+        },
+        {
+         "id": "execute-add",
+         "label": "Execute the instruction to carry out the addition"
+        }
+       ]
+      },
+      "success": {
+       "kind": "exactOrder",
+       "itemIds": [
+        "fetch-add",
+        "decode-add",
+        "execute-add"
+       ]
+      },
+      "hints": [
+       "The processor must bring in the instruction before it can interpret it.",
+       "The addition is carried out only after its meaning is known."
+      ],
+      "reveal": "Even for a specific ADD instruction, the CPU fetches, decodes and then executes it."
+     }
+    },
+    "intent": {
+     "goal": "Order fetch, decode and execute for a specific addition instruction.",
+     "isolates": "order",
+     "apparatus": "sequence",
+     "why": "The student applies the same processor cycle to a concrete instruction by changing only the order of its stages."
+    }
+   },
+   "check": {
+    "say": "Check what each processor stage does.",
+    "questions": [
+     {
+      "id": "s2-check-decode",
+      "format": "mcq",
+      "prompt": "What does the CPU do during the decode stage?",
+      "options": [
+       "It works out what the instruction means.",
+       "It brings the next instruction from memory.",
+       "It carries out the instruction's operation.",
+       "It saves the instruction permanently to storage."
+      ],
+      "answer": 0,
+      "explain": "Decoding interprets the instruction so the CPU knows which operation to execute.",
+      "optionFeedback": [
+       "Correct: decoding works out the instruction's meaning and the operation required.",
+       "That describes fetch, which happens before the instruction is interpreted.",
+       "That describes execute, which happens after the instruction has been decoded.",
+       "Decoding interprets an instruction; it does not save it permanently."
+      ]
+     },
+     {
+      "id": "s2-check-stage-words",
+      "format": "fill",
+      "prompt": "Complete the sentence about the processor cycle.",
+      "text": "During ___, the CPU works out what an instruction means; during ___, it carries out the operation.",
+      "tiles": [
+       "fetch",
+       "execute",
+       "decode",
+       "storage"
+      ],
+      "answer": [
+       "decode",
+       "execute"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "e2b65b1e9ad92710",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch for what survives when the computer is switched off.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "compare",
+      "prompt": "Place each feature with RAM, storage, or both.",
+      "payload": {
+       "sets": [
+        {
+         "id": "left",
+         "label": "RAM"
+        },
+        {
+         "id": "right",
+         "label": "Storage"
+        }
+       ],
+       "items": [
+        {
+         "id": "open",
+         "label": "Holds the apps and documents currently open",
+         "belongs": "left"
+        },
+        {
+         "id": "lost",
+         "label": "Loses its contents when the power goes off",
+         "belongs": "left"
+        },
+        {
+         "id": "saved",
+         "label": "Keeps saved files after shutdown",
+         "belongs": "right"
+        },
+        {
+         "id": "later",
+         "label": "Holds photos and documents until you delete them",
+         "belongs": "right"
+        },
+        {
+         "id": "gb",
+         "label": "Its capacity can be measured in gigabytes",
+         "belongs": "both"
+        },
+        {
+         "id": "full",
+         "label": "It can fill up",
+         "belongs": "both"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "open": "left",
+        "lost": "left",
+        "saved": "right",
+        "later": "right",
+        "gb": "both",
+        "full": "both"
+       }
+      },
+      "hints": [
+       "Think about an unsaved document during a power cut.",
+       "Both RAM and storage have a capacity, but only one keeps files for later."
+      ],
+      "reveal": "RAM is temporary working memory and is cleared when power is lost; storage keeps saved files even when the computer is off."
+     }
+    },
+    "intent": {
+     "goal": "Distinguish RAM's temporary working space from storage's long-term file keeping.",
+     "isolates": "membership",
+     "apparatus": "compare",
+     "why": "The two kinds of memory have distinct features and a few shared ones, so placing each feature in a Venn makes their difference visible."
+    },
+    "hints": [
+     "Think about an unsaved document during a power cut.",
+     "Both RAM and storage have a capacity, but only one keeps files for later."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "RAM holds what you are using now, and storage keeps your files. So save your work before you switch off.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "RAM is temporary; storage keeps files",
+       "body": "[[RAM|Random access memory, the computer's temporary working space.]] holds the apps and documents currently open, while [[storage|A device such as an SSD or hard drive that keeps data for later.]] keeps saved files after shutdown. Both have a capacity and can fill up. When you edit a document, save it so your changes move from temporary working memory into storage.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "piece-lost"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The power test is the key: RAM clears, but files already saved to storage remain.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "RAM is temporary; storage keeps files",
+       "body": "[[RAM|Random access memory, the computer's temporary working space.]] holds the apps and documents currently open, while [[storage|A device such as an SSD or hard drive that keeps data for later.]] keeps saved files after shutdown. Both have a capacity and can fill up. When you edit a document, save it so your changes move from temporary working memory into storage.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "concept",
+       "title": "Use the power test",
+       "body": "Imagine a power cut while you are writing a document. Unsaved changes held in RAM disappear, but a copy already saved to storage remains available when the computer starts again.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "piece-lost"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is the completed sort: the power test separates temporary RAM from lasting storage.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "concept",
+       "title": "What the completed sort shows",
+       "body": "RAM holds currently open apps and documents and loses its contents without power. Storage keeps saved files, photos and documents for later. Both can be measured in gigabytes and can fill up.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "RAM is temporary; storage keeps files",
+       "body": "[[RAM|Random access memory, the computer's temporary working space.]] holds the apps and documents currently open, while [[storage|A device such as an SSD or hard drive that keeps data for later.]] keeps saved files after shutdown. Both have a capacity and can fill up. When you edit a document, save it so your changes move from temporary working memory into storage.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "piece-lost"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try it again with some new clues.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-practice",
+     "step": 3,
+     "spec": {
+      "pattern": "compare",
+      "prompt": "Place each feature with RAM, storage, or both.",
+      "payload": {
+       "sets": [
+        {
+         "id": "left",
+         "label": "RAM"
+        },
+        {
+         "id": "right",
+         "label": "Storage"
+        }
+       ],
+       "items": [
+        {
+         "id": "browser",
+         "label": "Holds the web browser you currently have open",
+         "belongs": "left"
+        },
+        {
+         "id": "unsaved",
+         "label": "Unsaved work here disappears during a power cut",
+         "belongs": "left"
+        },
+        {
+         "id": "photo",
+         "label": "Keeps a photo saved last year",
+         "belongs": "right"
+        },
+        {
+         "id": "game",
+         "label": "Keeps an installed game ready for next week",
+         "belongs": "right"
+        },
+        {
+         "id": "capacity",
+         "label": "Its capacity can be measured in gigabytes",
+         "belongs": "both"
+        },
+        {
+         "id": "space",
+         "label": "It can run out of space",
+         "belongs": "both"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "browser": "left",
+        "unsaved": "left",
+        "photo": "right",
+        "game": "right",
+        "capacity": "both",
+        "space": "both"
+       }
+      },
+      "hints": [
+       "Separate what is open now from what has been saved for later.",
+       "Both have limited capacity, but only one keeps its contents without power."
+      ],
+      "reveal": "RAM holds current work and is cleared without power; storage keeps saved files and programs after shutdown."
+     }
+    },
+    "intent": {
+     "goal": "Distinguish RAM from storage by deciding where each feature belongs.",
+     "isolates": "membership",
+     "apparatus": "compare",
+     "why": "The overlapping zones let the student separate temporary working memory, permanent file keeping, and features shared by both."
+    }
+   },
+   "check": {
+    "say": "Now check what survives a shutdown.",
+    "questions": [
+     {
+      "id": "s3-check-power",
+      "format": "mcq",
+      "prompt": "A student saves an essay, then types more without saving. The power suddenly goes off. What remains after restart?",
+      "options": [
+       "The whole essay is lost because storage is cleared without power.",
+       "The saved essay remains, but the unsaved additions are lost.",
+       "Nothing is lost because RAM keeps current work after shutdown.",
+       "The saved essay is lost, but the unsaved additions remain."
+      ],
+      "answer": 1,
+      "explain": "The saved copy is in storage, while the newer unsaved work was only in RAM.",
+      "optionFeedback": [
+       "This treats storage like temporary memory; saved files survive shutdown.",
+       "Correct: storage keeps the saved copy, while RAM loses the unsaved additions.",
+       "This assumes RAM keeps its contents without power, but it does not.",
+       "This reverses the two roles: saved files survive, not unsaved work."
+      ]
+     },
+     {
+      "id": "s3-check-fill",
+      "format": "fill",
+      "prompt": "Complete the sentence.",
+      "text": "___ holds what is currently open and loses it without power; ___ keeps saved files after shutdown.",
+      "tiles": [
+       "Processor",
+       "Storage",
+       "RAM"
+      ],
+      "answer": [
+       "RAM",
+       "Storage"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

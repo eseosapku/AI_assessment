@@ -18,6 +18,7 @@ import { addDays, dayKey, longDay, whenWord } from '@/lib/study-days'
 import { buildPlan, MAX_SUBJECTS, planLineParts, type PlanSettings } from '@/lib/study-plan'
 import { CURRICULUM_REGISTRY, getCurriculumMeta } from '@/lib/curriculum-registry'
 import { classLabel, type ClassChoice } from '@/lib/student-class'
+import { firstQuizHref, readyQuizIn } from '@/lib/ready'
 import { completeOnboarding } from '@/lib/onboarding'
 import { DEFAULT_SETTINGS } from '@/lib/practice/paper'
 import type { PracticeBook } from '@/app/api/practice/catalog/route'
@@ -236,6 +237,10 @@ export default function WelcomeFlow() {
     router.replace(to)
   }
 
+  // Some chapters have a first quiz written already: it opens at once, where a new one takes a minute.
+  const ready = book ? readyQuizIn(books.data.filter((b) => subjectKey(b.subject) === subjectKey(book.subject)).map((b) => b.id)) : null
+  const firstQuiz = ready ? firstQuizHref(ready.topicId) : `/practice?spread=${book?.id}`
+
   const off = !book || !!leaving
 
   return (
@@ -333,12 +338,12 @@ export default function WelcomeFlow() {
                 type="button"
                 className={s.door}
                 onClick={() => {
-                  if (plan && settings && !leaving) void go(`/practice?spread=${book.id}`, 'plan', true, settings)
+                  if (plan && settings && !leaving) void go(firstQuiz, 'plan', true, settings)
                 }}
                 aria-disabled={!plan || !!leaving || undefined}
                 aria-busy={leaving === 'plan'}
               >
-                Start with a {bookName(book)} check <small>{CHECK_QUESTIONS} questions</small>
+                Start with a {bookName(book)} {ready ? 'quiz' : 'check'} <small>{CHECK_QUESTIONS} questions</small>
               </button>
               <button type="button" className={s.door2} onClick={() => turn('class')} disabled={!!leaving}>
                 Back
@@ -350,7 +355,7 @@ export default function WelcomeFlow() {
               </p>
             ) : (
               <p className={s.fine}>
-                The check finds which {unitWord}s need work, and your plan moves those to the front. You can change it any time.
+                {ready ? `Your first quiz is on ${ready.title.charAt(0).toLowerCase()}${ready.title.slice(1)}. After it, your plan moves what you got wrong to the front. You can change it any time.` : <>The check finds which {unitWord}s need work, and your plan moves those to the front. You can change it any time.</>}
               </p>
             )}
           </section>
@@ -487,7 +492,7 @@ export default function WelcomeFlow() {
                 type="button"
                 className={s.door2}
                 onClick={() => {
-                  if (!off && book) void go(`/practice?spread=${book.id}`, 'check', true)
+                  if (!off && book) void go(firstQuiz, 'check', true)
                 }}
                 aria-disabled={off || undefined}
                 aria-busy={leaving === 'check'}

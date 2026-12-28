@@ -26,6 +26,19 @@ type SubscriptionContextValue = {
 
 const defaultSnapshot = buildSubscriptionSnapshot(null)
 
+/** Counted once for each student, for the new-student view in admin. Nothing waits for it. */
+function noteFirstPaywall(user: { id: string; role?: string | null } | null | undefined) {
+  if (!user?.id || user.role !== 'student') return
+  const key = `ss-first-paywall:${user.id}`
+  try {
+    if (localStorage.getItem(key)) return
+    localStorage.setItem(key, '1')
+  } catch {
+    // Private browsing: the server keeps only the first anyway.
+  }
+  void fetch('/api/user/first', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: user.id, step: 'paywall' }), keepalive: true }).catch(() => {})
+}
+
 const SubscriptionContext = createContext<SubscriptionContextValue>({
   snapshot: defaultSnapshot,
   loading: false,
@@ -84,7 +97,8 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
 
   const openPaywall = useCallback((reason: PaywallReason = 'plan', about?: { topic?: string }) => {
     setSheet({ reason, topic: about?.topic })
-  }, [])
+    noteFirstPaywall(user)
+  }, [user])
 
   const closePaywall = useCallback(() => setSheet(null), [])
 

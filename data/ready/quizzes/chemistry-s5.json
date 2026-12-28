@@ -1,0 +1,186 @@
+{
+ "id": "chemistry-s5",
+ "grade": 11,
+ "subject": "Chemistry",
+ "title": "Alkanes",
+ "textbook_id": 56,
+ "topic_ids": [
+  613
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "topic_id": 613,
+   "topic_label": "Alkanes",
+   "id": 1,
+   "question": "What is the general formula of the alkanes?",
+   "options": [
+    "$\\text{C}_n\\text{H}_{2n-2}$",
+    "$\\text{C}_n\\text{H}_{n+2}$",
+    "$\\text{C}_n\\text{H}_{2n}$",
+    "$\\text{C}_n\\text{H}_{2n+2}$"
+   ],
+   "correct_answer": 3,
+   "explanation": "Alkanes have only single bonds, so they hold as many hydrogen atoms as possible: $\\text{C}_n\\text{H}_{2n+2}$. Methane is $\\text{CH}_4$ and ethane is $\\text{C}_2\\text{H}_6$. $\\text{C}_n\\text{H}_{2n}$ is for alkenes and $\\text{C}_n\\text{H}_{2n-2}$ is for alkynes.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 613,
+   "topic_label": "Alkanes",
+   "id": 2,
+   "question": "Which of these alkanes has the highest boiling point?",
+   "options": [
+    "Ethane",
+    "Butane",
+    "Pentane",
+    "Propane"
+   ],
+   "correct_answer": 2,
+   "explanation": "Longer molecules have stronger London forces between them, so more energy is needed to separate them. Pentane has five carbon atoms, the most of the four, so it boils at the highest temperature.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 613,
+   "topic_label": "Alkanes",
+   "id": 3,
+   "question": "What forces act between the molecules of an alkane?",
+   "options": [
+    "London dispersion forces",
+    "Ionic bonds",
+    "Hydrogen bonds",
+    "Covalent bonds"
+   ],
+   "correct_answer": 0,
+   "explanation": "Alkane molecules are non-polar, so only the weak London forces act between them. Hydrogen bonds need H joined to N, O or F. Covalent bonds hold the atoms together inside each molecule, not one molecule to another.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 613,
+   "topic_label": "Alkanes",
+   "id": 4,
+   "question": "What is the IUPAC name of $\\text{CH}_3\\text{CH}(\\text{CH}_3)\\text{CH}_2\\text{CH}_3$?",
+   "options": [
+    "2-methylpentane",
+    "2-methylbutane",
+    "Pentane",
+    "3-methylbutane"
+   ],
+   "correct_answer": 1,
+   "explanation": "The longest chain has 4 carbon atoms, so the name ends in butane. The methyl group is on carbon 2 when you number from the nearer end. Numbering from the other end gives 3, but the lowest number must be used.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 613,
+   "topic_label": "Alkanes",
+   "id": 5,
+   "question": "Which pair are structural isomers of each other?",
+   "options": [
+    "Ethane and propane",
+    "Pentane and 2-methylbutane",
+    "Butane and pentane",
+    "Propane and 2-methylpropane"
+   ],
+   "correct_answer": 1,
+   "explanation": "Isomers have the same molecular formula but a different structure. Pentane and 2-methylbutane are both $\\text{C}_5\\text{H}_{12}$. In each of the other pairs the number of carbon atoms is different.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 613,
+   "topic_label": "Alkanes",
+   "id": 6,
+   "question": "What is made when an alkane burns in plenty of oxygen?",
+   "options": [
+    "Carbon dioxide and hydrogen",
+    "Carbon monoxide and water",
+    "Carbon and hydrogen",
+    "Carbon dioxide and water"
+   ],
+   "correct_answer": 3,
+   "explanation": "In complete combustion all the carbon becomes $\\text{CO}_2$ and all the hydrogen becomes $\\text{H}_2\\text{O}$. Carbon monoxide, which is poisonous, and soot form when there is not enough oxygen.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2469,
+   "topic_id": 613,
+   "topic_label": "Preparation of alkanes",
+   "id": 7,
+   "question": "What type of reaction happens between methane and chlorine in ultraviolet light?",
+   "options": [
+    "Free-radical substitution",
+    "Electrophilic addition",
+    "Elimination",
+    "Nucleophilic substitution"
+   ],
+   "correct_answer": 0,
+   "explanation": "Ultraviolet light splits $\\text{Cl}_2$ into chlorine radicals. These replace hydrogen atoms one at a time, giving $\\text{CH}_3\\text{Cl}$ and $\\text{HCl}$. Methane has no double bond, so nothing can be added to it.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2469,
+   "topic_id": 613,
+   "topic_label": "Preparation of alkanes",
+   "id": 8,
+   "question": "In industry, long alkanes are broken into shorter alkanes and alkenes. What is this process called?",
+   "options": [
+    "Fractional distillation",
+    "Polymerisation",
+    "Cracking",
+    "Hydrogenation"
+   ],
+   "correct_answer": 2,
+   "explanation": "Cracking uses heat, and often a catalyst, to break long molecules into shorter, more useful ones. Fractional distillation only separates molecules by boiling point. Polymerisation does the opposite of cracking and joins small molecules together.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 613,
+   "topic_label": "Alkanes",
+   "id": 9,
+   "question": "How many moles of oxygen are needed to burn one mole of propane, $\\text{C}_3\\text{H}_8$, completely?",
+   "options": [
+    "3",
+    "10",
+    "5",
+    "4"
+   ],
+   "correct_answer": 2,
+   "explanation": "The balanced equation is $\\text{C}_3\\text{H}_8 + 5\\text{O}_2 \\rightarrow 3\\text{CO}_2 + 4\\text{H}_2\\text{O}$. The right side has $6 + 4 = 10$ oxygen atoms, which is 5 molecules of $\\text{O}_2$. The answers 3 and 4 are the moles of carbon dioxide and water.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2469,
+   "topic_id": 613,
+   "topic_label": "Preparation of alkanes",
+   "id": 10,
+   "question": "Chloroethane is heated with sodium in dry ether (the Wurtz reaction). Which alkane forms?",
+   "options": [
+    "Propane",
+    "Butane",
+    "Ethane",
+    "Methane"
+   ],
+   "correct_answer": 1,
+   "explanation": "In the Wurtz reaction two alkyl groups join together: $2\\text{C}_2\\text{H}_5\\text{Cl} + 2\\text{Na} \\rightarrow \\text{C}_4\\text{H}_{10} + 2\\text{NaCl}$. Two groups of 2 carbon atoms give a chain of 4, which is butane.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

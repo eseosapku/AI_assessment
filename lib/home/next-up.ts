@@ -197,7 +197,7 @@ function homeworkItem(w: HomeWork, now: Date, chapters: readonly HomeChapter[]):
   const subject = (w.subject ?? '').trim()
   return {
     kind: 'homework',
-    kicker: `Due ${dueWords(w.dueAt, now.getTime()) ?? 'soon'}`,
+    kicker: w.dueAt ? `Due ${dueWords(w.dueAt, now.getTime()) ?? 'soon'}` : 'Homework',
     title: w.title,
     meta: [w.classroom || subject, 'set by your teacher'].filter(Boolean).join(' · '),
     segs: null,
@@ -251,12 +251,14 @@ function gapItem(g: HomeGap): ResumeItem {
 
 /**
  * The one thing to pick up, in this order: a paused quiz, then homework due
- * within 48 hours (soonest first), then Recall cards due, then the lowest gap.
+ * within 48 hours or laid on today by the study plan (soonest first), then Recall cards due, then the lowest gap.
  * Null when none of them applies.
  */
 export function pickResume(input: {
   paused: PausedQuiz | null
   homework: readonly HomeWork[]
+  /** Homework the study plan has for today (lib/plan-work.ts). */
+  onToday?: readonly string[]
   recallDue: number
   gaps: readonly HomeGap[]
   now: Date
@@ -267,7 +269,8 @@ export function pickResume(input: {
   const chapters = input.chapters ?? []
   const p = input.paused ? pausedItem(input.paused, now, chapters) : null
   if (p) return p
-  const soon = input.homework.filter((w) => dueSoon(w, now)).sort((a, b) => time(a.dueAt) - time(b.dueAt))
+  const planned = new Set(input.onToday ?? [])
+  const soon = input.homework.filter((w) => dueSoon(w, now) || planned.has(w.id)).sort((a, b) => (time(a.dueAt) || Infinity) - (time(b.dueAt) || Infinity) || 0)
   if (soon[0]) return homeworkItem(soon[0], now, chapters)
   if (input.recallDue > 0) return recallItem(input.recallDue)
   const g = byScore(input.gaps)[0]

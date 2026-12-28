@@ -1,0 +1,186 @@
+{
+ "id": "physics-s6",
+ "grade": 12,
+ "subject": "Physics",
+ "title": "Sound waves",
+ "textbook_id": 183,
+ "topic_ids": [
+  1918
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 1,
+   "question": "A loudspeaker emits a sound wave of frequency $850\\ \\text{Hz}$ through air, where the speed of sound is $340\\ \\text{m s}^{-1}$. Calculate the wavelength of the sound.",
+   "options": [
+    "$0.40\\ \\text{m}$",
+    "$400\\ \\text{m}$",
+    "$289000\\ \\text{m}$",
+    "$2.50\\ \\text{m}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "The wavelength is $0.40\\ \\text{m}$ because the wave equation links speed, frequency and wavelength by $v=f\\lambda$. Rearranging gives $\\lambda=\\frac{v}{f}$, so $\\lambda=\\frac{340}{850}=0.40\\ \\text{m}$. The value $2.50\\ \\text{m}$ comes from dividing frequency by speed, which reverses the required relationship and would give incorrect units. The value $400\\ \\text{m}$ suggests treating the decimal result as though it were expressed in millimetres; $0.40\\ \\text{m}$ is actually $400\\ \\text{mm}$, not $400\\ \\text{m}$. The value $289000\\ \\text{m}$ results from multiplying speed by frequency, but that calculation gives $f v$, not wavelength. A high-frequency sound in air has a relatively short wavelength, so the calculated result is physically reasonable.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 2,
+   "question": "A ship sends an ultrasound pulse vertically downwards and receives the echo from the seabed $0.12\\ \\text{s}$ later. The speed of sound in seawater is $1500\\ \\text{m s}^{-1}$. Calculate the depth of the seabed below the ship.",
+   "options": [
+    "$45\\ \\text{m}$",
+    "$125\\ \\text{m}$",
+    "$90\\ \\text{m}$",
+    "$180\\ \\text{m}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "The seabed is $90\\ \\text{m}$ below the ship. During $0.12\\ \\text{s}$, the pulse travels down to the seabed and back, so the total distance is $vt=1500\\times0.12=180\\ \\text{m}$. The depth is half of this distance: $d=\\frac{180}{2}=90\\ \\text{m}$. The value $180\\ \\text{m}$ is the complete round-trip distance and forgets that the pulse crosses the water depth twice. The value $45\\ \\text{m}$ results from dividing the correct depth by two again, which has no physical basis. The value $125\\ \\text{m}$ comes from incorrectly dividing the wave speed by the measured time. Echo calculations require both the pulse speed and the two-way nature of its journey.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 3,
+   "question": "Two sounds are shown on the same oscilloscope. Sound A has a period of 2.0 ms and an amplitude of 3.0 V. Sound B has a period of 4.0 ms and an amplitude of 5.0 V. How do they compare?",
+   "options": [
+    "B has the higher pitch and A is louder",
+    "A has the higher pitch and B is louder",
+    "A has the higher pitch and A is louder",
+    "B has the higher pitch and B is louder"
+   ],
+   "correct_answer": 1,
+   "explanation": "Pitch depends on frequency, $f = \\frac{1}{T}$. A is at $\\frac{1}{0.0020} = 500$ Hz and B is at $\\frac{1}{0.0040} = 250$ Hz, so A has the higher pitch. Loudness depends on amplitude, so B is louder. A longer period means a lower pitch, not a higher one.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 4,
+   "question": "Two tuning forks of 256 Hz and 260 Hz are sounded together. What is the beat frequency?",
+   "options": [
+    "4 Hz",
+    "258 Hz",
+    "2 Hz",
+    "516 Hz"
+   ],
+   "correct_answer": 0,
+   "explanation": "The beat frequency is the difference between the two frequencies: 260 − 256 = 4 Hz. You hear the sound get loud and soft 4 times each second. The pitch you hear is close to the average, 258 Hz, but that is not the beat frequency. The answer 516 Hz adds them.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 5,
+   "question": "A sound wave of frequency $500\\ \\text{Hz}$ passes from air into water. Its speed changes from $340\\ \\text{m s}^{-1}$ in air to $1500\\ \\text{m s}^{-1}$ in water. Predict its frequency and wavelength in water.",
+   "options": [
+    "Frequency $2206\\ \\text{Hz}$ and wavelength $3.0\\ \\text{m}$",
+    "Frequency $500\\ \\text{Hz}$ and wavelength $3.0\\ \\text{m}$",
+    "Frequency $500\\ \\text{Hz}$ and wavelength $0.68\\ \\text{m}$",
+    "Frequency $500\\ \\text{Hz}$ and wavelength $4.41\\ \\text{m}$"
+   ],
+   "correct_answer": 1,
+   "explanation": "The frequency remains $500\\ \\text{Hz}$ because the source determines how many oscillations occur each second, and this does not change at the boundary. In water, $\\lambda=\\frac{v}{f}=\\frac{1500}{500}=3.0\\ \\text{m}$. The wavelength of $0.68\\ \\text{m}$ is the original wavelength in air, $\\frac{340}{500}$, so it fails to account for the increased speed. A frequency of $2206\\ \\text{Hz}$ incorrectly assumes that frequency increases in direct proportion to wave speed; instead, wavelength increases. The value $4.41\\ \\text{m}$ comes from dividing speed by the original wavelength rather than by frequency, which mixes quantities from the wrong wave equation. Thus, only unchanged frequency with a $3.0\\ \\text{m}$ wavelength is consistent.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 6,
+   "question": "A tube closed at one end first resonates when its air column is 16 cm long. What is the wavelength of the sound? Ignore the end correction.",
+   "options": [
+    "16 cm",
+    "4 cm",
+    "64 cm",
+    "32 cm"
+   ],
+   "correct_answer": 2,
+   "explanation": "At the first resonance the closed tube holds a quarter of a wavelength, with a node at the closed end and an antinode at the open end. So $\\lambda = 4 \\times 16 = 64$ cm. The answer 32 cm would be right for a pipe open at both ends, which holds half a wavelength.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 7,
+   "question": "A pipe is closed at one end and has a fundamental frequency of 150 Hz. What is the next frequency at which it resonates?",
+   "options": [
+    "600 Hz",
+    "225 Hz",
+    "450 Hz",
+    "300 Hz"
+   ],
+   "correct_answer": 2,
+   "explanation": "A pipe closed at one end gives only the odd harmonics: 1, 3, 5 and so on. The next one after 150 Hz is 3 × 150 = 450 Hz. The answers 300 Hz and 600 Hz are even multiples. An open pipe gives those, but a closed pipe cannot.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 8,
+   "question": "In a resonance-tube experiment, a $512\\ \\text{Hz}$ tuning fork produces resonance when the air-column lengths are $0.165\\ \\text{m}$ and $0.505\\ \\text{m}$. The difference between successive resonance lengths is $\\frac{\\lambda}{2}$. Use these readings to calculate the speed of sound in air.",
+   "options": [
+    "$348\\ \\text{m s}^{-1}$",
+    "$174\\ \\text{m s}^{-1}$",
+    "$512\\ \\text{m s}^{-1}$",
+    "$696\\ \\text{m s}^{-1}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "The speed is approximately $348\\ \\text{m s}^{-1}$. The difference between successive resonance lengths is $0.505-0.165=0.340\\ \\text{m}$, which equals $\\frac{\\lambda}{2}$. Therefore, $\\lambda=2\\times0.340=0.680\\ \\text{m}$. Using $v=f\\lambda$ gives $v=512\\times0.680=348.16\\ \\text{m s}^{-1}$, or $348\\ \\text{m s}^{-1}$ to three significant figures. The value $174\\ \\text{m s}^{-1}$ uses $0.340\\ \\text{m}$ as the full wavelength instead of doubling it. The value $512\\ \\text{m s}^{-1}$ merely repeats the frequency and supplies no valid speed calculation. The value $696\\ \\text{m s}^{-1}$ doubles the correct result, usually by applying the wavelength factor twice. Using two resonances also reduces reliance on the uncertain end correction.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1918,
+   "topic_label": "Sound Waves",
+   "id": 9,
+   "question": "At a point near a machine, the sound intensity is $1.0\\times10^{-6}\\ \\text{W m}^{-2}$. Using $L=10\\log_{10}\\left(\\frac{I}{I_0}\\right)$, where $I_0=1.0\\times10^{-12}\\ \\text{W m}^{-2}$, calculate the sound intensity level.",
+   "options": [
+    "$6\\ \\text{dB}$",
+    "$120\\ \\text{dB}$",
+    "$-60\\ \\text{dB}$",
+    "$60\\ \\text{dB}$"
+   ],
+   "correct_answer": 3,
+   "explanation": "The sound intensity level is $60\\ \\text{dB}$. First divide the intensity by the reference intensity: $\\frac{I}{I_0}=\\frac{10^{-6}}{10^{-12}}=10^6$. Therefore, $L=10\\log_{10}(10^6)=10\\times6=60\\ \\text{dB}$. The value $6\\ \\text{dB}$ uses only the logarithm and omits the required multiplication by ten. The value $-60\\ \\text{dB}$ has the wrong sign; a negative level would occur for an intensity below $I_0$, but this intensity is one million times greater than the reference. The value $120\\ \\text{dB}$ would correspond to an intensity ratio of $10^{12}$, not $10^6$. The decibel scale is logarithmic, so each factor of ten in intensity adds $10\\ \\text{dB}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 9720,
+   "topic_id": 1918,
+   "topic_label": "Applications of Sound Waves",
+   "id": 10,
+   "question": "Look at the photograph. Which physical principle allows this ultrasound scan to give the blood velocity readings of 32.3 cm/s and 94.7 cm/s?",
+   "options": [
+    "Total internal reflection of ultrasound inside the vessel wall",
+    "Diffraction of ultrasound around the red blood cells",
+    "Interference between ultrasound and the heartbeat's sound waves",
+    "The Doppler effect: echoes from moving red blood cells change frequency"
+   ],
+   "correct_answer": 3,
+   "explanation": "Ultrasound reflected from moving red blood cells returns with a shifted frequency, the Doppler effect, and the shift gives the velocity. Total internal reflection does not measure speed. Diffraction does not give velocity. Interference with heartbeat sound is not involved, since the heart's sound is not used in the measurement.",
+   "image_url": "/textbook-images/rwanda/183/page329-embedded-0.png",
+   "image_alt": "A Doppler ultrasound image of a blood vessel. At the top is a grayscale B-mode image of a vessel with a thick black arrow pointing to the vessel and a sloped line (the Doppler beam) crossing it with a small gate marker. Below it is a spectral waveform trace with repeated sharp upward spikes, shown in the correct orientation. Two velocity readings are printed at the bottom left: 94.7 cm/s and 32.3 cm/s. Small cross markers sit on the trace at the right. Printed on it: 94.7cm/s | 32.3cm/s.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

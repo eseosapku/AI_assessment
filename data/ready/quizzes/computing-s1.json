@@ -1,0 +1,190 @@
+{
+ "id": "computing-s1",
+ "grade": 7,
+ "subject": "ICT",
+ "title": "Computer systems",
+ "textbook_id": 117,
+ "topic_ids": [
+  1239
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "topic_id": 1239,
+   "topic_label": "Computer Systems",
+   "id": 1,
+   "question": "Which of these is hardware?",
+   "options": [
+    "Word processor",
+    "Keyboard",
+    "Operating system",
+    "Web browser"
+   ],
+   "correct_answer": 1,
+   "explanation": "Hardware is any part of a computer that you can touch. A web browser, a word processor and an operating system are software: programs that run on the hardware.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1239,
+   "topic_label": "Computer Systems",
+   "id": 2,
+   "question": "Which of these is an input device?",
+   "options": [
+    "Mouse",
+    "Speaker",
+    "Printer",
+    "Projector"
+   ],
+   "correct_answer": 0,
+   "explanation": "An input device sends information into the computer. A mouse sends its movements and clicks. A printer, a speaker and a projector all give information out, so they are output devices.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1239,
+   "topic_label": "Computer Systems",
+   "id": 3,
+   "question": "Look at the photograph. What is the pen used for?",
+   "options": [
+    "Choosing and drawing on the touchscreen",
+    "Recording sound for the tablet",
+    "Printing pages from the tablet",
+    "Charging the battery of the tablet"
+   ],
+   "correct_answer": 0,
+   "explanation": "The pen is a stylus. You touch the screen with it to choose things, write or draw, so it is an input device. A microphone records sound and a printer prints pages.",
+   "image_url": "/textbook-images/rwanda/117/page19-embedded-1.jpeg",
+   "image_alt": "A tablet computer (an early iPad-style device) lies at an angle with its screen on, showing a home screen with app icons. A black stylus pen points at the screen. The icons shown are Calendar, Contacts, Notes, Maps, Videos, YouTube, Settings, App Store and others. The dock at the bottom holds Safari, Mail, Photos and iPod. Printed on it: Calendar | Contacts | Notes | Maps | Videos | YouTube | Settings | App Store | Safari | Mail | Photos | iPod.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1239,
+   "topic_label": "Computer Systems",
+   "id": 4,
+   "question": "Look at the photograph. This chip is the processor (CPU). What does it do?",
+   "options": [
+    "Keeps files when the power is off",
+    "Carries out the instructions of programs",
+    "Gives electricity to the computer",
+    "Shows pictures on the screen"
+   ],
+   "correct_answer": 1,
+   "explanation": "The CPU works through the instructions of every program and does the calculations. The hard disk keeps the files, the monitor shows pictures and the power supply gives electricity.",
+   "image_url": "/textbook-images/rwanda/117/page69-embedded-0.jpeg",
+   "image_alt": "A photograph of a computer microprocessor (CPU chip) seen at an angle from below, showing the underside. The square green board has many rows of gold-colored pins around a central area. In the centre is a small group of tiny brown rectangular components. There are no labels or printed text.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6177,
+   "topic_id": 1239,
+   "topic_label": "Definition of a computer",
+   "id": 5,
+   "question": "A learner types a sum, the computer works it out and the answer appears on the screen. Which part is the processing?",
+   "options": [
+    "The learner types the sum",
+    "The answer appears on the screen",
+    "The computer works out the sum",
+    "The learner reads the answer"
+   ],
+   "correct_answer": 2,
+   "explanation": "Typing is input, working it out is processing and showing the answer is output. Reading the answer is done by the learner, not by the computer.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1239,
+   "topic_label": "Computer Systems",
+   "id": 6,
+   "question": "What happens to the work in RAM when the computer is switched off?",
+   "options": [
+    "It is saved to a flash disk",
+    "It is printed",
+    "It moves to the CPU",
+    "It is lost"
+   ],
+   "correct_answer": 3,
+   "explanation": "RAM holds what the computer is using now, and it is emptied when the power goes off. That is why you save your work: saving copies it to storage, such as the hard disk, which keeps it.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1239,
+   "topic_label": "Computer Systems",
+   "id": 7,
+   "question": "Which device is best for carrying a few files from school to home?",
+   "options": [
+    "Monitor",
+    "RAM chip",
+    "Scanner",
+    "Flash disk"
+   ],
+   "correct_answer": 3,
+   "explanation": "A flash disk is small, holds many files and keeps them without power. RAM loses everything without power. A monitor shows information and a scanner copies paper into the computer.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6187,
+   "topic_id": 1239,
+   "topic_label": "Areas Where computers are used",
+   "id": 8,
+   "question": "What did the first generation of computers use?",
+   "options": [
+    "Microprocessors",
+    "Integrated circuits",
+    "Vacuum tubes",
+    "Transistors"
+   ],
+   "correct_answer": 2,
+   "explanation": "The first computers used vacuum tubes, which were large and got very hot. Transistors came next, then integrated circuits, then microprocessors. Each step made computers smaller, faster and cheaper.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6180,
+   "topic_id": 1239,
+   "topic_label": "Computer components",
+   "id": 9,
+   "question": "Which of these is a job for the operating system?",
+   "options": [
+    "Starting programs and managing files",
+    "Adding up the marks of a class",
+    "Drawing a picture for a poster",
+    "Writing a letter to the head teacher"
+   ],
+   "correct_answer": 0,
+   "explanation": "The operating system, such as Windows or Android, runs the computer itself: it starts programs, manages files and controls the devices. The other jobs are done with application programs.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1239,
+   "topic_label": "Computer Systems",
+   "id": 10,
+   "question": "Which is the largest amount of storage?",
+   "options": [
+    "4,000 KB",
+    "500 GB",
+    "900 MB",
+    "1 TB"
+   ],
+   "correct_answer": 3,
+   "explanation": "The units go up in the order KB, MB, GB, TB, and each one is about 1,000 times the one before. So 1 TB is about 1,000 GB, which is more than 500 GB. The number in front matters less than the unit.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

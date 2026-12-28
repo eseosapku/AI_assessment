@@ -35,6 +35,9 @@ function findStepTarget(step: TourStep): Measurable | null {
   return step.anchor ? findAnchor(step.anchor) : null
 }
 
+/** A card is in front: the lesson is under way. */
+const working = () => !!document.querySelector('.ss-trail-frame[data-role="focus"]')
+
 function visibleAnchors(): string[] {
   return Array.from(document.querySelectorAll<HTMLElement>('[data-tour]'))
     .filter((el) => boxOf(el))
@@ -59,6 +62,7 @@ export function LessonTour({ ready, replay, onActive }: {
   const [index, setIndex] = useState(0)
   const [mounted, setMounted] = useState(false)
   const offered = useRef(false)
+  const openedOnWork = useRef(false)
   const opener = useRef<HTMLElement | null>(null)
 
   useEffect(() => setMounted(true), [])
@@ -68,6 +72,7 @@ export function LessonTour({ ready, replay, onActive }: {
   useEffect(() => {
     if (!ready || offered.current || hasSeenDemo()) return
     offered.current = true
+    openedOnWork.current = working()
     const t = setTimeout(() => setMode('offer'), 700)
     return () => clearTimeout(t)
   }, [ready])
@@ -98,6 +103,17 @@ export function LessonTour({ ready, replay, onActive }: {
     markDemoSeen()
     setMode('off')
   }, [])
+
+  // Offered over the plan, it would go on to cover the first card. Starting the
+  // lesson is an answer too, and the Board menu still has the tour.
+  useEffect(() => {
+    if (mode !== 'offer' || openedOnWork.current) return
+    const away = () => { if (working()) decline() }
+    away()
+    const seen = new MutationObserver(away)
+    seen.observe(document.body, { childList: true, subtree: true })
+    return () => seen.disconnect()
+  }, [mode, decline])
 
   if (!mounted || mode === 'off') return null
   if (mode === 'offer') return createPortal(<Offer onAccept={accept} onDecline={decline} />, document.body)

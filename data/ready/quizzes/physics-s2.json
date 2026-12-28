@@ -1,0 +1,189 @@
+{
+ "id": "physics-s2",
+ "grade": 8,
+ "subject": "Physics",
+ "title": "Density and pressure",
+ "textbook_id": 171,
+ "topic_ids": [
+  1783
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 8752,
+   "topic_id": 1783,
+   "topic_label": "Atmospheric pressure",
+   "id": 1,
+   "question": "A piece of metal has a mass of 540 g and a volume of 200 cm³. What is its density?",
+   "options": [
+    "2.7 g/cm³",
+    "0.37 g/cm³",
+    "340 g/cm³",
+    "740 g/cm³"
+   ],
+   "correct_answer": 0,
+   "explanation": "Density = mass ÷ volume = 540 ÷ 200 = 2.7 g/cm³. The answer 0.37 g/cm³ divides the wrong way round. The other two subtract or add the numbers, which does not give a density.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8752,
+   "topic_id": 1783,
+   "topic_label": "Atmospheric pressure",
+   "id": 2,
+   "question": "Water has a density of 1.0 g/cm³. Which of these solids floats in water?",
+   "options": [
+    "Glass, 2.5 g/cm³",
+    "Iron, 7.9 g/cm³",
+    "Wood, 0.7 g/cm³",
+    "Aluminium, 2.7 g/cm³"
+   ],
+   "correct_answer": 2,
+   "explanation": "A solid floats when its density is less than the density of the liquid. Only the wood, at 0.7 g/cm³, is less dense than water. Glass, aluminium and iron are all denser than water, so a solid piece of each one sinks.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1783,
+   "topic_label": "Unit 4: Density and Pressure in Solids and Fluids",
+   "id": 3,
+   "question": "A block of mass 10 kg rests on a table. The area touching the table is 0.25 m². What pressure does it put on the table? Use $g = 10\\ \\text{N/kg}$.",
+   "options": [
+    "25 Pa",
+    "40 Pa",
+    "400 Pa",
+    "2.5 Pa"
+   ],
+   "correct_answer": 2,
+   "explanation": "The force is the weight: 10 × 10 = 100 N. Pressure = force ÷ area = 100 ÷ 0.25 = 400 Pa. The answer 40 Pa uses the mass instead of the weight. The answers 25 Pa and 2.5 Pa multiply by the area instead of dividing.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1783,
+   "topic_label": "Unit 4: Density and Pressure in Solids and Fluids",
+   "id": 4,
+   "question": "An 8 kg block can stand on a side of area 0.16 m² or on a side of area 0.08 m². How does the pressure on the table compare?",
+   "options": [
+    "It is twice as big on the 0.16 m² side",
+    "It is the same on both sides",
+    "It is four times as big on the 0.08 m² side",
+    "It is twice as big on the 0.08 m² side"
+   ],
+   "correct_answer": 3,
+   "explanation": "The weight is the same both times. Pressure = force ÷ area, so half the area gives twice the pressure. The pressure is therefore twice as big on the 0.08 m² side. A bigger area spreads the same weight out and makes the pressure smaller.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8752,
+   "topic_id": 1783,
+   "topic_label": "Atmospheric pressure",
+   "id": 5,
+   "question": "One diver is 5 m below the surface of a lake and another is 15 m below it. How does the pressure due to the water compare?",
+   "options": [
+    "It is 3 times as big on the deeper diver",
+    "It is the same on both divers",
+    "It is 10 times as big on the deeper diver",
+    "It is 3 times as big on the higher diver"
+   ],
+   "correct_answer": 0,
+   "explanation": "The pressure due to a liquid is $p = \\rho g h$. The water and $g$ are the same for both, so the pressure depends only on depth. 15 m is 3 times 5 m, so the pressure is 3 times as big on the deeper diver. The 10 m difference in depth is not how many times bigger it is.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8752,
+   "topic_id": 1783,
+   "topic_label": "Atmospheric pressure",
+   "id": 6,
+   "question": "A tank contains fresh water of density $1000\\ \\text{kg/m}^3$. Calculate the pressure due to the water at a point $0.30\\ \\text{m}$ below its surface. Use $g = 10\\ \\text{N/kg}$ and $p = \\rho gh$.",
+   "options": [
+    "30 000 Pa",
+    "300 Pa",
+    "3 000 Pa",
+    "33 333 Pa"
+   ],
+   "correct_answer": 2,
+   "explanation": "The pressure due to a liquid increases with its density and depth. Substituting the given values into $p = \\rho gh$ gives $p = 1000 \\times 10 \\times 0.30 = 3000\\ \\text{Pa}$. Therefore, 3 000 Pa is correct. The value 300 Pa results from using $0.03\\ \\text{m}$ instead of $0.30\\ \\text{m}$, which is a decimal-place error. The value 30 000 Pa would be obtained at a depth of $3.0\\ \\text{m}$, ten times the stated depth. The value 33 333 Pa comes from dividing $10000$ by $0.30$, suggesting division by depth rather than multiplication. This calculated pressure is caused by the water alone; atmospheric pressure is not included.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1783,
+   "topic_label": "Unit 4: Density and Pressure in Solids and Fluids",
+   "id": 7,
+   "question": "A pressure sensor is held at one depth in still water. It is turned to face up, then sideways, then down. How do the three readings compare?",
+   "options": [
+    "It is greatest facing up",
+    "All three are the same",
+    "It is zero facing sideways",
+    "It is greatest facing down"
+   ],
+   "correct_answer": 1,
+   "explanation": "At one point in a still liquid, the pressure acts equally in all directions. Turning the sensor does not change its depth, so the reading stays the same. The pressure would change only if the sensor moved deeper or higher.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8751,
+   "topic_id": 1783,
+   "topic_label": "Pressure in liquids and gases",
+   "id": 8,
+   "question": "Why is a dam wall built thicker at the bottom than at the top?",
+   "options": [
+    "Water pressure increases with depth",
+    "Water flows faster near the bottom",
+    "Water pressure acts only downwards",
+    "Water is less dense near the surface"
+   ],
+   "correct_answer": 0,
+   "explanation": "The pressure in a liquid is $p = \\rho g h$, so it gets bigger as the depth $h$ increases. The water pushes hardest on the bottom of the wall, which must be thicker to hold it back. The density of the water is almost the same at every depth, and the pressure acts in every direction.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8752,
+   "topic_id": 1783,
+   "topic_label": "Atmospheric pressure",
+   "id": 9,
+   "question": "What makes juice rise up a straw when you suck on it?",
+   "options": [
+    "The pressure inside the straw becomes greater",
+    "Air pressure on the juice in the glass pushes it up",
+    "Gravity stops acting on the juice in the straw",
+    "The juice becomes less dense inside the straw"
+   ],
+   "correct_answer": 1,
+   "explanation": "Sucking takes some air out of the straw, so the pressure inside it falls. The air pressing on the juice in the glass now has the greater pressure, and it pushes the juice up the straw. If the pressure inside the straw became greater, it would push the juice down.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1783,
+   "topic_label": "Unit 4: Density and Pressure in Solids and Fluids",
+   "id": 10,
+   "question": "A sealed syringe holds 60 cm³ of air at a pressure of 100 kPa. The plunger is pushed in slowly until the volume is 30 cm³. The temperature stays the same. What is the new pressure?",
+   "options": [
+    "100 kPa",
+    "50 kPa",
+    "130 kPa",
+    "200 kPa"
+   ],
+   "correct_answer": 3,
+   "explanation": "At a constant temperature, $p_1V_1 = p_2V_2$. So $100 \\times 60 = p_2 \\times 30$, which gives $p_2 = 200$ kPa. Halving the volume doubles the pressure, because the particles hit the walls twice as often. The answer 50 kPa halves the pressure instead.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

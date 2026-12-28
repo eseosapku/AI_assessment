@@ -1,0 +1,193 @@
+{
+ "id": "biology-s4",
+ "grade": 10,
+ "subject": "Biology",
+ "title": "Cell structure and specialisation",
+ "textbook_id": 7,
+ "topic_ids": [
+  78
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 1,
+   "question": "Look at the diagram. What are the green structures for?",
+   "options": [
+    "Making the cell wall",
+    "Storing cell sap",
+    "Making food using light",
+    "Controlling the cell"
+   ],
+   "correct_answer": 2,
+   "explanation": "The green structures are chloroplasts. They contain chlorophyll, which absorbs light for photosynthesis, so the cell can make glucose. The vacuole stores cell sap, and the nucleus controls the cell.",
+   "image_url": "/textbook-images/rwanda/7/page77-embedded-1.jpeg",
+   "image_alt": "A labelled diagram of a plant cell with a thin green cell wall on the outside and the cell membrane pressed close against it. Inside, a purple nucleus sits near the top left, a large white vacuole fills the centre, and small green chloroplasts are scattered through the blue cytoplasm. The vacuole is labelled as containing a fluid called cell sap. Printed on it: Nucleus | Cell membrane (pressed close to cell wall) | Cell wall | Vacuole (contains a fluid called cell sap) | Cytoplasm | Chloroplasts.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 361,
+   "topic_id": 78,
+   "topic_label": "Cell organelles",
+   "id": 2,
+   "question": "Which structure is found in plant cells but not in animal cells?",
+   "options": [
+    "Ribosome",
+    "Cell wall",
+    "Mitochondrion",
+    "Cell membrane"
+   ],
+   "correct_answer": 1,
+   "explanation": "The cell wall is made of cellulose. It lies outside the cell membrane and gives a plant cell its firm shape. Both plant and animal cells have a cell membrane, mitochondria and ribosomes.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 3,
+   "question": "Where in a cell are proteins made?",
+   "options": [
+    "In the lysosomes",
+    "In the vacuole",
+    "In the cell wall",
+    "On the ribosomes"
+   ],
+   "correct_answer": 3,
+   "explanation": "Ribosomes join amino acids together to make proteins. Lysosomes hold digestive enzymes, and the vacuole stores water and dissolved substances. The cell wall gives support.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 4,
+   "question": "Look at the diagram. How does the shape of a red blood cell help it to carry oxygen?",
+   "options": [
+    "It lets the cell make its own oxygen",
+    "It leaves space for a large nucleus",
+    "It gives a large surface area for diffusion",
+    "It lets the cell divide very quickly"
+   ],
+   "correct_answer": 2,
+   "explanation": "A biconcave disc has a large surface area for its volume, so oxygen can diffuse in and out quickly. A red blood cell has no nucleus, which leaves more room for haemoglobin, and it cannot divide.",
+   "image_url": "/textbook-images/rwanda/7/page83-embedded-0.jpeg",
+   "image_alt": "Two pink-red red blood cells drawn as biconcave discs, one larger at upper left and one smaller at lower right. A line from the upper cell points to the label \"Cytoplasm containing haemoglobin\". The caption at the bottom reads \"biconcave discs with no nucleus, carry oxygen\". Printed on it: Red blood cells | Cytoplasm containing haemoglobin | biconcave discs with no nucleus, carry oxygen.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 5,
+   "question": "Look at the diagram. Why is the inner membrane of a mitochondrion folded?",
+   "options": [
+    "To protect the DNA from damage",
+    "To make more room for storing glucose",
+    "To let the mitochondrion move about",
+    "To give more surface for making ATP"
+   ],
+   "correct_answer": 3,
+   "explanation": "The folds are called cristae. The enzymes that make ATP sit on this membrane, so more folds mean more surface and more ATP. Glucose is not stored inside mitochondria.",
+   "image_url": "/textbook-images/rwanda/7/page74-embedded-1.jpeg",
+   "image_alt": "A cut-away drawing of a mitochondrion with an orange outer membrane and a yellow-green inner membrane folded into cristae. Green dots (ribosomes) and blue strands (DNA) lie inside the inner space. Labels with lines point to the outer membrane, intermembrane space, inner membrane, DNA, cristae and ribosomes. Printed on it: Outer membrane | DNA | Intermembrane space | Inner membrane | Cristae | Ribosomes.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 6,
+   "question": "Look at the diagram. Why does the midpiece of a sperm cell contain many mitochondria?",
+   "options": [
+    "To store food for the embryo",
+    "To release energy for swimming",
+    "To digest the wall of the egg",
+    "To carry the father's genes"
+   ],
+   "correct_answer": 1,
+   "explanation": "The tail needs energy to move, and mitochondria release it by respiration. The father's genes are in the nucleus. The enzymes that help the sperm to enter the egg are in the acrosome, at the tip of the head.",
+   "image_url": "/textbook-images/rwanda/7/page83-embedded-1.jpeg",
+   "image_alt": "A labelled diagram of a sperm cell with a head, a midpiece and a tail. The head holds the nucleus (purple oval) and the acrosome (cap at the tip). The midpiece contains the centrioles and mitochondria (orange-red spots arranged around a blue central strand). The tail has a flagellum running down the middle inside the tail sheath. Brackets mark the HEAD, MIDPIECE and TAIL. Printed on it: HEAD | tail sheath | nucleus | centrioles | mitochondria | acrosome | flagellum | MIDPIECE | TAIL.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 360,
+   "topic_id": 78,
+   "topic_label": "Ultra-structure of a cell",
+   "id": 7,
+   "question": "What does the Golgi apparatus do?",
+   "options": [
+    "Changes and packs proteins",
+    "Makes ATP for the cell",
+    "Breaks down old cell parts",
+    "Holds the cell's chromosomes"
+   ],
+   "correct_answer": 0,
+   "explanation": "Proteins arrive at the Golgi apparatus from the rough endoplasmic reticulum. They are changed, sorted and packed into vesicles. Lysosomes break down old parts, mitochondria make ATP and the nucleus holds the chromosomes.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 8,
+   "question": "A cell makes a lot of an enzyme and sends it out of the cell. Which structure would you expect it to have a lot of?",
+   "options": [
+    "Rough endoplasmic reticulum",
+    "Centrioles",
+    "Lysosomes",
+    "Smooth endoplasmic reticulum"
+   ],
+   "correct_answer": 0,
+   "explanation": "Rough endoplasmic reticulum is covered with ribosomes and makes proteins that leave the cell. Smooth endoplasmic reticulum makes lipids. Lysosomes digest, and centrioles help when an animal cell divides.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 9,
+   "question": "How does a root hair cell's shape help it to do its job?",
+   "options": [
+    "Its many chloroplasts make food in the soil",
+    "Its long hair carries water up to the leaves",
+    "Its thick wall stops water from getting in",
+    "Its long hair gives more surface to absorb water"
+   ],
+   "correct_answer": 3,
+   "explanation": "The long, thin hair touches more soil, so more water and minerals can be absorbed. Xylem vessels carry the water up the plant. Root hair cells have no chloroplasts, because there is no light in the soil.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 78,
+   "topic_label": "UNIT 4: CELL STRUCTURE AND SPECIALIZATION",
+   "id": 10,
+   "question": "A drawing of a cell is 60 mm wide. The real cell is 0.03 mm wide. What is the magnification?",
+   "options": [
+    "× 20",
+    "× 2,000",
+    "× 1,800",
+    "× 200"
+   ],
+   "correct_answer": 1,
+   "explanation": "Magnification = size of drawing ÷ real size = 60 ÷ 0.03 = 2,000. Both sizes must be in the same unit, and here both are in mm. Multiplying gives 1.8, which cannot be right for an enlarged drawing.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

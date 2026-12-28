@@ -3,6 +3,7 @@ import {
   buildSubscriptionSnapshot,
   FREE_ASSESSMENT_LIMIT,
   FREE_LESSON_MESSAGE_LIMIT,
+  FREE_LESSON_QUESTIONS,
   isSubscriptionActive,
   isTeacherExempt,
   type SubscriptionSnapshot,
@@ -28,6 +29,7 @@ export async function fetchSubscriptionUser(userId: string): Promise<Subscriptio
   const result = await db.query<SubscriptionUser>(
     `SELECT u.id, u.role, u.email, u.subscription_status, u.free_assessments_used,
             u.subscription_started_at, u.subscription_expires_at,
+            u.class, u.country, u.curriculum, u.education_level,
             lessons.lessons_started, lessons.first_lesson_id, lessons.first_lesson_status
      FROM users u
      LEFT JOIN LATERAL (
@@ -52,19 +54,22 @@ export async function getSubscriptionSnapshot(userId: string): Promise<Subscript
 
 export type SubscriptionGateResult =
   | { allowed: true; snapshot: SubscriptionSnapshot }
-  | { allowed: false; snapshot: SubscriptionSnapshot; reason: 'assessment' | 'study' }
+  | { allowed: false; snapshot: SubscriptionSnapshot; reason: 'assessment' | 'study'; /** Only their own questions are used up: the lesson goes on. */ asked?: boolean }
 
 /**
  * May this student do this?
  *
  * - assessment: make a quiz (two are free)
- * - study: start a lesson (one is free)
+ * - study: start a lesson on anything (one is free, where there are no ready-made ones for their class)
+ * - ready: start one of the ready-made lessons as the free one
  * - lesson: keep going inside a lesson already started, so the free one can be
  *   finished. It has a ceiling on how much can be said in it.
+ * - ask: put a question of their own to Kana in that lesson. These run out first,
+ *   and the lesson still goes on to its end.
  */
 export async function assertSubscriptionAccess(
   userId: string,
-  action: 'assessment' | 'study' | 'lesson',
+  action: 'assessment' | 'study' | 'ready' | 'lesson' | 'ask',
 ): Promise<SubscriptionGateResult> {
   const user = await fetchSubscriptionUser(userId)
   if (!user) {
@@ -80,29 +85,34 @@ export async function assertSubscriptionAccess(
     return { allowed: false, snapshot, reason: 'assessment' }
   }
 
-  if (action === 'lesson') {
+  if (action === 'lesson' || action === 'ask') {
     if (snapshot.isSubscribed) return { allowed: true, snapshot }
-    if (snapshot.canUseLesson && !(await freeLessonSpent(snapshot.freeLessonId))) return { allowed: true, snapshot }
-    return { allowed: false, snapshot, reason: 'study' }
+    const said = snapshot.canUseLesson ? await saidIn(snapshot.freeLessonId) : Infinity
+    if (said < (action === 'ask' ? FREE_LESSON_QUESTIONS : FREE_LESSON_MESSAGE_LIMIT)) return { allowed: true, snapshot }
+    return { allowed: false, snapshot, reason: 'study', ...(action === 'ask' && said < FREE_LESSON_MESSAGE_LIMIT ? { asked: true } : {}) }
   }
 
-  if (snapshot.canStartStudyPlan) return { allowed: true, snapshot }
+  if (snapshot.canStartStudyPlan || (action === 'ready' && snapshot.readyLevel)) return { allowed: true, snapshot }
   return { allowed: false, snapshot, reason: 'study' }
 }
 
-async function freeLessonSpent(lessonId: string | null): Promise<boolean> {
-  if (!lessonId) return false
+async function saidIn(lessonId: string | null): Promise<number> {
+  if (!lessonId) return 0
   const { rows } = await db.query<{ said: number | string }>(
     `SELECT COUNT(*)::int AS said FROM learnspace_messages WHERE learnspace_id = $1 AND role = 'user'`,
     [lessonId],
   )
-  return Number(rows[0]?.said ?? 0) >= FREE_LESSON_MESSAGE_LIMIT
+  return Number(rows[0]?.said ?? 0)
 }
 
 export function subscriptionPaywallBody(gate: Extract<SubscriptionGateResult, { allowed: false }>) {
   const message =
     gate.reason === 'assessment'
       ? 'You have used your two free quizzes. Subscribe to make more.'
+      : gate.asked
+      ? 'Those are all the questions your free lesson comes with. You can still finish the lesson, or subscribe to ask as many as you like.'
+      : gate.snapshot.readyLevel
+      ? 'Your free lesson is one of Kana’s ready lessons. Subscribe to learn anything you choose.'
       : 'You have had your free lesson. Subscribe to start more.'
   return {
     error: message,

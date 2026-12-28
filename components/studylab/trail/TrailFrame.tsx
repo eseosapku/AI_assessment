@@ -5,6 +5,7 @@ import type { NodeProps } from '@xyflow/react'
 import { CanvasContext, type CanvasCallbacks } from '../canvasShared'
 import { CheckStepBar } from './CheckStepBar'
 import type { CheckStep } from '@/lib/studylab/trail/answerStyle'
+import { prefersReducedMotion } from '@/lib/studylab/motionPresets'
 import { cardTitle } from '@/lib/studylab/trail/placement'
 import type { CardRole, Size, TrailWorld } from '@/lib/studylab/trail/types'
 import type { StudyNodeData } from '@/lib/studylab/types'
@@ -51,15 +52,21 @@ const LIVE: ReadonlySet<CardRole> = new Set<CardRole>(['focus', 'reopened'])
 const ANSWERED = new Set(['quiz', 'practice'])
 /** Smaller changes than this are rounding: they must not move the board. */
 const MEASURE_SLOP = 4
+/** A card that grows by this much, once it has settled, has opened something. */
+const REVEAL = 24
+const SETTLE_MS = 1200
 /** What a finger means to use, rather than move the board with. */
 const HANDS_ON = 'button, input, textarea, select, a, label, svg, [draggable="true"], [role="slider"], .nodrag'
+/** Answers fill the lower half of a phone and only take a tap: a drag that starts on one still moves the board. */
+const TAP_ONLY = '.ss-trail-answer button:not([draggable="true"]):not([role="slider"]):not([aria-roledescription])'
 
 /**
  * On a phone the card fills the screen, so a drag on its words has to move the board,
  * or a tall card could never be read to its end. `nopan` is decided as the finger lands.
  */
 function panOnlyOffControls(e: PointerEvent<HTMLDivElement>) {
-  const onControl = !!(e.target as Element).closest?.(HANDS_ON)
+  const at = e.target as Element
+  const onControl = !!at.closest?.(HANDS_ON) && !at.closest(TAP_ONLY)
   e.currentTarget.classList.toggle('nopan', e.pointerType !== 'touch' || onControl)
 }
 
@@ -97,19 +104,33 @@ export function withTrailFrame(Inner: ComponentType<NodeProps>) {
       const el = inner.current
       if (!el || typeof ResizeObserver === 'undefined') return
       let last: Size | null = null
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const since = performance.now()
       const report = () => {
         // The layout size: a transform does not change it, so a card measures
         // the same whatever scale it is drawn at.
         const size = { w: el.offsetWidth, h: el.offsetHeight }
         if (size.w === 0 || size.h === 0) return
         if (last && Math.abs(last.w - size.w) < MEASURE_SLOP && Math.abs(last.h - size.h) < MEASURE_SLOP) return
+        // A reveal or a reason opens at the foot of the card: when the card scrolls in its frame, it moves down to it.
+        const revealed = !!last && size.h - last.h > REVEAL && performance.now() - since > SETTLE_MS
         last = size
         onMeasure(id, size)
+        if (revealed) {
+          clearTimeout(timer)
+          timer = setTimeout(() => {
+            const box = scroller.current
+            if (box?.classList.contains('ss-trail-scrolls')) box.scrollTo({ top: box.scrollHeight, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+          }, 200)
+        }
       }
       report()
       const ro = new ResizeObserver(report)
       ro.observe(el)
-      return () => ro.disconnect()
+      return () => {
+        clearTimeout(timer)
+        ro.disconnect()
+      }
     }, [id, epoch, onMeasure])
 
     const role = place?.role

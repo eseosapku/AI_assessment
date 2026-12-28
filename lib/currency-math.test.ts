@@ -17,6 +17,17 @@ describe('protectCurrency', () => {
       .toBe('Tickets cost $5 each. Work out \\(2 + 3\\).')
   })
 
+  it('sets plain names, numbers and lists as maths beside a formula that starts with a number', () => {
+    expect(protectCurrency('The members $2$ and $4$ of $M$ are in $N$.')).toBe('The members \\(2\\) and \\(4\\) of \\(M\\) are in \\(N\\).')
+    expect(protectCurrency('$3, 1, -1, -3$')).toBe('\\(3, 1, -1, -3\\)')
+    expect(protectCurrency('The conjugate of $5 - 3i$')).toBe('The conjugate of \\(5 - 3i\\)')
+    expect(protectCurrency('Convert $0.625$ to binary.')).toBe('Convert \\(0.625\\) to binary.')
+  })
+
+  it('still reads ranges and runs of prices as money', () => {
+    for (const s of ['It costs $5-$10.', 'Pay $20/$30 a day.', 'From $5 to $10.', 'Either $5 or $6, not $7.']) expect(protectCurrency(s)).toBe(s)
+  })
+
   it('leaves text with no money exactly as it was', () => {
     for (const s of ['Simplify $2^3 * 2^4$.', 'Find $\\frac{2}{9}$ of 45.', 'Name the gas.']) {
       expect(protectCurrency(s)).toBe(s)

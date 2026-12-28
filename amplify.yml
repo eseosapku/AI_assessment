@@ -16,6 +16,8 @@ frontend:
         #   DATABASE_URL, JWT_SECRET, BEDROCK_*, PG_DISABLE_SSL
         #   SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS
         #   EMAIL_FROM, EMAIL_FROM_NAME
+        #   EMAIL_SEND_ON=true (nothing but password codes is sent without it), EMAIL_CRON_SECRET (16+ characters),
+        #   EMAIL_DAILY_MAX=400, EMAIL_REPLY_TO (lib/mailer; a scheduler calls /api/jobs/emails every 15 minutes)
         #   GOOGLE_CLIENT_ID, NEXT_PUBLIC_GOOGLE_CLIENT_ID
         #   FIGURE_LIBRARY_SOURCE=postgres, FIGURE_ASSET_BASE (the figure library; lib/amplify-env.test.ts)
         #   AWS_LESSON_*_MODEL_ID, AWS_LESSON_*_REASONING, AWS_LESSON_FALLBACK_MODEL_ID

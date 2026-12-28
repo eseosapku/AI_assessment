@@ -257,12 +257,11 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/admin/referrals"
-              className="rounded-xl bg-ss-accent px-3 py-2 text-[13px] font-bold text-white"
-            >
-              Referrals
-            </Link>
+            {[['/admin/new-students', 'New students'], ['/admin/emails', 'Emails'], ['/admin/referrals', 'Referrals']].map(([href, label]) => (
+              <Link key={href} href={href} className="rounded-xl bg-ss-accent px-3 py-2 text-[13px] font-bold text-white">
+                {label}
+              </Link>
+            ))}
             {/* Only ever rendered on the measured view. Someone who does not
                 know the URL never sees it, and someone who deliberately went
                 there needs telling which figures they are reading. */}

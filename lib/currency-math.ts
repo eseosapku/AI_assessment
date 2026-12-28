@@ -27,6 +27,17 @@ const MONEY = /\$\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?(?![\d^_])/
 /** What a maths span has and a run of prose between two prices does not. */
 const MATHS_INSIDE = /[=^_\\+×*÷/<>]|\\[a-zA-Z]/
 
+/**
+ * An operator or a command makes a span maths. One without can still be: "$M$", "$0.625$", "$5 - 3i$",
+ * "$3, 1, -1$". A question on sets has numbers and names like these all through
+ * it, and each one kept its dollar signs on the page. Between two prices there
+ * are words or a space at the edge, and the second sign stands before a digit.
+ */
+function readsAsMaths(inner: string, next: string): boolean {
+  if (/\d/.test(next)) return false
+  return MATHS_INSIDE.test(inner) || (!!inner && inner === inner.trim() && !/[A-Za-z]{3,}/.test(inner))
+}
+
 /** True when this text has money in it and so needs `protectCurrency`. */
 export function hasCurrency(text: unknown): boolean {
   return MONEY.test(String(text ?? ''))
@@ -64,7 +75,7 @@ export function protectCurrency(text: unknown): string {
       break
     }
     const inner = s.slice(open + 1, close)
-    if (MATHS_INSIDE.test(inner)) {
+    if (readsAsMaths(inner, s[close + 1] ?? '')) {
       out += s.slice(i, open) + `\\(${inner}\\)`
       i = close + 1
     } else {

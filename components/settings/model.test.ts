@@ -6,8 +6,8 @@ import {
 } from './model'
 
 describe('sections', () => {
-  it('are the approved nine, in order', () => {
-    expect([...SECTIONS.map((s) => s.title), SIGN_OUT]).toEqual(['Profile', 'Class', 'Study', 'Appearance', 'Accessibility', 'Help', 'Subscription', 'Password', 'Sign out'])
+  it('are the approved ones, in order', () => {
+    expect([...SECTIONS.map((s) => s.title), SIGN_OUT]).toEqual(['Profile', 'Class', 'Study', 'Appearance', 'Accessibility', 'Emails', 'Help', 'Subscription', 'Password', 'Sign out'])
   })
   it('show only what the account has: no Password for a Google-only account', () => {
     expect(visibleSections({ authProvider: 'google' }).map((s) => s.key)).not.toContain('password')

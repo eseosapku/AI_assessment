@@ -107,6 +107,7 @@ export function PlanCard({
                 {i === 1 && <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-ss-slate">Later</p>}
                 <p className="text-[14px] font-bold leading-snug text-ss-ink">{step.title}</p>
                 {step.goal && <p className="mt-0.5 text-[13px] font-medium leading-snug text-ss-slate">{step.goal}</p>}
+                {step.where && <p className="mt-0.5 text-[12.5px] font-bold leading-snug text-ss-subject-ink">{step.where} of your notes</p>}
                 {step.measured !== null && (
                   <p className="mt-1 text-[12px] font-bold leading-snug text-ss-warn">
                     {step.locked && <Lock className="mr-1 inline h-3 w-3 -translate-y-px" aria-hidden />}
@@ -136,6 +137,7 @@ export function PlanCard({
                   {step.goal}
                 </p>
               )}
+              {step.where && <p className="mt-0.5 text-[12px] font-bold leading-snug text-ss-subject-ink">{step.where} of your notes</p>}
               {/* One text node, not three. As flex items the pieces wrapped
                   independently and the line came out as "You scored 0% on
                   this — / so we    'll cover / it". */}
@@ -209,7 +211,7 @@ export function PlanCard({
             </div>
           ) : (
             <>
-              <div className="mb-2.5">
+              {!plan.fixed && <div className="mb-2.5">
                 <p className="text-[12px] font-extrabold uppercase tracking-wide text-ss-slate">
                   Want it different?
                 </p>
@@ -226,7 +228,7 @@ export function PlanCard({
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
             <div className="flex flex-wrap gap-2">
               <button
@@ -239,7 +241,7 @@ export function PlanCard({
                 Looks good, start
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </button>
-              <button
+              {!plan.fixed && <button
                 type="button"
                 onClick={() => setAnswering(true)}
                 disabled={busy}
@@ -247,7 +249,7 @@ export function PlanCard({
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden />
                 {plan.questions.length > 0 ? 'Answer in my own words' : 'Say what to change'}
-              </button>
+              </button>}
             </div>
             </>
           )}

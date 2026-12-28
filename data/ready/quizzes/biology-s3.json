@@ -1,0 +1,188 @@
+{
+ "id": "biology-s3",
+ "grade": 9,
+ "subject": "Biology",
+ "title": "Living things depend on each other",
+ "textbook_id": 6,
+ "topic_ids": [
+  52
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "topic_id": 52,
+   "topic_label": "Unit 1: Interdependence among organisms in an ecosystem",
+   "id": 1,
+   "question": "A tick feeds on the blood of a cow. What is this relationship called?",
+   "options": [
+    "Competition",
+    "Parasitism",
+    "Predation",
+    "Mutualism"
+   ],
+   "correct_answer": 1,
+   "explanation": "The tick gains food and the cow is harmed but is not killed straight away, so this is parasitism. In mutualism both would gain. A predator kills and eats its prey.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 254,
+   "topic_id": 52,
+   "topic_label": "Meaning of intraspecific and interspecific interactions in organisms",
+   "id": 2,
+   "question": "Bees take nectar from flowers and carry pollen from one flower to another. What is this relationship called?",
+   "options": [
+    "Parasitism",
+    "Mutualism",
+    "Commensalism",
+    "Competition"
+   ],
+   "correct_answer": 1,
+   "explanation": "Both gain: the bee gets food and the flower is pollinated. That makes it mutualism. In commensalism only one gains and the other is not affected.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 52,
+   "topic_label": "Unit 1: Interdependence among organisms in an ecosystem",
+   "id": 3,
+   "question": "A leopard hunts and eats an antelope. What is the leopard in this relationship?",
+   "options": [
+    "The predator",
+    "The prey",
+    "The parasite",
+    "The host"
+   ],
+   "correct_answer": 0,
+   "explanation": "The animal that hunts and kills is the predator, and the animal that is eaten is the prey. A host is a living thing that a parasite lives on or in.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 52,
+   "topic_label": "Unit 1: Interdependence among organisms in an ecosystem",
+   "id": 4,
+   "question": "An orchid grows high on the branch of a tree. It gets more light there and does not harm the tree. What is this relationship called?",
+   "options": [
+    "Predation",
+    "Parasitism",
+    "Competition",
+    "Commensalism"
+   ],
+   "correct_answer": 3,
+   "explanation": "The orchid gains light, and the tree neither gains nor loses. That is commensalism. If the orchid took food or water from inside the tree, it would be a parasite.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 254,
+   "topic_id": 52,
+   "topic_label": "Meaning of intraspecific and interspecific interactions in organisms",
+   "id": 5,
+   "question": "Which of these is competition between members of the same species?",
+   "options": [
+    "A goat eating maize leaves",
+    "Maize and weeds growing close together",
+    "A bird eating insects on a maize plant",
+    "Two maize plants growing close together"
+   ],
+   "correct_answer": 3,
+   "explanation": "Two maize plants are the same species, and they compete for the same light, water and minerals. Maize and weeds also compete, but they are different species. The other two are examples of feeding.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 52,
+   "topic_label": "Unit 1: Interdependence among organisms in an ecosystem",
+   "id": 6,
+   "question": "What is a lichen made of?",
+   "options": [
+    "A fungus and an alga living together",
+    "A plant and an insect living together",
+    "Two kinds of fungus living together",
+    "A moss and a fern living together"
+   ],
+   "correct_answer": 0,
+   "explanation": "In a lichen the alga makes food by photosynthesis, and the fungus gives shelter, water and minerals. Both gain, so it is an example of mutualism.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 52,
+   "topic_label": "Unit 1: Interdependence among organisms in an ecosystem",
+   "id": 7,
+   "question": "In a food chain, grass is eaten by hares and hares are eaten by foxes. A disease kills most of the hares. What is likely to happen first?",
+   "options": [
+    "Less grass and more foxes",
+    "More grass and more foxes",
+    "More grass and fewer foxes",
+    "Less grass and fewer foxes"
+   ],
+   "correct_answer": 2,
+   "explanation": "With few hares left, less grass is eaten, so there is more grass. The foxes lose their food, so their number falls.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 255,
+   "topic_id": 52,
+   "topic_label": "Intraspecific relationships",
+   "id": 8,
+   "question": "How does living in a herd help zebras to survive?",
+   "options": [
+    "Each zebra finds more grass",
+    "The zebras need less water",
+    "More eyes watch for predators",
+    "Diseases spread more slowly"
+   ],
+   "correct_answer": 2,
+   "explanation": "Many animals watching at once can warn the others early. Living in a herd also has costs: the zebras share the same grass, and diseases spread more easily between them.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 52,
+   "topic_label": "Unit 4: Effects of human activities on ecosystems 1",
+   "id": 9,
+   "question": "Look at the photograph. The plants beside the road have been cleared and the soil is loose. What is most likely to happen in heavy rain?",
+   "options": [
+    "The soil becomes more fertile",
+    "The soil is washed into rivers",
+    "The soil soaks up all the water",
+    "The trees grow faster"
+   ],
+   "correct_answer": 1,
+   "explanation": "Plant roots hold soil in place. When the plants are gone, heavy rain carries the loose soil away and into rivers, where it can harm water animals. The soil left behind is less fertile because the top layer has gone.",
+   "image_url": "/textbook-images/rwanda/6/page56-embedded-1.jpeg",
+   "image_alt": "A yellow road grader is working on a red soil dirt road, with a raised ridge of loosened soil in the middle of the road. Trees and green vegetation line both sides of the road. A few people on bicycles and on foot are in the distance on the left. There are no labels or printed values.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 52,
+   "topic_label": "Unit 1: Interdependence among organisms in an ecosystem",
+   "id": 10,
+   "question": "Two bird species live in the same forest and eat insects from the same trees. One feeds high in the trees and the other feeds low down. What is the advantage of this?",
+   "options": [
+    "They compete less for food",
+    "They eat each other's young",
+    "They can breed with each other",
+    "They become the same species"
+   ],
+   "correct_answer": 0,
+   "explanation": "By feeding in different places, the two species take different insects, so there is less competition and both can live in the same forest. Different species do not usually breed with each other.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

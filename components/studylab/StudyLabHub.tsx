@@ -7,7 +7,7 @@ import { hasSeenDemo } from '@/lib/studylab/demoGate'
 import { useAuth } from '@/components/AuthProvider'
 import { Kana } from '@/components/studylab/kana/Kana'
 import { HubAsk, type HubFill } from '@/components/studylab/hub/HubAsk'
-import { HubList, HubSwitches } from '@/components/studylab/hub/HubLessons'
+import { HubList, HubSwitches, type HubNotes } from '@/components/studylab/hub/HubLessons'
 import { HubBackdrop } from '@/components/studylab/hub/HubBackdrop'
 import { openLessons, type HubPanel } from '@/components/studylab/hub/hubModel'
 import type { HubLesson } from '@/lib/studylab/hubLessons'
@@ -19,9 +19,9 @@ import s from '@/components/studylab/hub/hub.module.css'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 /**
- * LearnSpace's home: one box ("Teach me about ___") and three switches under
- * it, From your gaps, Continue and History, each opening one list. A calm
- * picture sits behind it all.
+ * LearnSpace's home: one box ("Teach me about ___"), what a student can bring
+ * (notes to learn from, homework to do), and the switches under them, each
+ * opening one list. A calm picture sits behind it all.
  */
 export default function StudyLabHub() {
   const router = useRouter()
@@ -43,6 +43,9 @@ export default function StudyLabHub() {
   const [persona, setPersona] = useState<PersonaSnapshot | null>(null)
   const [personaLoading, setPersonaLoading] = useState(true)
   const [personaFailed, setPersonaFailed] = useState(false)
+  const [notes, setNotes] = useState<HubNotes[]>([])
+  const [notesLoading, setNotesLoading] = useState(true)
+  const [notesFailed, setNotesFailed] = useState(false)
   const [now, setNow] = useState(() => new Date())
 
   // ?study=<subject> lands on the question straight away, so "Study this" on a
@@ -103,12 +106,28 @@ export default function StudyLabHub() {
     }
   }, [user])
 
+  const loadNotes = useCallback(async () => {
+    if (!user?.id || !UUID_RE.test(user.id)) return setNotesLoading(false)
+    setNotesFailed(false)
+    try {
+      const res = await fetch(`/api/studylab/documents?user_id=${encodeURIComponent(user.id)}`)
+      const json = await res.json().catch(() => null)
+      if (!res.ok) throw new Error('notes failed')
+      setNotes(json?.data ?? [])
+    } catch {
+      setNotesFailed(true)
+    } finally {
+      setNotesLoading(false)
+    }
+  }, [user])
+
   useEffect(() => {
     if (user) {
       void load()
       void loadPersona()
+      void loadNotes()
     }
-  }, [user, load, loadPersona])
+  }, [user, load, loadPersona, loadNotes])
 
   // A lesson opens in its own tab, so coming back here is coming back from it:
   // Continue has to say where they have got to now, not where they were.
@@ -139,7 +158,8 @@ export default function StudyLabHub() {
   const counts = useMemo(() => ({
     gaps: persona?.weakAreas.length ?? 0,
     continue: openLessons(lessons).length,
-  }), [persona, lessons])
+    notes: notes.length,
+  }), [persona, lessons, notes])
 
   if (isLoading || !user) {
     return (
@@ -197,6 +217,10 @@ export default function StudyLabHub() {
               retryPersona: () => void loadPersona(),
               newStudent: !loading && !loadFailed && lessons.length === 0,
               demoSeen,
+              notes,
+              notesLoading,
+              notesFailed,
+              retryNotes: () => { setNotesLoading(true); void loadNotes() },
             }}
             onClose={closePanel}
             onPickGap={pickGap}

@@ -1,0 +1,748 @@
+{
+ "id": "biology-junior",
+ "title": "Osmosis",
+ "subject": "Biology",
+ "steps": [
+  {
+   "title": "Which way the water moves",
+   "goal": "Water moves through a partially permeable membrane from the more dilute solution to the more concentrated one"
+  },
+  {
+   "title": "Cells in water and in salt solution",
+   "goal": "Predict what happens to a plant cell and an animal cell in pure water and in a concentrated salt solution"
+  },
+  {
+   "title": "Reading a potato experiment",
+   "goal": "Use the change in mass of potato pieces in sugar solutions to tell which way water moved"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "0c4f87ffd5222375",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Change the solute on the left. Watch the water level and the blue dots.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "The membrane lets only water through. Add or take away solute on the left so that, overall, water moves from the left to the right.",
+      "payload": {
+       "engine": "cell-lab",
+       "config": {
+        "task": "osmosis",
+        "right": 6,
+        "net": "right"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Compare the number of solute particles on each side, and watch which lane carries more water dots.",
+       "Try fewer than six solute particles on the left, then watch the water level on the right."
+      ],
+      "reveal": "This net movement of water through a partially permeable membrane is osmosis. Overall, water moves from the more dilute solution to the more concentrated solution."
+     }
+    },
+    "intent": {
+     "goal": "Predict the overall direction of water movement across a partially permeable membrane from the solute concentrations on each side.",
+     "isolates": "consequence",
+     "apparatus": "scene:tank",
+     "why": "The split tank lets the student change one solution and directly observe water crossing both ways, the changing water level, and the resulting net movement."
+    },
+    "hints": [
+     "Compare the number of solute particles on each side, and watch which lane carries more water dots.",
+     "Try fewer than six solute particles on the left, then watch the water level on the right."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "You made the left side more dilute, so water moved to the right. That's osmosis.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Osmosis: which way water moves",
+       "body": "Osmosis is water moving towards the more concentrated side. Water crosses the membrane both ways, but more of it goes that way. A [[partially permeable|it lets some particles through and stops others]] membrane lets water through but not the solute. Water leaves the more [[dilute|it has less solute in the same amount of water]] side, the one with less solute.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "You got there. Fewer solute dots on the left made it more dilute, so water moved to the right.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Osmosis: which way water moves",
+       "body": "Osmosis is water moving towards the more concentrated side. Water crosses the membrane both ways, but more of it goes that way. A [[partially permeable|it lets some particles through and stops others]] membrane lets water through but not the solute. Water leaves the more [[dilute|it has less solute in the same amount of water]] side, the one with less solute.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "concept",
+       "title": "Dilute means less solute",
+       "body": "Compare the dots on each side. The side with fewer solute dots is more dilute. Water moves away from the dilute side, towards the side with more solute.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here's how it works. With less solute on the left, more water crosses to the right.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "concept",
+       "title": "What the tank shows",
+       "body": "The right side has six solute dots. With fewer than six on the left, the left is more dilute. More water then crosses to the right, and the level on the right goes up.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Osmosis: which way water moves",
+       "body": "Osmosis is water moving towards the more concentrated side. Water crosses the membrane both ways, but more of it goes that way. A [[partially permeable|it lets some particles through and stops others]] membrane lets water through but not the solute. Water leaves the more [[dilute|it has less solute in the same amount of water]] side, the one with less solute.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Same tank, but now the right side starts with four particles.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-practice",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "The membrane lets only water through. Add or take away solute on the left so that, overall, water moves from the right to the left.",
+      "payload": {
+       "engine": "cell-lab",
+       "config": {
+        "task": "osmosis",
+        "right": 4,
+        "net": "left"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Compare the number of solute particles on each side, and watch which lane carries more water dots.",
+       "Try more than four solute particles on the left, then watch the water level on the left."
+      ],
+      "reveal": "This net movement of water through a partially permeable membrane is osmosis. Overall, water moves from the more dilute solution to the more concentrated solution."
+     }
+    },
+    "intent": {
+     "goal": "Adjust solute particles to make water move overall from right to left through a partially permeable membrane.",
+     "isolates": "consequence",
+     "apparatus": "scene:tank",
+     "why": "The particle controls and crossing water dots let the student discover how relative solute concentration determines the net direction of water movement."
+    }
+   },
+   "check": {
+    "say": "Two quick questions.",
+    "questions": [
+     {
+      "id": "s1-check-direction",
+      "format": "mcq",
+      "prompt": "A partially permeable membrane has weak sugar solution on its left and strong sugar solution on its right. Only water can cross. Which way does water move overall?",
+      "options": [
+       "From left to right",
+       "From right to left",
+       "There is no overall movement",
+       "Sugar moves from left to right instead"
+      ],
+      "answer": 0,
+      "explain": "Water moves overall from the more dilute solution to the more concentrated solution through the partially permeable membrane.",
+      "optionFeedback": [
+       "Correct: the left side is more dilute, so water moves overall towards the more concentrated right side.",
+       "This reverses the rule: water moves towards the more concentrated solution, not away from it.",
+       "Water crosses in both directions, but more crosses towards the concentrated side, so there is a net movement.",
+       "The membrane is partially permeable and only water crosses here; the sugar particles stay on their own sides."
+      ]
+     },
+     {
+      "id": "s1-check-definition",
+      "format": "fill",
+      "prompt": "Complete the definition of osmosis.",
+      "text": "Osmosis is the net movement of ___ through a partially permeable membrane from a more ___ solution to a more concentrated solution.",
+      "tiles": [
+       "sugar",
+       "dilute",
+       "solute",
+       "water"
+      ],
+      "answer": [
+       "water",
+       "dilute"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "a220c957b9c7e331",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Before you sort them, look at which cells have a wall.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Drag each cell into the outcome you predict for it.",
+      "payload": {
+       "bins": [
+        {
+         "id": "firm",
+         "label": "Swells and becomes firm"
+        },
+        {
+         "id": "burst",
+         "label": "Bursts"
+        },
+        {
+         "id": "shrinks",
+         "label": "Loses water and shrinks"
+        }
+       ],
+       "items": [
+        {
+         "id": "plant-pure",
+         "label": "Plant cell in pure water",
+         "binId": "firm",
+         "imageUrl": "asset:plant-cell"
+        },
+        {
+         "id": "animal-pure",
+         "label": "Animal cell in pure water",
+         "binId": "burst",
+         "imageUrl": "asset:animal-cell"
+        },
+        {
+         "id": "plant-salt",
+         "label": "Plant cell in strong salt solution",
+         "binId": "shrinks",
+         "imageUrl": "asset:plant-cell"
+        },
+        {
+         "id": "animal-salt",
+         "label": "Animal cell in strong salt solution",
+         "binId": "shrinks",
+         "imageUrl": "asset:animal-cell"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "plant-pure": "firm",
+        "animal-pure": "burst",
+        "plant-salt": "shrinks",
+        "animal-salt": "shrinks"
+       }
+      },
+      "hints": [
+       "Pure water is more dilute than the cell contents; concentrated salt solution is less dilute.",
+       "A plant cell wall resists expansion, but an animal cell has only a membrane."
+      ],
+      "reveal": "In pure water, water enters both cells: a plant cell becomes turgid because its wall resists bursting, while an animal cell may burst. In concentrated salt solution, water leaves both cells, so they shrink; in a plant cell the membrane pulls away from the wall."
+     }
+    },
+    "intent": {
+     "goal": "Predict what happens to plant and animal cells in pure water and concentrated salt solution.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "Each cell-and-solution pairing has one distinct outcome, so sorting makes the student commit to all four predictions before they are explained."
+    },
+    "hints": [
+     "Compare how dilute the surrounding solution is with the cell contents.",
+     "Think about what a cell wall can resist that a membrane alone cannot."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "You spotted it. A plant cell's wall stops it bursting.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The cell wall makes the difference",
+       "body": "In pure water, water moves into both cells. A plant cell has a strong wall, so it becomes firm, or [[turgid|full of water and pressing against its wall]]. An animal cell has no wall, so it can burst. In strong salt solution, water moves out of both cells and they shrink. In a plant cell the membrane then pulls away from the wall, which is called [[plasmolysis|the membrane pulling away from the wall when water leaves]].",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-plant-pure"
+      }
+     ]
+    },
+    "helped": {
+     "say": "You got there. The solution decides which way water moves. The wall decides what happens next.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The cell wall makes the difference",
+       "body": "In pure water, water moves into both cells. A plant cell has a strong wall, so it becomes firm, or [[turgid|full of water and pressing against its wall]]. An animal cell has no wall, so it can burst. In strong salt solution, water moves out of both cells and they shrink. In a plant cell the membrane then pulls away from the wall, which is called [[plasmolysis|the membrane pulling away from the wall when water leaves]].",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "Ask two questions",
+       "body": "First ask which way water moves: in from pure water, out into strong salt solution. Then ask whether the cell has a wall. A wall stops a cell bursting, but it can't stop water leaving.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-plant-pure"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here's how it works. Look at the solution first, then look for a wall.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "concept",
+       "title": "How the cells sort out",
+       "body": "In pure water, the plant cell becomes firm and the animal cell can burst. In strong salt solution, both cells lose water and shrink.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "The cell wall makes the difference",
+       "body": "In pure water, water moves into both cells. A plant cell has a strong wall, so it becomes firm, or [[turgid|full of water and pressing against its wall]]. An animal cell has no wall, so it can burst. In strong salt solution, water moves out of both cells and they shrink. In a plant cell the membrane then pulls away from the wall, which is called [[plasmolysis|the membrane pulling away from the wall when water leaves]].",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-plant-pure"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now try the same idea on some real examples.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Does water move into it or out of it, overall? Drag each one.",
+      "payload": {
+       "bins": [
+        {
+         "id": "in",
+         "label": "Water moves in"
+        },
+        {
+         "id": "out",
+         "label": "Water moves out"
+        }
+       ],
+       "items": [
+        {
+         "id": "raisin",
+         "label": "A raisin in pure water",
+         "binId": "in"
+        },
+        {
+         "id": "slug",
+         "label": "A slug sprinkled with salt",
+         "binId": "out"
+        },
+        {
+         "id": "carrot",
+         "label": "A limp carrot in pure water",
+         "binId": "in"
+        },
+        {
+         "id": "cabbage",
+         "label": "Chopped cabbage covered in salt",
+         "binId": "out"
+        },
+        {
+         "id": "blood",
+         "label": "Red blood cells in very salty water",
+         "binId": "out"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "raisin": "in",
+        "slug": "out",
+        "carrot": "in",
+        "cabbage": "out",
+        "blood": "out"
+       }
+      },
+      "hints": [
+       "Ask which is more concentrated: what’s inside it, or what’s around it.",
+       "Water moves overall towards the more concentrated side. Salt on the outside makes the outside more concentrated."
+      ],
+      "reveal": "Pure water is more dilute than the inside of a raisin or a carrot, so water moves in and they swell or firm up. Salt makes the outside more concentrated, so water moves out of the slug, the cabbage and the blood cells."
+     }
+    },
+    "intent": {
+     "goal": "Use the rule for osmosis to predict which way water moves in everyday cases.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "New cases with one clear answer each show whether the rule carries over from the cells in the first activity."
+    }
+   },
+   "check": {
+    "say": "Two quick questions about the cells.",
+    "questions": [
+     {
+      "id": "s2-check-mcq",
+      "format": "mcq",
+      "prompt": "A plant cell is placed in a concentrated salt solution. What happens?",
+      "options": [
+       "Water enters the cell and it becomes turgid",
+       "Water enters the cell until it bursts, because the wall is weak",
+       "Water leaves the cell and the membrane pulls away from the wall",
+       "No water moves, so the cell stays the same"
+      ],
+      "answer": 2,
+      "explain": "The salt solution is more concentrated than the inside of the cell, so water leaves by osmosis.",
+      "optionFeedback": [
+       "Water moves towards the more concentrated side, and that's the salt solution. So it leaves the cell.",
+       "Water leaves this cell. And a plant cell's wall is strong, so it stops the cell bursting.",
+       "Yes. The salt solution is more concentrated, so water moves out of the cell.",
+       "The salt solution is more concentrated than the cell, so water does move."
+      ]
+     },
+     {
+      "id": "s2-check-fill",
+      "format": "fill",
+      "prompt": "Complete the sentences about an animal cell in pure water.",
+      "text": "Water enters the cell, so it may ___ because it has no cell ___.",
+      "tiles": [
+       "membrane",
+       "wall",
+       "shrink",
+       "burst"
+      ],
+      "answer": [
+       "burst",
+       "wall"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "bb5d3ddd0ebda23f",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "A piece of potato sits in sugar solution. See when it gets heavier and when it gets lighter.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "Move the sugar concentration slider and find where the potato's mass does not change.",
+      "payload": {
+       "variable": {
+        "id": "c",
+        "label": "Sugar concentration",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "unit": "mol/dm³"
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "20 - 40*x",
+        "xRange": [
+         0,
+         1
+        ],
+        "yRange": [
+         -20,
+         20
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Change in mass",
+         "expr": "20 - 40*c",
+         "unit": "%"
+        }
+       ],
+       "target": {
+        "expr": "20 - 40*c",
+        "value": 0,
+        "tolerance": 0.1
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 0.5,
+       "tolerance": 0.025
+      },
+      "hints": [
+       "Look at whether the mass change is above or below zero, then adjust the slider.",
+       "The line crosses zero halfway along the concentration range."
+      ],
+      "reveal": "A positive mass change means water entered the potato; a negative one means water left. Zero means there was no overall water movement."
+     }
+    },
+    "intent": {
+     "goal": "Use a potato's change in mass to identify when water enters, leaves, or shows no overall movement.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "One slider changes the sugar concentration while the graph and readout show the resulting mass change, letting the student connect the sign of the measurement with water movement."
+    },
+    "relationship": {
+     "statement": "In a typical potato osmosis experiment, percentage change in mass decreases approximately linearly as sugar concentration increases, crossing zero where there is no overall water movement.",
+     "source": "A standard textbook model based on measured potato-cylinder osmosis experiments; the values here are illustrative."
+    },
+    "hints": [
+     "Look at whether the mass change is above or below zero, then adjust the slider.",
+     "The line crosses zero halfway along the concentration range."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "You found it. At $0.50$ mol/dm³ the potato's mass doesn't change.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "No change in mass means balance",
+       "body": "If the potato gets heavier, water moved in. If it gets lighter, water moved out. If its mass stays the same, equal amounts moved in and out. Here that happens at $0.50$ mol/dm³, so the inside of this potato is about as concentrated as that solution.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "You got there. At $0.50$ mol/dm³ the potato's mass doesn't change.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "No change in mass means balance",
+       "body": "If the potato gets heavier, water moved in. If it gets lighter, water moved out. If its mass stays the same, equal amounts moved in and out. Here that happens at $0.50$ mol/dm³, so the inside of this potato is about as concentrated as that solution.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here's how to read it. Look for the place where the mass doesn't change.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "worked",
+       "title": "Finding the balance",
+       "steps": [
+        "Move the slider to $0.50$ mol/dm³.",
+        "The change in mass is now $0\\%$.",
+        "The mass doesn't change, so as much water moves in as moves out."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "No change in mass means balance",
+       "body": "If the potato gets heavier, water moved in. If it gets lighter, water moved out. If its mass stays the same, equal amounts moved in and out. Here that happens at $0.50$ mol/dm³, so the inside of this potato is about as concentrated as that solution.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now a different potato.",
+    "action": {
+     "type": "createCard",
+     "id": "step-3-practice",
+     "card": "practice",
+     "title": "A second potato",
+     "step": 3,
+     "position": "auto",
+     "body": "Three equal pieces of another potato were left in sugar solutions. At $0.2$ mol/dm³ the piece gained $8\\%$. At $0.4$ its mass didn't change. At $0.6$ it lost $8\\%$.",
+     "question": {
+      "format": "mcq",
+      "prompt": "What do these results tell you?",
+      "options": [
+       "Water moved into all three pieces",
+       "The inside of this potato is about as concentrated as the $0.4$ mol/dm³ solution",
+       "Sugar moved into the potato in the $0.2$ mol/dm³ solution",
+       "Water stopped moving in the $0.4$ mol/dm³ solution"
+      ],
+      "answer": 1,
+      "explain": "No change in mass means as much water enters as leaves. That happens when the solution is about as concentrated as the inside of the potato.",
+      "optionFeedback": [
+       "Look at the $0.6$ solution: the piece lost mass, so water left it.",
+       "Yes. The mass stays the same when the two are about equally concentrated.",
+       "It gained mass because water moved in. Sugar can’t easily cross the membrane.",
+       "Close. Water still crosses both ways, but in equal amounts, so the mass stays the same."
+      ]
+     },
+     "answer": "The inside of this potato is about as concentrated as the $0.4$ mol/dm³ solution.",
+     "rubric": "Uses zero change in mass to say the two are equally concentrated.",
+     "steps": [
+      "A gain in mass means water moved in. A loss means water moved out.",
+      "At $0.4$ mol/dm³ the mass did not change, so equal amounts of water moved in and out.",
+      "That happens when the solution is about as concentrated as the inside of the potato."
+     ]
+    }
+   },
+   "check": {
+    "say": "Last two questions.",
+    "questions": [
+     {
+      "id": "s3-check-mcq",
+      "format": "mcq",
+      "prompt": "A potato piece weighed $10.0$ g. After an hour in a sugar solution it weighs $9.4$ g. What does this show?",
+      "options": [
+       "Water moved into the potato",
+       "Water moved out of the potato",
+       "No water moved, because the potato is still whole",
+       "Sugar moved out and water took its place"
+      ],
+      "answer": 1,
+      "explain": "The potato lost $0.6$ g. It got lighter because water moved out by osmosis.",
+      "optionFeedback": [
+       "If water had moved in, the potato would be heavier.",
+       "Yes. It's lighter, so water moved out.",
+       "If no water had moved overall, its mass would be the same.",
+       "The potato got lighter because it lost water. Sugar can't easily cross the membrane."
+      ]
+     },
+     {
+      "id": "s3-check-fill",
+      "format": "fill",
+      "prompt": "Complete the sentence.",
+      "text": "A positive mass change means water ___ the potato; a negative mass change means water ___ the potato.",
+      "tiles": [
+       "stayed in",
+       "left",
+       "entered",
+       "evaporated from"
+      ],
+      "answer": [
+       "entered",
+       "left"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@/lib/db', () => ({ db: { query: vi.fn() } }))
 
 import { db } from '@/lib/db'
-import { FREE_LESSON_MESSAGE_LIMIT } from './subscription'
-import { assertSubscriptionAccess, incrementFreeAssessmentUsage } from './subscription-server'
+import { FREE_LESSON_MESSAGE_LIMIT, FREE_LESSON_QUESTIONS } from './subscription'
+import { assertSubscriptionAccess, incrementFreeAssessmentUsage, subscriptionPaywallBody } from './subscription-server'
 
 const USER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 
@@ -32,6 +32,16 @@ describe('server-side paywall enforcement', () => {
     expect(await assertSubscriptionAccess(USER, 'study')).toMatchObject({ allowed: false, reason: 'study' })
   })
 
+  it('gives a new student with ready-made lessons one of those, and nothing written for them', async () => {
+    const s4 = { lessons_started: 0, class: 'Grade 10', country: 'RW', curriculum: 0, education_level: 'school' }
+    vi.mocked(db.query).mockResolvedValueOnce(learner(s4)).mockResolvedValueOnce(learner(s4)).mockResolvedValueOnce(learner({ ...s4, lessons_started: 1, first_lesson_id: 'l1' }))
+    expect(await assertSubscriptionAccess(USER, 'ready')).toMatchObject({ allowed: true, snapshot: { readyLevel: 'senior' } })
+    const own = await assertSubscriptionAccess(USER, 'study')
+    expect(own).toMatchObject({ allowed: false, reason: 'study' })
+    if (!own.allowed) expect(subscriptionPaywallBody(own).error).toContain('ready lessons')
+    expect((await assertSubscriptionAccess(USER, 'ready')).allowed).toBe(false)
+  })
+
   it('keeps the free lesson open until it has had its share of messages', async () => {
     const mine = learner({ lessons_started: 1, first_lesson_id: 'l1' })
     vi.mocked(db.query)
@@ -39,6 +49,17 @@ describe('server-side paywall enforcement', () => {
       .mockResolvedValueOnce(mine).mockResolvedValueOnce(said(FREE_LESSON_MESSAGE_LIMIT))
     expect((await assertSubscriptionAccess(USER, 'lesson')).allowed).toBe(true)
     expect(await assertSubscriptionAccess(USER, 'lesson')).toMatchObject({ allowed: false, reason: 'study' })
+  })
+
+  it('runs out of their own questions before it closes the lesson, and says so', async () => {
+    const mine = learner({ lessons_started: 1, first_lesson_id: 'l1' })
+    vi.mocked(db.query)
+      .mockResolvedValueOnce(mine).mockResolvedValueOnce(said(FREE_LESSON_QUESTIONS))
+      .mockResolvedValueOnce(mine).mockResolvedValueOnce(said(FREE_LESSON_QUESTIONS))
+    const asked = await assertSubscriptionAccess(USER, 'ask')
+    expect(asked).toMatchObject({ allowed: false, asked: true })
+    if (!asked.allowed) expect(subscriptionPaywallBody(asked).error).toContain('still finish the lesson')
+    expect((await assertSubscriptionAccess(USER, 'lesson')).allowed).toBe(true)
   })
 
   it('closes lessons for a lapsed student who made several', async () => {

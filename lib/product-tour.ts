@@ -133,11 +133,18 @@ export const TOURS: Record<TourId, Tour> = {
         action: 'Ready in about a minute.',
       },
       {
+        anchor: 'learnspace-notes',
+        eyebrow: 'Your own books',
+        title: 'Learn from your notes',
+        body:
+          'Add your slides, a PDF, a Word file or photos of your book. Kana splits it into parts, says what each one covers, and teaches you a part at a time from what is in it.',
+      },
+      {
         anchor: 'learnspace-homework',
         eyebrow: 'Stuck right now',
         title: 'Photograph the question',
         body:
-          'Snap or paste a homework question and the tutor builds a lesson that walks you through solving it — the method, not just the answer. Works from a photo of the page alone.',
+          'Add a homework question as a photo, a file or a paste. Kana walks you through working it out yourself: the method, not just the answer.',
       },
       {
         anchor: 'learnspace-list',

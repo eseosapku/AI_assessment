@@ -48,6 +48,12 @@ describe('fix round 1', () => {
     ['English_S4_SB', 'English'],
     ['Entrepreneurship S4_SB', 'Entrepreneurship'],
     ['GENERAL EDU-GSCS-S4-SB', 'General Studies'],
+    ['GENERAL EDU-Chemistry-S1-SB', 'Chemistry'],
+    ['GENERAL EDU-Chemistry-S2-SB (1)', 'Chemistry'],
+    ['GENERAL EDU-History-S6-SB (1)', 'History'],
+    ['GENERAL EDU-Literature in english-S5-SB', 'Literature'],
+    ['General Edu-Kiswahili-S3-SB', 'Kiswahili'],
+    ['Mathematcs for Accounting Option S4 SB', 'Mathematics'],
     ['Taxation S4 SB Experimental Version', 'Taxation'],
     ['Entrep s4SB for ACC proofread(Final)1 experim\u2026', 'Entrepreneurship'],
   ])('tidySubject(%s)', (raw, want) => expect(tidySubject(raw)).toBe(want))

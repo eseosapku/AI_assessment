@@ -3,11 +3,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { jsonbParam } from '@/lib/pg-json'
 import { assertSubscriptionAccess, subscriptionPaywallBody } from '@/lib/subscription-server'
+import { FREE_LESSON_STEPS } from '@/lib/subscription'
 import { policyFor } from '@/lib/studylab/lessonPolicy'
 import { runFromLegacy } from '@/lib/studylab/lessonRunMigrate'
 import { proposePlan, stepPaced, type LessonRun } from '@/lib/studylab/lessonRun'
 import { keepMeasuredSteps } from '@/lib/studylab/stepLocks'
 import { applyAction, draftPlan } from './dispatch'
+import { loadLessonSource } from '@/lib/studylab/documents/server'
+import { planSizeFor, type LessonSource } from '@/lib/studylab/documents/teach'
+import { rangeWords } from '@/lib/studylab/documents/outline'
 import { isTransientModelError } from '@/lib/studylab/tutorErrors'
 import { checkRateLimit, identify } from '@/lib/rate-limit'
 
@@ -63,12 +67,23 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (userId) {
-      const gate = await assertSubscriptionAccess(userId, 'lesson')
-      if (!gate.allowed) return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
-    }
+    // A question of their own, or a plan sent back for another draft, spends one
+    // of the free lesson's questions. Going on through the lesson does not.
+    const asks = action.type === 'ask' || (action.type === 'draft_plan' && typeof action.answer === 'string' && action.answer.trim().length > 0)
+    const gate = await assertSubscriptionAccess(userId, asks ? 'ask' : 'lesson')
+    if (!gate.allowed) return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
 
-    const policy = policyFor(space.origin)
+    // A lesson from the student's own notes is taught from their pages, read here
+    // rather than sent: the page must not be able to change what it teaches.
+    const source = await loadLessonSource(space)
+    const basePolicy = policyFor(space.origin)
+    const size = source ? planSizeFor(source) : basePolicy.planSize
+    // The free lesson is a whole one, but a short one.
+    const free = !gate.snapshot.isSubscribed && gate.snapshot.freeLesson === 'open' && space.origin !== 'homework'
+    const policy = {
+      ...basePolicy,
+      planSize: free ? { min: Math.min(size.min, FREE_LESSON_STEPS), max: Math.min(size.max, FREE_LESSON_STEPS) } : size,
+    }
     // Every lesson is step by step; a run stored at run-ahead pace is moved over as it is read.
     let run: LessonRun = stepPaced(
       space.lesson_run ??
@@ -99,13 +114,13 @@ export async function POST(request: NextRequest) {
       // A re-draft is only ever legitimate when the learner asked for one, and
       // that request always carries their answer.
       const redraft = typeof action.answer === 'string' && action.answer.trim().length > 0
-      if (!redraft && run.phase === 'planning' && run.steps.length > 0) {
+      if ((!redraft || run.ready) && run.phase === 'planning' && run.steps.length > 0) {
         return NextResponse.json({
           run,
           say: '',
           actions: [],
           suggestions: [],
-          plan: planCardFor(run, policy, []),
+          plan: planCardFor(run, policy, [], source),
         })
       }
 
@@ -119,7 +134,7 @@ export async function POST(request: NextRequest) {
       const { steps, questions, programming } = await draftPlan({
         title: String(space.title ?? ''),
         subject: space.subject ? String(space.subject) : null,
-        policy, userId, subtopics, requestId, mustCover, deadline,
+        policy, userId, subtopics, requestId, mustCover, deadline, source,
         answer: typeof action.answer === 'string' ? action.answer : undefined,
       })
       if (steps.length === 0) {
@@ -156,7 +171,7 @@ export async function POST(request: NextRequest) {
         say: '',
         actions: [],
         suggestions: [],
-        plan: planCardFor(next, policy, questions),
+        plan: planCardFor(next, policy, questions, source),
       })
     }
 
@@ -167,7 +182,7 @@ export async function POST(request: NextRequest) {
     // about the lesson: the turn did not come through, it can be sent again,
     // and the run stays where it was -- the same as a reply that did not parse.
     const result = await applyAction({
-      run, policy, userId, action, requestId, deadline, spaceId: learnspaceId,
+      run, policy, userId, action, requestId, deadline, source, spaceId: learnspaceId,
       context: {
         title: space.title,
         subject: space.subject,
@@ -205,14 +220,17 @@ export async function POST(request: NextRequest) {
 }
 
 /** The plan as the chat card renders it. Shared so a re-read matches the draft. */
-function planCardFor(run: LessonRun, policy: ReturnType<typeof policyFor>, questions: string[]) {
+function planCardFor(run: LessonRun, policy: ReturnType<typeof policyFor>, questions: string[], source: LessonSource | null) {
   return {
+    ...(run.ready ? { fixed: true } : {}),
     steps: run.steps.map((step) => ({
       id: step.id,
       title: step.title,
       goal: step.goal,
       measured: step.lockedBy?.accuracy ?? null,
       locked: Boolean(step.lockedBy) && policy.gaps === 'lock',
+      // Where in their own file each step comes from.
+      ...(source && step.pages ? { where: rangeWords(step.pages, source.word) } : {}),
     })),
     questions,
   }

@@ -23,6 +23,8 @@ export interface SheetWords {
   sub: string
   /** A free lesson still open: the sheet offers the way back to it. */
   openLessonId: string | null
+  /** The free lesson is still to come: the sheet offers the way to it. */
+  pickLesson?: boolean
 }
 
 export function sheetWords(s: SubscriptionSnapshot, reason: PaywallReason, topic?: string | null): SheetWords {
@@ -35,6 +37,7 @@ export function sheetWords(s: SubscriptionSnapshot, reason: PaywallReason, topic
     return { title: `Your subscription ended on ${ended}`, sub: 'Everything you made is still here. Pick up where you stopped.', openLessonId: null }
   }
   if (reason === 'study') {
+    if (s.readyLevel) return { title: 'Your free lesson is waiting', sub: about ? `A lesson on ${about} needs a subscription. The ready lessons for your class have one free.` : 'Learning from your own topics and notes needs a subscription. The ready lessons for your class have one free.', openLessonId: null, pickLesson: true }
     if (openLessonId) return { title: 'Your free lesson is still open', sub: about ? `Finish it whenever you like. A lesson on ${about} needs a subscription.` : 'Finish it whenever you like. The next one needs a subscription.', openLessonId }
     return { title: 'That was your free lesson', sub: about ? `Kana can teach you ${about} next.` : 'Here’s what Kana would teach you next.', openLessonId: null }
   }

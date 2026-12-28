@@ -1,0 +1,190 @@
+{
+ "id": "chemistry-s1",
+ "grade": 7,
+ "subject": "Chemistry",
+ "title": "States of matter",
+ "textbook_id": 92,
+ "topic_ids": [
+  949
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "topic_id": 949,
+   "topic_label": "States and Changes of States of Matter",
+   "id": 1,
+   "question": "Look at the diagram. Each circle is a particle. Which state of matter does it show?",
+   "options": [
+    "A solid",
+    "A gas",
+    "A gas turning into a liquid",
+    "A liquid"
+   ],
+   "correct_answer": 0,
+   "explanation": "The particles touch each other and sit in neat rows, which is how a solid is arranged. In a liquid the particles also touch, but in no regular pattern. In a gas they are far apart.",
+   "image_url": "/textbook-images/rwanda/92/page43-embedded-0.png",
+   "image_alt": "Nine circles of similar size drawn in three rows of three, forming a square grid. The circles sit close together and almost touch their neighbours. There are no labels or numbers.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4511,
+   "topic_id": 949,
+   "topic_label": "Kinetic theory of matter",
+   "id": 2,
+   "question": "How do the particles in a liquid move?",
+   "options": [
+    "They do not move at all",
+    "They slide past one another",
+    "They move far apart at high speed",
+    "They only vibrate in fixed places"
+   ],
+   "correct_answer": 1,
+   "explanation": "The particles in a liquid stay close together but can slide past one another, so a liquid flows and takes the shape of its container. Vibrating in fixed places describes a solid. Moving far apart at high speed describes a gas.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4511,
+   "topic_id": 949,
+   "topic_label": "Kinetic theory of matter",
+   "id": 3,
+   "question": "A bottle of perfume is opened in one corner of a room. Soon everyone in the room can smell it. Why?",
+   "options": [
+    "The air particles stop moving",
+    "The perfume particles spread through the air",
+    "The perfume particles get bigger in the air",
+    "The perfume turns into a solid in the air"
+   ],
+   "correct_answer": 1,
+   "explanation": "The particles of a gas move all the time in every direction, so the perfume spreads out until it fills the room. This is called diffusion. The particles themselves do not change size.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 949,
+   "topic_label": "States and Changes of States of Matter",
+   "id": 4,
+   "question": "What is the name for a solid changing straight into a gas?",
+   "options": [
+    "Evaporation",
+    "Condensation",
+    "Melting",
+    "Sublimation"
+   ],
+   "correct_answer": 3,
+   "explanation": "In sublimation a solid becomes a gas without becoming a liquid first. Dry ice, which is solid carbon dioxide, does this. Melting is solid to liquid, evaporation is liquid to gas and condensation is gas to liquid.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 949,
+   "topic_label": "States and Changes of States of Matter",
+   "id": 5,
+   "question": "Drops of water form on the outside of a cold bottle of juice. Which change of state is this?",
+   "options": [
+    "Freezing",
+    "Melting",
+    "Condensation",
+    "Evaporation"
+   ],
+   "correct_answer": 2,
+   "explanation": "Water vapour in the warm air touches the cold bottle, loses energy and turns into liquid water. Gas to liquid is condensation. The drops come from the air, not from inside the bottle.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 949,
+   "topic_label": "States and Changes of States of Matter",
+   "id": 6,
+   "question": "What happens to the particles of a solid when it melts?",
+   "options": [
+    "They grow larger and push each other apart",
+    "They change into particles of a new substance",
+    "They gain enough energy to leave their fixed places",
+    "They lose energy and move closer together"
+   ],
+   "correct_answer": 2,
+   "explanation": "Heating gives the particles more energy. At the melting point they have enough to break out of their fixed places and slide past one another. The particles do not grow, and they are still the same substance.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 949,
+   "topic_label": "States and Changes of States of Matter",
+   "id": 7,
+   "question": "Look at the graph. It shows ice being heated until it becomes steam. In which part is the ice melting?",
+   "options": [
+    "P",
+    "R",
+    "S",
+    "Q"
+   ],
+   "correct_answer": 3,
+   "explanation": "The temperature stays the same while a substance changes state. Part Q is flat at 0 °C, the melting point of ice. In P the ice is only getting warmer. In R the water is getting warmer. Part S is flat at 100 °C, where the water boils.",
+   "diagram_svg": "<svg viewBox=\"0 0 380 250\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Plus Jakarta Sans, sans-serif\" font-size=\"14\" fill=\"#16202A\"><path d=\"M64 20V206H360\" fill=\"none\" stroke=\"#16202A\" stroke-width=\"2\"/><g stroke=\"#C6D2DB\" stroke-width=\"1.2\" stroke-dasharray=\"5 5\"><path d=\"M64 150H350M64 66H350\"/></g><path d=\"M64 190L112 150L166 150L232 66L304 66L344 34\" fill=\"none\" stroke=\"#C5501A\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/><g text-anchor=\"end\"><text x=\"56\" y=\"155\">0</text><text x=\"56\" y=\"71\">100</text></g><g text-anchor=\"middle\" font-weight=\"700\"><text x=\"80\" y=\"164\">P</text><text x=\"139\" y=\"140\">Q</text><text x=\"190\" y=\"100\">R</text><text x=\"268\" y=\"56\">S</text></g><text x=\"212\" y=\"230\" text-anchor=\"middle\">Time</text><text transform=\"translate(18 112) rotate(-90)\" text-anchor=\"middle\">Temperature (°C)</text></svg>",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 949,
+   "topic_label": "States and Changes of States of Matter",
+   "id": 8,
+   "question": "While pure water boils, its temperature stays at 100 °C even though it is still being heated. Where does the energy go?",
+   "options": [
+    "Into making the particles heavier",
+    "Into making new kinds of particles",
+    "Into separating the particles from each other",
+    "Nowhere, because heating stops at 100 °C"
+   ],
+   "correct_answer": 2,
+   "explanation": "During boiling the energy is used to pull the particles apart so that they can leave as a gas. It does not raise the temperature. The particles keep the same mass, and they are still water.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4510,
+   "topic_id": 949,
+   "topic_label": "Physical and chemical changes of matter",
+   "id": 9,
+   "question": "Which of these is only a change of state, and not a chemical change?",
+   "options": [
+    "Paper burning",
+    "Candle wax melting",
+    "Iron rusting",
+    "Milk going sour"
+   ],
+   "correct_answer": 1,
+   "explanation": "Melted wax is still wax, and it sets again when it cools. Burning, rusting and going sour all make new substances and are hard to reverse, so they are chemical changes.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4511,
+   "topic_id": 949,
+   "topic_label": "Kinetic theory of matter",
+   "id": 10,
+   "question": "Air in a sealed syringe can be squeezed into a smaller space, but water in the same syringe cannot. Why?",
+   "options": [
+    "Gas particles are far apart",
+    "Water particles do not move",
+    "Gas particles are softer",
+    "Gas particles are smaller"
+   ],
+   "correct_answer": 0,
+   "explanation": "There is a lot of empty space between the particles of a gas, so they can be pushed closer together. The particles of a liquid already touch. Particles are not soft, and the particles in water do move.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

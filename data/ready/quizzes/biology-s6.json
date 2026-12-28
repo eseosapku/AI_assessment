@@ -1,0 +1,196 @@
+{
+ "id": "biology-s6",
+ "grade": 12,
+ "subject": "Biology",
+ "title": "The circulatory system",
+ "textbook_id": 9,
+ "topic_ids": [
+  116
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 564,
+   "topic_id": 116,
+   "topic_label": "Blood circulatory system in animals",
+   "id": 1,
+   "question": "Which part of the blood carries most of the oxygen?",
+   "options": [
+    "Plasma",
+    "Platelets",
+    "White blood cells",
+    "Red blood cells"
+   ],
+   "correct_answer": 3,
+   "explanation": "Red blood cells are full of haemoglobin, which joins with oxygen. Only a little oxygen dissolves in the plasma. White blood cells fight infection, and platelets help the blood to clot.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 564,
+   "topic_id": 116,
+   "topic_label": "Blood circulatory system in animals",
+   "id": 2,
+   "question": "Which chamber of the heart pumps blood to the whole body?",
+   "options": [
+    "Left ventricle",
+    "Left atrium",
+    "Right atrium",
+    "Right ventricle"
+   ],
+   "correct_answer": 0,
+   "explanation": "The left ventricle pumps blood into the aorta, so it has the thickest wall. The right ventricle pumps blood only as far as the lungs. The atria push blood into the ventricles below them.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 564,
+   "topic_id": 116,
+   "topic_label": "Blood circulatory system in animals",
+   "id": 3,
+   "question": "Which vessel carries oxygenated blood from the lungs to the heart?",
+   "options": [
+    "Aorta",
+    "Pulmonary vein",
+    "Pulmonary artery",
+    "Vena cava"
+   ],
+   "correct_answer": 1,
+   "explanation": "Veins carry blood towards the heart, and the pulmonary vein comes from the lungs, so its blood is rich in oxygen. The pulmonary artery carries deoxygenated blood to the lungs. The aorta carries blood away from the heart.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 566,
+   "topic_id": 116,
+   "topic_label": "Control of the heart rate",
+   "id": 4,
+   "question": "Why do veins have valves?",
+   "options": [
+    "To let oxygen pass into the tissues",
+    "To push blood towards the heart",
+    "To raise the pressure of the blood",
+    "To stop blood from flowing backwards"
+   ],
+   "correct_answer": 3,
+   "explanation": "The pressure in veins is low, so blood could flow back, above all in the legs. The valves close when it starts to. The push comes from the muscles around the veins, not from the valves.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 564,
+   "topic_id": 116,
+   "topic_label": "Blood circulatory system in animals",
+   "id": 5,
+   "question": "Look at the diagram. What does the atrioventricular node do?",
+   "options": [
+    "Starts the impulse for every heartbeat",
+    "Pumps blood from the atria to the ventricles",
+    "Closes the valves between atria and ventricles",
+    "Delays the impulse before it reaches the ventricles"
+   ],
+   "correct_answer": 3,
+   "explanation": "The short delay lets the atria finish emptying before the ventricles contract. The impulse starts in the sinus node. The valves are opened and closed by the pressure of the blood.",
+   "image_url": "/textbook-images/rwanda/9/page101-embedded-0.jpeg",
+   "image_alt": "A cross-section diagram of the heart showing the right and left atria and right and left ventricles. The conducting system is drawn on it: the Sinus Node in the upper atria, the Atrioventricular Node, the His Bundle, and the Right and Left Bundle Branches in yellow. Cyan arrows show the impulse spreading through the atria and then through the ventricles, with two side captions describing each spread. Printed on it: Sinus Node | LEFT ATRIUM | RIGHT ATRIUM | Atrioventricular Node | His Bundle | LEFT VENTRICLE | RIGHT VENTRICLE | Right Bundle Branch | Left Bundle Branch | Electrical impulse sprea",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 565,
+   "topic_id": 116,
+   "topic_label": "Heart beat and mammalian cardiac cycle",
+   "id": 6,
+   "question": "The ventricles are contracting and pushing blood into the arteries. Which valves are open?",
+   "options": [
+    "Only the atrioventricular valves",
+    "Both kinds of valve",
+    "Only the semilunar valves",
+    "Neither kind of valve"
+   ],
+   "correct_answer": 2,
+   "explanation": "The high pressure in the ventricles pushes the semilunar valves open and shuts the atrioventricular valves. If the atrioventricular valves were open, blood would go back into the atria.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 116,
+   "topic_label": "The Circulatory System",
+   "id": 7,
+   "question": "Look at the graph. Why does the curve rise steeply between 2 and 6 kPa?",
+   "options": [
+    "More oxygen dissolves in the plasma",
+    "The first oxygen makes it easier for more to bind",
+    "The first oxygen makes it harder for more to bind",
+    "More red blood cells are made at this pressure"
+   ],
+   "correct_answer": 1,
+   "explanation": "When the first oxygen binds, haemoglobin changes shape and the next ones bind more easily. So the saturation rises quickly. The curve levels off when most of the haemoglobin is full.",
+   "image_url": "/textbook-images/rwanda/9/page119-embedded-2.png",
+   "image_alt": "A line graph of an S-shaped (sigmoid) curve. The x-axis is partial pressure of oxygen in kPa, from 0 to 14. The y-axis is saturation of haemoglobin with oxygen in %, from 0 to 100. The curve starts at the origin, rises steeply between about 2 and 6 kPa, then levels off. It is about 58% at 4 kPa, about 90% at 8 kPa and close to 98% at 14 kPa. Printed on it: Saturation of haemoglobin with oxygen/% | 100 | 80 | 60 | 40 | 20 | 0 | 0 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | Partial pressure of oxygen/kPa.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 116,
+   "topic_label": "The Circulatory System",
+   "id": 8,
+   "question": "Look at the graph. What happens to haemoglobin when the pH of the blood falls from 7.6 to 7.2?",
+   "options": [
+    "It holds more oxygen at the same pressure",
+    "It holds less oxygen at the same pressure",
+    "It holds the same amount of oxygen",
+    "It is broken down by the acid"
+   ],
+   "correct_answer": 1,
+   "explanation": "At 30 mm Hg the saturation is about 65% at pH 7.6 but only about 37% at pH 7.2. So haemoglobin gives up more oxygen when the pH is low. This helps active muscles, which make carbon dioxide and acid.",
+   "image_url": "/textbook-images/rwanda/9/page120-embedded-0.jpeg",
+   "image_alt": "A graph of percent saturation of hemoglobin (y-axis, 0 to 100) against PO2 in mm Hg (x-axis, 0 to 100) with three S-shaped curves. The blue curve is high blood pH (7.6) and lies leftmost. The black curve is normal blood pH (7.4) and lies in the middle. The red curve is low blood pH (7.2) and lies rightmost. Dashed lines at PO2 30 mm Hg run up to about 65% on the blue curve and about 37% on the red curve. Printed on it: 100 | 90 | 80 | 70 | 60 | 50 | 40 | 30 | 20 | 10 | 0 | Percent saturation of hemoglobin | High blood pH (7.6) | Normal blood pH (7.4) | Low blood pH (7.2) | 0 | 10 | 20 | 30 | 4",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 116,
+   "topic_label": "The Circulatory System",
+   "id": 9,
+   "question": "The left ventricle relaxes between beats, but blood in the aorta keeps moving forwards. Why?",
+   "options": [
+    "The stretched wall of the aorta springs back",
+    "The left atrium pumps blood into the aorta",
+    "The valves in the aorta push the blood along",
+    "The capillaries pull blood out of the aorta"
+   ],
+   "correct_answer": 0,
+   "explanation": "Each beat stretches the elastic wall of the aorta. When the ventricle relaxes, the wall springs back and pushes the blood on. The semilunar valve at the start of the aorta stops the blood from going back.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 566,
+   "topic_id": 116,
+   "topic_label": "Control of the heart rate",
+   "id": 10,
+   "question": "A person's heart beats 70 times a minute and pumps 80 cm³ each beat. What is the cardiac output?",
+   "options": [
+    "1.1 cm³/min",
+    "150 cm³/min",
+    "5,600 cm³/min",
+    "560 cm³/min"
+   ],
+   "correct_answer": 2,
+   "explanation": "Cardiac output = stroke volume × heart rate = 80 × 70 = 5,600 cm³ each minute, which is 5.6 dm³. The answer 150 adds the numbers. The answer 1.1 divides them.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

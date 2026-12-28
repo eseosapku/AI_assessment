@@ -13,6 +13,11 @@ describe('what is still free', () => {
 })
 
 describe('the plan sheet', () => {
+  it('points a student whose free lesson is a ready-made one to it', () => {
+    const w = sheetWords(snap({ class: 'Grade 8', country: 'RW', curriculum: 0 }), 'study', 'Black holes')
+    expect(w).toMatchObject({ title: 'Your free lesson is waiting', pickLesson: true, openLessonId: null })
+    expect(w.sub).toContain('Black holes')
+  })
   it('names what was just finished', () => {
     const s = snap({ free_assessments_used: 2, lessons_started: 1, first_lesson_id: 'x', first_lesson_status: 'completed' })
     expect(sheetWords(s, 'study', 'Diffusion')).toEqual({ title: 'That was your free lesson', sub: 'Kana can teach you Diffusion next.', openLessonId: null })

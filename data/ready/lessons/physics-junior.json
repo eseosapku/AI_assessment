@@ -1,0 +1,783 @@
+{
+ "id": "physics-junior",
+ "title": "Density and floating",
+ "subject": "Physics",
+ "steps": [
+  {
+   "title": "What density means",
+   "goal": "Work out density as mass divided by volume and compare two objects of the same size"
+  },
+  {
+   "title": "Will it float?",
+   "goal": "Predict whether an object floats or sinks by comparing its density with the density of the liquid"
+  },
+  {
+   "title": "Why a steel ship floats",
+   "goal": "Explain that a hollow steel ship floats because its average density is less than the density of water"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "48d57bdb29059875",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch the density as you change the mass. The block stays the same size.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "This block always has a volume of 100 cm³. Change its mass until its density is 0.6 g/cm³.",
+      "payload": {
+       "variable": {
+        "id": "m",
+        "label": "Mass",
+        "min": 0,
+        "max": 150,
+        "step": 5,
+        "unit": "g"
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "x/100",
+        "xRange": [
+         0,
+         150
+        ],
+        "yRange": [
+         0,
+         1.6
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Volume",
+         "expr": "100",
+         "unit": "cm³"
+        },
+        {
+         "label": "Density",
+         "expr": "m/100",
+         "unit": "g/cm³"
+        }
+       ],
+       "target": {
+        "expr": "m/100",
+        "value": 0.6,
+        "tolerance": 0.01
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 0.6,
+       "tolerance": 0.01
+      },
+      "hints": [
+       "Move the slider up and watch what the density does.",
+       "Density is mass divided by volume. Which mass, divided by 100, gives 0.6?"
+      ],
+      "reveal": "A mass of 60 g in 100 cm³ gives 60 ÷ 100 = 0.6 g/cm³. The volume stayed the same, so more mass meant more density."
+     }
+    },
+    "intent": {
+     "goal": "See that density rises with mass when the volume stays the same.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "Only the mass changes, so the student can link each change in density to the mass."
+    },
+    "hints": [
+     "Move the slider up and watch what the density does.",
+     "Density is mass divided by volume. Which mass, divided by 100, gives 0.6?"
+    ],
+    "relationship": {
+     "statement": "Density is mass divided by volume.",
+     "source": "Definition of density, taught in lower secondary physics."
+    }
+   },
+   "name": {
+    "solved": {
+     "say": "Yes, $60\\ \\text{g}$. The block stayed the same size, so more mass made it denser.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Density",
+       "body": "**Density** tells you how much mass is packed into each cubic centimetre: density = mass ÷ volume. Your block has a mass of $60\\ \\text{g}$ and a volume of $100\\ \\text{cm}^3$, so its density is $60\\div100=0.6\\ \\text{g/cm}^3$. If two objects are the same size, the one with more mass is denser.",
+       "items": [
+        "A $100\\ \\text{cm}^3$ block of iron has a mass of about $790\\ \\text{g}$, so its density is $7.9\\ \\text{g/cm}^3$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The mass is $60\\ \\text{g}$. Divide it by the volume to get the density.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Density",
+       "body": "**Density** tells you how much mass is packed into each cubic centimetre: density = mass ÷ volume. Your block has a mass of $60\\ \\text{g}$ and a volume of $100\\ \\text{cm}^3$, so its density is $60\\div100=0.6\\ \\text{g/cm}^3$. If two objects are the same size, the one with more mass is denser.",
+       "items": [
+        "A $100\\ \\text{cm}^3$ block of iron has a mass of about $790\\ \\text{g}$, so its density is $7.9\\ \\text{g/cm}^3$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "worked",
+       "title": "Finding the mass",
+       "steps": [
+        "Density is mass ÷ volume, and the volume is $100\\ \\text{cm}^3$.",
+        "So mass is density × volume: $0.6\\times100=60\\ \\text{g}$.",
+        "Check: $60\\div100=0.6\\ \\text{g/cm}^3$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is how the mass and the density go together.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "worked",
+       "title": "What the slider shows",
+       "steps": [
+        "The block always has a volume of $100\\ \\text{cm}^3$.",
+        "At $30\\ \\text{g}$ its density is $30\\div100=0.3\\ \\text{g/cm}^3$.",
+        "At $60\\ \\text{g}$ its density is $60\\div100=0.6\\ \\text{g/cm}^3$. Twice the mass gives twice the density."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "Density",
+       "body": "**Density** tells you how much mass is packed into each cubic centimetre: density = mass ÷ volume. Your block has a mass of $60\\ \\text{g}$ and a volume of $100\\ \\text{cm}^3$, so its density is $60\\div100=0.6\\ \\text{g/cm}^3$. If two objects are the same size, the one with more mass is denser.",
+       "items": [
+        "A $100\\ \\text{cm}^3$ block of iron has a mass of about $790\\ \\text{g}$, so its density is $7.9\\ \\text{g/cm}^3$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now compare two blocks of the same size.",
+    "action": {
+     "type": "createCard",
+     "id": "step-1-practice",
+     "card": "practice",
+     "title": "Two blocks",
+     "step": 1,
+     "position": "auto",
+     "body": "Two blocks each have a volume of $800\\ \\text{cm}^3$. Block A has a mass of $640\\ \\text{g}$. Block B has a mass of $400\\ \\text{g}$.",
+     "question": {
+      "id": "s1-practice-q",
+      "format": "mcq",
+      "prompt": "Which block is denser, and what is its density?",
+      "options": [
+       "Block A, $0.8\\ \\text{g/cm}^3$",
+       "Block A, $1.25\\ \\text{g/cm}^3$",
+       "Block B, $0.5\\ \\text{g/cm}^3$",
+       "Block B, $2\\ \\text{g/cm}^3$"
+      ],
+      "answer": 0,
+      "explain": "Block A: $640\\div800=0.8$. Block B: $400\\div800=0.5$. Block A is denser.",
+      "optionFeedback": [
+       "Yes. The blocks are the same size, and A has more mass.",
+       "Block A is right, but this divides the volume by the mass. Turn it round.",
+       "That is the density of B, but A has more mass in the same volume.",
+       "The blocks are the same size, so the one with more mass is denser."
+      ]
+     },
+     "answer": "Block A. Its density is $0.8\\ \\text{g/cm}^3$.",
+     "rubric": "Block A: $640\\div800=0.8$. Block B: $400\\div800=0.5$. Block A is denser.",
+     "steps": [
+      "Density is mass ÷ volume.",
+      "Block A: $640\\div800=0.8\\ \\text{g/cm}^3$.",
+      "Block B: $400\\div800=0.5\\ \\text{g/cm}^3$.",
+      "The volumes are equal and A has more mass, so A is denser."
+     ]
+    }
+   },
+   "check": {
+    "say": "Check how mass and volume compare.",
+    "questions": [
+     {
+      "id": "s1-check-mcq",
+      "format": "mcq",
+      "prompt": "A block has a mass of $400\\ \\text{g}$ and a volume of $500\\ \\text{cm}^3$. What is its density?",
+      "options": [
+       "$1.25\\ \\text{g/cm}^3$",
+       "$200{,}000\\ \\text{g/cm}^3$",
+       "$0.80\\ \\text{g/cm}^3$",
+       "$100\\ \\text{g/cm}^3$"
+      ],
+      "answer": 2,
+      "explain": "Density is mass divided by volume, so $400\\div500=0.80\\ \\text{g/cm}^3$.",
+      "optionFeedback": [
+       "This divides volume by mass; reverse the division.",
+       "This multiplies mass by volume instead of dividing.",
+       "Correct: mass divided by volume gives $400\\div500=0.80$.",
+       "This subtracts the mass from the volume. Density is a division."
+      ]
+     },
+     {
+      "id": "s1-check-fill",
+      "format": "fill",
+      "prompt": "Complete the density rule.",
+      "text": "Density is ___ divided by ___.",
+      "tiles": [
+       "area",
+       "volume",
+       "mass",
+       "weight"
+      ],
+      "answer": [
+       "mass",
+       "volume"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "322288464023cdf4",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Watch the water line on the block, and the total mass, as you add weights.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Tap + to stack weights on the pine block, and − to take one off. Load it with as many weights as it can carry and still float.",
+      "payload": {
+       "engine": "density-pressure",
+       "config": {
+        "task": "load",
+        "block": "pine",
+        "liquid": "water"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Watch how much of the block remains above the water after each weight.",
+       "Remove a weight if the block sinks, then check the greatest load that leaves it floating."
+      ],
+      "reveal": "The block and its load float while their average density is less than the density of the water; adding enough mass makes the combination sink."
+     }
+    },
+    "intent": {
+     "goal": "Find the greatest load the pine block can carry while still floating and notice what happens at the sinking point.",
+     "isolates": "magnitude",
+     "apparatus": "scene:density-pressure",
+     "why": "Loading the block lets the student approach the floating threshold directly while the scene shows the changing mass and waterline."
+    },
+    "hints": [
+     "Watch how much of the block remains above the water after each weight.",
+     "Remove a weight if the block sinks, then check the greatest load that leaves it floating."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "You found the most it can carry. One more weight would make it denser than the water.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Float or sink?",
+       "body": "An object **floats** if its density is less than the density of the liquid, and **sinks** if its density is greater. Water has a density of $1\\ \\text{g/cm}^3$, which is the same as $1000\\ \\text{kg/m}^3$. Each weight you added gave the block more mass but no more volume, so its average density went up until it was greater than the density of water.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "Count the weights too. They add mass to the block, so its average density goes up.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Float or sink?",
+       "body": "An object **floats** if its density is less than the density of the liquid, and **sinks** if its density is greater. Water has a density of $1\\ \\text{g/cm}^3$, which is the same as $1000\\ \\text{kg/m}^3$. Each weight you added gave the block more mass but no more volume, so its average density went up until it was greater than the density of water.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "worked",
+       "title": "Why it goes under",
+       "steps": [
+        "The pine block has a volume of $1000\\ \\text{cm}^3$ and a mass of $500\\ \\text{g}$. Its density is $0.5\\ \\text{g/cm}^3$, so it floats.",
+        "With $400\\ \\text{g}$ of weights, the average density is $900\\div1000=0.9\\ \\text{g/cm}^3$. It still floats.",
+        "With $600\\ \\text{g}$ of weights, it would be $1100\\div1000=1.1\\ \\text{g/cm}^3$. It sinks."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is what happens as the block is loaded.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "concept",
+       "title": "What the loading shows",
+       "body": "With no weights, the pine block floats high, because it is less dense than water. Each weight adds mass, so the block sits lower. When the block and its weights are denser than water, they sink.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Float or sink?",
+       "body": "An object **floats** if its density is less than the density of the liquid, and **sinks** if its density is greater. Water has a density of $1\\ \\text{g/cm}^3$, which is the same as $1000\\ \\text{kg/m}^3$. Each weight you added gave the block more mass but no more volume, so its average density went up until it was greater than the density of water.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now use the rule on some other things.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Water has a density of 1 g/cm³. Does each object float or sink in water? Drag each one.",
+      "payload": {
+       "bins": [
+        {
+         "id": "float",
+         "label": "Floats"
+        },
+        {
+         "id": "sink",
+         "label": "Sinks"
+        }
+       ],
+       "items": [
+        {
+         "id": "i1",
+         "label": "Cork: 0.24 g/cm³",
+         "binId": "float"
+        },
+        {
+         "id": "i2",
+         "label": "Ice: 0.92 g/cm³",
+         "binId": "float"
+        },
+        {
+         "id": "i3",
+         "label": "Oak wood: 0.7 g/cm³",
+         "binId": "float"
+        },
+        {
+         "id": "i4",
+         "label": "Stone: 2.6 g/cm³",
+         "binId": "sink"
+        },
+        {
+         "id": "i5",
+         "label": "Iron nail: 7.9 g/cm³",
+         "binId": "sink"
+        },
+        {
+         "id": "i6",
+         "label": "Glass marble: 2.5 g/cm³",
+         "binId": "sink"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "i1": "float",
+        "i2": "float",
+        "i3": "float",
+        "i4": "sink",
+        "i5": "sink",
+        "i6": "sink"
+       }
+      },
+      "hints": [
+       "Compare each number with 1.",
+       "Less than 1 floats in water. More than 1 sinks."
+      ],
+      "reveal": "Cork, ice and oak are less dense than water, so they float. Stone, iron and glass are denser, so they sink."
+     }
+    },
+    "intent": {
+     "goal": "Use density to decide whether an object floats or sinks in water.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "Each object has one density, so comparing it with water puts it in exactly one group."
+    }
+   },
+   "check": {
+    "say": "Now check the floating rule.",
+    "questions": [
+     {
+      "id": "s2-check-mcq",
+      "format": "mcq",
+      "prompt": "An object has an average density of $750\\ \\text{kg/m}^3$. It is placed in water with density $1000\\ \\text{kg/m}^3$. What happens?",
+      "options": [
+       "It floats because its average density is less than the water's density.",
+       "It sinks because its average density is less than the water's density.",
+       "There is not enough information without the object's mass."
+      ],
+      "answer": 0,
+      "optionFeedback": [
+       "Correct: a lower average density than the liquid means the object floats.",
+       "This reverses the rule: being less dense than the liquid makes an object float, not sink.",
+       "Average density already combines mass and volume, so it is enough to compare it with the liquid's density."
+      ]
+     },
+     {
+      "id": "s2-check-fill",
+      "format": "fill",
+      "prompt": "Complete the floating rule.",
+      "text": "An object floats when its average density is ___ than the liquid's density, and sinks when its average density is ___.",
+      "tiles": [
+       "zero",
+       "greater",
+       "less",
+       "equal"
+      ],
+      "answer": [
+       "less",
+       "greater"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "0bd7943e646e91dc",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch the average density as the ship gets bigger. The steel stays the same.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "This toy ship is made of 780 g of steel, and its hull is full of air. Change the volume of the hull until its average density is 0.6 g/cm³.",
+      "payload": {
+       "variable": {
+        "id": "v",
+        "label": "Volume of the ship",
+        "min": 100,
+        "max": 2000,
+        "step": 50,
+        "unit": "cm³"
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "780/x",
+        "xRange": [
+         100,
+         2000
+        ],
+        "yRange": [
+         0,
+         8
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Mass of steel",
+         "expr": "780",
+         "unit": "g"
+        },
+        {
+         "label": "Average density",
+         "expr": "780/v",
+         "unit": "g/cm³"
+        }
+       ],
+       "target": {
+        "expr": "780/v",
+        "value": 0.6,
+        "tolerance": 0.01
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 0.6,
+       "tolerance": 0.01
+      },
+      "hints": [
+       "Make the ship bigger and watch the average density.",
+       "Water has a density of 1 g/cm³. Keep going past that until you reach 0.6."
+      ],
+      "reveal": "At 1300 cm³ the average density is 780 ÷ 1300 = 0.6 g/cm³. That is less than the density of water, so the ship floats, although it is made of steel."
+     }
+    },
+    "intent": {
+     "goal": "See that spreading the same mass of steel over a larger volume lowers the average density.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "The mass of steel stays fixed, so the student sees that the volume alone brings the average density below that of water."
+    },
+    "hints": [
+     "Make the ship bigger and watch the average density.",
+     "Water has a density of 1 g/cm³. Keep going past that until you reach 0.6."
+    ],
+    "relationship": {
+     "statement": "Average density is total mass divided by total volume.",
+     "source": "Definition of average density, taught in lower secondary physics."
+    }
+   },
+   "name": {
+    "solved": {
+     "say": "At $1300\\ \\text{cm}^3$ the same steel has an average density of only $0.6\\ \\text{g/cm}^3$, so it floats.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Why a steel ship floats",
+       "body": "Steel has a density of $7.8\\ \\text{g/cm}^3$, so a solid piece of steel sinks. A ship is hollow. Its steel and the air inside together take up a large volume, so its **average density** is total mass ÷ total volume, and this is less than the density of water. If water fills the hull, the average density goes up and the ship sinks.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The volume is $1300\\ \\text{cm}^3$. The mass never changed, only the space it takes up.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Why a steel ship floats",
+       "body": "Steel has a density of $7.8\\ \\text{g/cm}^3$, so a solid piece of steel sinks. A ship is hollow. Its steel and the air inside together take up a large volume, so its **average density** is total mass ÷ total volume, and this is less than the density of water. If water fills the hull, the average density goes up and the ship sinks.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "worked",
+       "title": "Working it out",
+       "steps": [
+        "Average density is total mass ÷ total volume. The air has almost no mass, so the total mass is about $780\\ \\text{g}$.",
+        "For $0.6\\ \\text{g/cm}^3$, the volume is $780\\div0.6=1300\\ \\text{cm}^3$.",
+        "$0.6$ is less than $1$, so the ship floats in water."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is what happens as the hull gets bigger.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "worked",
+       "title": "The same steel, three sizes",
+       "steps": [
+        "A solid lump of the steel is $100\\ \\text{cm}^3$: $780\\div100=7.8\\ \\text{g/cm}^3$. It sinks.",
+        "A hull of $780\\ \\text{cm}^3$: $780\\div780=1\\ \\text{g/cm}^3$, the same as water.",
+        "A hull of $1300\\ \\text{cm}^3$: $780\\div1300=0.6\\ \\text{g/cm}^3$. It floats."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Why a steel ship floats",
+       "body": "Steel has a density of $7.8\\ \\text{g/cm}^3$, so a solid piece of steel sinks. A ship is hollow. Its steel and the air inside together take up a large volume, so its **average density** is total mass ÷ total volume, and this is less than the density of water. If water fills the hull, the average density goes up and the ship sinks.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try it with a real boat.",
+    "action": {
+     "type": "createCard",
+     "id": "step-3-practice",
+     "card": "practice",
+     "title": "A metal boat",
+     "step": 3,
+     "position": "auto",
+     "body": "A small metal boat has a mass of $300\\ \\text{kg}$. Its hull, with the air inside, has a volume of $2\\ \\text{m}^3$. Water has a density of $1000\\ \\text{kg/m}^3$.",
+     "question": {
+      "id": "s3-practice-q",
+      "format": "mcq",
+      "prompt": "Does the boat float, and why?",
+      "options": [
+       "Yes. Metal is less dense than water.",
+       "No. A mass of $300\\ \\text{kg}$ is too heavy to float.",
+       "Yes. Its average density is $150\\ \\text{kg/m}^3$.",
+       "No. Its average density is $600\\ \\text{kg/m}^3$."
+      ],
+      "answer": 2,
+      "explain": "Average density is $300\\div2=150\\ \\text{kg/m}^3$, which is less than $1000$, so it floats.",
+      "optionFeedback": [
+       "It does float, but the metal itself is denser than water. The air inside makes the difference.",
+       "Mass alone does not decide it. Large ships have a mass of thousands of tonnes.",
+       "Yes. $300\\div2=150$, which is less than $1000$.",
+       "This multiplies instead of dividing. And $600$ would still be less than $1000$."
+      ]
+     },
+     "answer": "Yes. Its average density is $150\\ \\text{kg/m}^3$, less than water.",
+     "rubric": "Average density is $300\\div2=150\\ \\text{kg/m}^3$, which is less than $1000$, so it floats.",
+     "steps": [
+      "Average density is total mass ÷ total volume.",
+      "$300\\div2=150\\ \\text{kg/m}^3$.",
+      "$150$ is less than $1000$, so the boat floats."
+     ]
+    }
+   },
+   "check": {
+    "say": "Check what makes the ship float.",
+    "questions": [
+     {
+      "id": "s3-check-ship-mcq",
+      "format": "mcq",
+      "prompt": "A solid steel block sinks, but a hollow steel ship floats. Why?",
+      "options": [
+       "Shaping the hull makes the steel itself less dense than water.",
+       "The ship's steel and enclosed air together have an average density less than water.",
+       "The ship floats because its total mass is small.",
+       "The trapped air cancels gravity, so the ship has no weight."
+      ],
+      "answer": 1,
+      "explain": "The hull encloses air and gives the ship a large total volume, so the average density of the whole ship is less than the density of water.",
+      "optionFeedback": [
+       "Shaping steel does not change the density of the steel itself; consider the whole ship and the air inside its hull.",
+       "Correct: average density uses the mass and volume of the whole ship, including the enclosed air.",
+       "A loaded ship can have an enormous mass; its mass spread through the hull's large volume is what matters.",
+       "The ship still has weight; the enclosed air helps lower its average density rather than cancelling gravity."
+      ]
+     },
+     {
+      "id": "s3-check-ship-fill",
+      "format": "fill",
+      "prompt": "Complete the explanation.",
+      "text": "A hollow steel ship floats because its ___ density is less than the density of ___.",
+      "tiles": [
+       "water",
+       "average",
+       "steel",
+       "volume"
+      ],
+      "answer": [
+       "average",
+       "water"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

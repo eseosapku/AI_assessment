@@ -1,0 +1,193 @@
+{
+ "id": "physics-s4",
+ "grade": 10,
+ "subject": "Physics",
+ "title": "Thin lenses",
+ "textbook_id": 173,
+ "topic_ids": [
+  1810
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 8907,
+   "topic_id": 1810,
+   "topic_label": "The thin lens formula",
+   "id": 1,
+   "question": "A thin lens makes a sharp, upside-down image of a distant window on a sheet of paper. What kind of lens is it, and how can you tell?",
+   "options": [
+    "Diverging, because the image is upside down",
+    "Converging, because the image is virtual",
+    "Diverging, because the image is real",
+    "Converging, because the image is real"
+   ],
+   "correct_answer": 3,
+   "explanation": "An image that can be caught on paper is real: the light rays actually meet there. Only a converging lens can bring rays from a real object together. A diverging lens spreads rays out, so on its own it always gives a virtual, upright image that cannot be caught on paper.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8906,
+   "topic_id": 1810,
+   "topic_label": "Ray diagrams and properties of images formed by lenses",
+   "id": 2,
+   "question": "What kind of image does a concave (diverging) lens form of a real object?",
+   "options": [
+    "Virtual, upright and smaller",
+    "Real, upright and smaller",
+    "Virtual, upside down and larger",
+    "Real, upside down and larger"
+   ],
+   "correct_answer": 0,
+   "explanation": "A concave lens spreads the rays out. They seem to come from a point on the same side as the object, which makes the image virtual and upright. It is always smaller than the object, wherever the object stands.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1810,
+   "topic_label": "Unit 1: Thin lenses",
+   "id": 3,
+   "question": "What is the principal focus of a concave (diverging) lens?",
+   "options": [
+    "The point at the centre of the lens where it is thinnest",
+    "The point that parallel rays seem to spread out from after the lens",
+    "The point where parallel rays meet after passing through the lens",
+    "The point on the screen where the image is the sharpest"
+   ],
+   "correct_answer": 1,
+   "explanation": "Rays parallel to the principal axis spread out after a concave lens. Drawn backwards, they seem to come from one point, which is the principal focus. It is virtual because no light really passes through it. Parallel rays really meet only after a convex lens.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8907,
+   "topic_id": 1810,
+   "topic_label": "The thin lens formula",
+   "id": 4,
+   "question": "An object is placed $30\\,\\text{cm}$ from a thin converging lens of focal length $15\\,\\text{cm}$. Using the real-is-positive convention, calculate the image distance from the lens.",
+   "options": [
+    "$30\\,\\text{cm}$",
+    "$15\\,\\text{cm}$",
+    "$45\\,\\text{cm}$",
+    "$10\\,\\text{cm}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "The image distance is $30\\,\\text{cm}$. Apply the thin lens formula $\\frac{1}{f}=\\frac{1}{u}+\\frac{1}{v}$ with $f=15\\,\\text{cm}$ and $u=30\\,\\text{cm}$. Then $\\frac{1}{v}=\\frac{1}{15}-\\frac{1}{30}=\\frac{1}{30}$, so $v=30\\,\\text{cm}$. The positive value confirms that the image is real and forms on the opposite side of the lens from the object. Choosing $15\\,\\text{cm}$ incorrectly treats the focal length as the image distance. Choosing $10\\,\\text{cm}$ results from adding the reciprocals instead of subtracting $1/u$ from $1/f$. Choosing $45\\,\\text{cm}$ comes from adding the object distance and focal length, which is not an operation in the thin lens formula.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8907,
+   "topic_id": 1810,
+   "topic_label": "The thin lens formula",
+   "id": 5,
+   "question": "A converging lens forms a real image 60 cm from the lens when the object is 20 cm from it. How many times bigger than the object is the image?",
+   "options": [
+    "One third as big",
+    "3 times",
+    "40 times",
+    "80 times"
+   ],
+   "correct_answer": 1,
+   "explanation": "The size of the magnification is image distance ÷ object distance = 60 ÷ 20 = 3, so the image is 3 times as big. One third is the calculation the wrong way round. The other answers subtract or add the distances.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8907,
+   "topic_id": 1810,
+   "topic_label": "The thin lens formula",
+   "id": 6,
+   "question": "An object is $24\\,\\text{cm}$ from a diverging lens of focal length $-12\\,\\text{cm}$. Where is the image, using the real-is-positive convention?",
+   "options": [
+    "$v = 8\\,\\text{cm}$",
+    "$v = -8\\,\\text{cm}$",
+    "$v = -24\\,\\text{cm}$",
+    "$v = 24\\,\\text{cm}$"
+   ],
+   "correct_answer": 1,
+   "explanation": "$\\frac{1}{v} = \\frac{1}{f} - \\frac{1}{u} = -\\frac{1}{12} - \\frac{1}{24} = -\\frac{3}{24} = -\\frac{1}{8}$, so $v = -8\\,\\text{cm}$. The minus sign means that the image is virtual, on the same side as the object. The answer $v = 24\\,\\text{cm}$ comes from using $f = +12\\,\\text{cm}$, as if the lens were converging.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8909,
+   "topic_id": 1810,
+   "topic_label": "Combination of lenses",
+   "id": 7,
+   "question": "Two thin converging lenses of focal length 10 cm and 20 cm are placed in contact. What is the focal length of the pair?",
+   "options": [
+    "15 cm",
+    "10 cm",
+    "30 cm",
+    "6.7 cm"
+   ],
+   "correct_answer": 3,
+   "explanation": "For lenses in contact, $\\frac{1}{F} = \\frac{1}{10} + \\frac{1}{20} = \\frac{3}{20}$, so $F = \\frac{20}{3} \\approx 6.7$ cm. The pair is stronger than either lens alone, so its focal length must be shorter than 10 cm. The answers 15 cm and 30 cm average or add the focal lengths.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8911,
+   "topic_id": 1810,
+   "topic_label": "Dispersion of light by a prism",
+   "id": 8,
+   "question": "Look at the diagram. Which statement best explains why the prism spreads white light into the colours R to V on the screen?",
+   "options": [
+    "The screen separates the colours when the light hits it.",
+    "The prism adds colour to the light as it passes through the glass.",
+    "All colours travel at the same speed in glass but reflect at different angles.",
+    "Each colour has a different speed in glass, so each is refracted by a different amount."
+   ],
+   "correct_answer": 3,
+   "explanation": "Dispersion happens because different colours travel at different speeds in glass, so the refractive index differs for each colour. Violet slows most and bends most; red bends least. The prism does not add colour, refraction (not reflection) causes the spread, and the screen only displays the colours already separated.",
+   "image_url": "/textbook-images/rwanda/173/page61-embedded-0.jpeg",
+   "image_alt": "A triangular glass prism with a ray of visible light entering from the left on one face. The light splits into seven colored rays that leave the other face and spread out toward a screen on the right. The screen is marked R, O, Y, G, B, V from top to bottom. A dashed line extends the incoming ray, and an arrow labelled 'Deviation of Yellow light' marks the angle between this line and the yellow ray. A second arrow labelled 'Angular Spread' marks the angle between the red and violet rays. Printed on it: Visible Light | Deviation of Yellow light | Angular Spread | Screen | R | O | Y | G | B | V.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1810,
+   "topic_label": "Unit 1: Thin lenses",
+   "id": 9,
+   "question": "A glass prism has an angle $A=60^\\circ$ and a minimum angle of deviation $D_{\\min}=40^\\circ$. Calculate its refractive index using $n=\\frac{\\sin\\left(\\frac{A+D_{\\min}}{2}\\right)}{\\sin\\left(\\frac{A}{2}\\right)}$.",
+   "options": [
+    "$1.41$",
+    "$1.50$",
+    "$1.53$",
+    "$1.33$"
+   ],
+   "correct_answer": 2,
+   "explanation": "The refractive index is $1.53$. First calculate $\\frac{A+D_{\\min}}{2}=\\frac{60^\\circ+40^\\circ}{2}=50^\\circ$ and $\\frac{A}{2}=30^\\circ$. Substitution gives $n=\\frac{\\sin50^\\circ}{\\sin30^\\circ}=\\frac{0.766}{0.500}\\approx1.53$. The value $1.50$ is a common approximate refractive index for glass, but it is not the result obtained from the supplied measurements. Choosing $1.41$ does not follow from evaluating the given sine ratio correctly. The value $1.33$ is associated with water under typical conditions and is also too low for these prism readings. At minimum deviation, the ray passes symmetrically through the prism, which is why this formula applies.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8911,
+   "topic_id": 1810,
+   "topic_label": "Dispersion of light by a prism",
+   "id": 10,
+   "question": "A ray enters a $45^\\circ$-$45^\\circ$-$90^\\circ$ glass prism normally through a short face and strikes the glass-air boundary at the hypotenuse with an angle of incidence of $45^\\circ$. The glass has refractive index $1.50$. Predict what happens at the hypotenuse.",
+   "options": [
+    "The ray refracts into air without any reflected ray because $45^\\circ$ is below the critical angle",
+    "The ray emerges along the normal because every incident angle produces refraction",
+    "The ray undergoes total internal reflection because $45^\\circ$ exceeds the critical angle",
+    "The ray is absorbed by the glass because its refractive index is greater than one"
+   ],
+   "correct_answer": 2,
+   "explanation": "The ray undergoes total internal reflection because $45^\\circ$ exceeds the critical angle. For glass into air, $\\sin C=\\frac{1}{1.50}$, so $C=\\sin^{-1}(0.667)\\approx41.8^\\circ$. The ray is inside the denser medium and its incidence angle of $45^\\circ$ is greater than $41.8^\\circ$, satisfying both conditions for total internal reflection. It therefore reflects back into the prism. Emergence along the normal is incorrect because the ray strikes the boundary at $45^\\circ$, not $0^\\circ$. Refraction without reflection cannot be the predicted outcome above the critical angle. A refractive index greater than one does not cause absorption; it describes how strongly the glass refracts light and helps determine the critical angle.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

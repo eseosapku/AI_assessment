@@ -1,0 +1,189 @@
+{
+ "id": "maths-s4",
+ "grade": 10,
+ "subject": "Mathematics",
+ "title": "Fundamentals of trigonometry",
+ "textbook_id": 62,
+ "topic_ids": [
+  693
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "topic_id": 693,
+   "topic_label": "Unit 1: Fundamentals of trigonometry",
+   "id": 1,
+   "question": "In a right-angled triangle, the side opposite angle $\\theta$ is $9\\text{ cm}$, the adjacent side is $12\\text{ cm}$, and the hypotenuse is $15\\text{ cm}$. Calculate $\\sin\\theta$.",
+   "options": [
+    "$\\frac{3}{4}$",
+    "$\\frac{4}{5}$",
+    "$\\frac{3}{5}$",
+    "$\\frac{5}{3}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Use the ratio $\\sin\\theta=\\frac{\\text{opposite}}{\\text{hypotenuse}}$. The opposite side is $9\\text{ cm}$ and the hypotenuse is $15\\text{ cm}$, so $\\sin\\theta=\\frac{9}{15}=\\frac{3}{5}$. The value $\\frac{4}{5}$ comes from using the adjacent side, $12$, instead of the opposite side; this calculates $\\cos\\theta$. The value $\\frac{3}{4}$ comes from dividing the opposite side by the adjacent side, which calculates $\\tan\\theta$. The value $\\frac{5}{3}$ results from reversing the correct fraction, giving $\\frac{15}{9}$. A sine ratio must use the hypotenuse as its denominator and cannot exceed $1$ for an acute angle.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 693,
+   "topic_label": "Unit 1: Fundamentals of trigonometry",
+   "id": 2,
+   "question": "Given that $\\theta$ is acute and $\\cos\\theta=\\frac{5}{13}$, calculate $\\tan\\theta$.",
+   "options": [
+    "$\\frac{12}{5}$",
+    "$\\frac{12}{13}$",
+    "$\\frac{13}{12}$",
+    "$\\frac{5}{12}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "Since $\\cos\\theta=\\frac{5}{13}$, take the adjacent side as $5$ and the hypotenuse as $13$. Using Pythagoras, the opposite side is $\\sqrt{13^2-5^2}=\\sqrt{169-25}=\\sqrt{144}=12$. Therefore, $\\tan\\theta=\\frac{\\text{opposite}}{\\text{adjacent}}=\\frac{12}{5}$. The value $\\frac{5}{12}$ reverses the tangent ratio. The value $\\frac{12}{13}$ is $\\sin\\theta$, because it divides the opposite side by the hypotenuse rather than by the adjacent side. The value $\\frac{13}{12}$ is the reciprocal of $\\sin\\theta$ and also exceeds the possible size of a sine ratio. Identifying all three sides before selecting the tangent ratio prevents these errors.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2875,
+   "topic_id": 693,
+   "topic_label": "The unit circle",
+   "id": 3,
+   "question": "Which point on the unit circle is at an angle of $\\frac{\\pi}{6}$ radians?",
+   "options": [
+    "$\\left(\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)$",
+    "$\\left(-\\frac{\\sqrt{3}}{2}, -\\frac{1}{2}\\right)$",
+    "$\\left(\\frac{\\sqrt{3}}{2}, \\frac{1}{2}\\right)$",
+    "$\\left(-\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)$"
+   ],
+   "correct_answer": 2,
+   "explanation": "The point at angle $\\theta$ on the unit circle is $(\\cos\\theta, \\sin\\theta)$. Here $\\frac{\\pi}{6} = 30^\\circ$, with $\\cos 30^\\circ = \\frac{\\sqrt{3}}{2}$ and $\\sin 30^\\circ = \\frac{1}{2}$. The point $\\left(\\frac{1}{2}, \\frac{\\sqrt{3}}{2}\\right)$ is at $\\frac{\\pi}{3}$. The two points with a negative $x$ are in the second and third quadrants.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 693,
+   "topic_label": "Unit 1: Fundamentals of trigonometry",
+   "id": 4,
+   "question": "An angle $\\theta$ lies between $0^\\circ$ and $360^\\circ$. If $\\sin\\theta<0$ and $\\cos\\theta>0$, in which quadrant does $\\theta$ lie?",
+   "options": [
+    "Quadrant II",
+    "Quadrant III",
+    "Quadrant I",
+    "Quadrant IV"
+   ],
+   "correct_answer": 3,
+   "explanation": "In Quadrant IV, the $x$-coordinate is positive and the $y$-coordinate is negative. Since cosine corresponds to the $x$-coordinate and sine corresponds to the $y$-coordinate, this gives $\\cos\\theta>0$ and $\\sin\\theta<0$, exactly as required. Quadrant I is incorrect because both sine and cosine are positive there. Quadrant II is incorrect because sine is positive while cosine is negative, so both given signs are reversed. Quadrant III is incorrect because both ratios are negative there, whereas the question requires cosine to be positive. Comparing the signs of both ratios, rather than considering only one, identifies Quadrant IV uniquely.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 693,
+   "topic_label": "Unit 1: Fundamentals of trigonometry",
+   "id": 5,
+   "question": "Look at the diagram. The angles π/3, 7π/3 and −5π/3 all end at the same ray. What do these angles show about each other?",
+   "options": [
+    "They are supplementary angles, adding up to π",
+    "They are coterminal angles, differing by whole multiples of 2π",
+    "They are equal in size and have the same direction of rotation",
+    "They are complementary angles, adding up to π/2"
+   ],
+   "correct_answer": 1,
+   "explanation": "7π/3 − π/3 = 2π and π/3 − (−5π/3) = 2π, so the angles differ by full turns and share a terminal side, which makes them coterminal. They are not complementary or supplementary, since their sums are not π/2 or π. Their sizes and directions differ: −5π/3 is clockwise, the others counterclockwise.",
+   "image_url": "/textbook-images/textbook-bank/62/p21-f1.png",
+   "image_alt": "A coordinate plane with axes through the origin O. The positive y-axis is labelled π/2, the negative y-axis 3π/2, the left end of the x-axis π, and the right end x. A ray from O points up and to the right. Three angle arcs are drawn from the positive x-axis: a small arc labelled π/3, a larger arrow labelled 7π/3 that spirals around counterclockwise to the ray, and a clockwise arrow labelled −5π/3 that ends at the ray. Printed on it: π/2 | −5π/3 | 7π/3 | π/3 | O | π | x | 3π/2 | Fig 1.22.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 693,
+   "topic_label": "Unit 1: Fundamentals of trigonometry",
+   "id": 6,
+   "question": "The angle $\\theta$ is in the second quadrant and $\\sin\\theta = \\frac{3}{5}$. What is $\\cos\\theta$?",
+   "options": [
+    "$\\frac{4}{5}$",
+    "$\\frac{3}{4}$",
+    "$-\\frac{4}{5}$",
+    "$-\\frac{3}{4}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Use $\\sin^2\\theta + \\cos^2\\theta = 1$: $\\cos^2\\theta = 1 - \\frac{9}{25} = \\frac{16}{25}$, so $\\cos\\theta = \\pm\\frac{4}{5}$. In the second quadrant cosine is negative, so $\\cos\\theta = -\\frac{4}{5}$. The answer $\\frac{4}{5}$ forgets the quadrant. The size $\\frac{3}{4}$ is that of $\\tan\\theta$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2877,
+   "topic_id": 693,
+   "topic_label": "Reduction formulae on positive acute angles",
+   "id": 7,
+   "question": "Calculate the exact value of $\\sin210^\\circ$ by reducing it to a positive acute angle.",
+   "options": [
+    "$-\\frac{\\sqrt{3}}{2}$",
+    "$\\frac{\\sqrt{3}}{2}$",
+    "$\\frac{1}{2}$",
+    "$-\\frac{1}{2}$"
+   ],
+   "correct_answer": 3,
+   "explanation": "Write $210^\\circ=180^\\circ+30^\\circ$. The reduction formula gives $\\sin(180^\\circ+30^\\circ)=-\\sin30^\\circ$, because $210^\\circ$ lies in Quadrant III, where sine is negative. Since $\\sin30^\\circ=\\frac{1}{2}$, the exact value is $-\\frac{1}{2}$. The value $\\frac{1}{2}$ has the correct size but omits the negative sign required in Quadrant III. The value $-\\frac{\\sqrt{3}}{2}$ uses the sine of $60^\\circ$ instead of $30^\\circ$, although its sign is correct. The value $\\frac{\\sqrt{3}}{2}$ both uses the wrong acute angle and loses the negative sign. Reducing the angle and checking the quadrant separately gives the correct result.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2877,
+   "topic_id": 693,
+   "topic_label": "Reduction formulae on positive acute angles",
+   "id": 8,
+   "question": "Simplify the expression $\\frac{\\cos(180^\\circ-42^\\circ)}{\\cos42^\\circ}$ using a reduction formula.",
+   "options": [
+    "$-1$",
+    "$1$",
+    "$-\\tan42^\\circ$",
+    "$\\tan42^\\circ$"
+   ],
+   "correct_answer": 0,
+   "explanation": "For an acute angle $x$, the reduction formula is $\\cos(180^\\circ-x)=-\\cos x$. Therefore, $\\cos(180^\\circ-42^\\circ)=-\\cos42^\\circ$. Substituting this into the expression gives $\\frac{-\\cos42^\\circ}{\\cos42^\\circ}=-1$, since $\\cos42^\\circ\\neq0$. The value $1$ results from forgetting that cosine is negative in Quadrant II. The value $-\\tan42^\\circ$ comes from incorrectly replacing the reduced cosine ratio with tangent while retaining the negative sign. The value $\\tan42^\\circ$ makes both errors: it changes cosine to tangent and omits the negative sign. Only the cosine reduction and subsequent cancellation are needed.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 693,
+   "topic_label": "Unit 1: Fundamentals of trigonometry",
+   "id": 9,
+   "question": "What is the exact value of $\\tan\\frac{5\\pi}{4}$?",
+   "options": [
+    "$\\frac{\\sqrt{2}}{2}$",
+    "$1$",
+    "$-1$",
+    "$-\\frac{\\sqrt{2}}{2}$"
+   ],
+   "correct_answer": 1,
+   "explanation": "$\\frac{5\\pi}{4} = \\pi + \\frac{\\pi}{4}$, so the angle is in the third quadrant and its acute angle is $\\frac{\\pi}{4}$. There sine and cosine are both $-\\frac{\\sqrt{2}}{2}$, and dividing them gives $1$. The answer $-1$ gets the sign wrong: tangent is positive in the third quadrant.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2875,
+   "topic_id": 693,
+   "topic_label": "The unit circle",
+   "id": 10,
+   "question": "What is the value of $\\cos\\frac{3\\pi}{2}$?",
+   "options": [
+    "$1$",
+    "It is not defined",
+    "$-1$",
+    "$0$"
+   ],
+   "correct_answer": 3,
+   "explanation": "The angle $\\frac{3\\pi}{2}$ is $270^\\circ$, at the bottom of the unit circle, at the point $(0, -1)$. Cosine is the $x$-coordinate, so it is $0$. The answer $-1$ is the $y$-coordinate, which is the sine. It is the tangent that is not defined at this angle.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

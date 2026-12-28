@@ -1,4 +1,5 @@
 'use client'
+import { useId } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ActivitySpec, ActivityState, ModelSpec, VaryPayload } from '@/lib/studylab/activities/types'
 import { barReadings, extraReadouts, goalOf, modelValue, sceneUrl, unitAfter } from '@/lib/studylab/activities/patterns/vary'
@@ -95,12 +96,30 @@ function TankModel({ payload, value, model }: { payload: VaryPayload; value: num
   )
 }
 
-/** Plot: sampled polyline; unusable samples are skipped, not zeroed. */
+/** Room on the left of a plot for the numbers on its scale. */
+const PLOT_LEFT = 30
+
+/** A scale number as a student writes it: a real minus sign, no float tails. */
+const scaleNumber = (n: number) => String(Number(n.toPrecision(4))).replace('-', '\u2212')
+
+/**
+ * Plot: sampled polyline; unusable samples are skipped, not zeroed.
+ *
+ * The scale is numbered and zero has its own line when it is inside the range:
+ * the bottom edge used to be the only line drawn, so on a graph from -20 to 20
+ * it read as zero. A curve that goes past the range leaves the plot: held at its
+ * edge, a steep parabola had flat arms. Where the slider moves along the graph, a dot marks where it is.
+ */
 function PlotModel({ payload, value, model }: { payload: VaryPayload; value: number; model: Extract<ModelSpec, { kind: 'plot' }> }) {
   const [x0, x1] = model.xRange
   const [y0, y1] = model.yRange
   const span = x1 - x0
   const ySpan = y1 - y0
+  const toX = (xv: number) => PLOT_LEFT + ((xv - x0) / span) * (VB_W - PLOT_LEFT - 8)
+  const toY = (yv: number) => VB_H - 14 - ((yv - y0) / ySpan) * (VB_H - 28)
+  // Far outside, a value is brought to just beyond the plot, where it cannot be seen.
+  const near = (yv: number) => Math.min(y1 + 4 * ySpan, Math.max(y0 - 4 * ySpan, yv))
+  const clip = `plot${useId().replace(/\W/g, '')}`
   const pts: string[] = []
   if (span > 0 && ySpan > 0) {
     const N = 48
@@ -108,17 +127,32 @@ function PlotModel({ payload, value, model }: { payload: VaryPayload; value: num
       const xv = x0 + (span * i) / N
       const yv = evaluateAt(payload, model.fn, xv, value)
       if (yv === null) continue
-      const px = ((xv - x0) / span) * VB_W
-      const py = VB_H - 14 - clamp01((yv - y0) / ySpan) * (VB_H - 28)
-      pts.push(`${px.toFixed(1)},${py.toFixed(1)}`)
+      pts.push(`${toX(xv).toFixed(1)},${toY(near(yv)).toFixed(1)}`)
     }
   }
+  // A curve that itself changes with the slider has no one point the slider is at.
+  const id = payload.variable.id
+  const along = id === 'x' || !new RegExp(`(^|[^A-Za-z0-9_])${id.replace(/[^\w]/g, '\\$&')}($|[^A-Za-z0-9_])`).test(model.fn)
+  const here = pts.length > 1 && along && value >= x0 && value <= x1 ? evaluateAt(payload, model.fn, value, value) : null
+  const marks = span > 0 && ySpan > 0 ? [...new Set([y0, ...(y0 < 0 && y1 > 0 ? [0] : []), y1])] : []
   const redraw = useRedraw()
   return (
     <g>
-      <line x1={0} y1={VB_H - 14} x2={VB_W} y2={VB_H - 14} className="stroke-[color:var(--ss-ink)]" strokeWidth={1} strokeOpacity={0.2} />
+      <line x1={PLOT_LEFT} y1={14} x2={PLOT_LEFT} y2={VB_H - 14} className="stroke-[color:var(--ss-ink)]" strokeWidth={1} strokeOpacity={0.3} />
+      {marks.map((m) => (
+        <g key={m}>
+          {(m === 0 || m === y0) && (
+            <line x1={PLOT_LEFT} y1={toY(m)} x2={VB_W} y2={toY(m)} className="stroke-[color:var(--ss-ink)]" strokeWidth={m === 0 ? 1.5 : 1} strokeOpacity={m === 0 ? 0.55 : 0.15} />
+          )}
+          <text x={PLOT_LEFT - 5} y={toY(m) + 3.5} textAnchor="end" fontSize={10} fontWeight={700} className="fill-[color:var(--ss-slate)]">{scaleNumber(m)}</text>
+        </g>
+      ))}
+      <clipPath id={clip}><rect x={PLOT_LEFT} y={12} width={VB_W - PLOT_LEFT} height={VB_H - 24} /></clipPath>
       {pts.length > 1 && (
-        <motion.polyline initial={false} animate={{ points: pts.join(' ') }} transition={redraw} className="fill-none stroke-[color:var(--ss-accent)]" strokeWidth={2.5} strokeLinejoin="round" />
+        <motion.polyline clipPath={`url(#${clip})`} initial={false} animate={{ points: pts.join(' ') }} transition={redraw} className="fill-none stroke-[color:var(--ss-accent)]" strokeWidth={2.5} strokeLinejoin="round" />
+      )}
+      {here !== null && here >= y0 && here <= y1 && (
+        <circle cx={toX(value)} cy={toY(here)} r={5} className="fill-[color:var(--ss-accent)] stroke-[color:var(--ss-surface,#fff)]" strokeWidth={2} />
       )}
     </g>
   )

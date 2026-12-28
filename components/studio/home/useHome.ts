@@ -9,6 +9,7 @@ import { useActiveClass } from '@/lib/hooks/useActiveClass'
 import { usePracticeCatalog } from '@/lib/hooks/usePracticeCatalog'
 import { usePlanSettings, useStudyPlan } from '@/lib/hooks/useStudyPlan'
 import { usePausedAssessment } from '@/lib/hooks/useStudentDashboard'
+import { planWork } from '@/lib/plan-work'
 import { cleanChapterName, lowestGap } from '@/lib/studylab/rack'
 import {
   kanaHomeLine,
@@ -26,6 +27,7 @@ import {
   type LeadItem,
   type RecentQuiz,
 } from '@/lib/home/next-up'
+import { firstQuizHref, readyQuizFor } from '@/lib/ready'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -155,6 +157,8 @@ export function useHome() {
   const source = useMemo(() => ({ books, trays }), [books, trays])
   const study = useStudyPlan(id, source, planner.settings)
 
+  const onPlan = useMemo(() => planWork(homework, planner.settings, study.today), [homework, planner.settings, study.today])
+
   const statesReady = !catalog.loading && (!id || !catalog.statesLoading)
   const planReady = !id || isUniversity || (planner.ready && study.activity.ready)
   const ready = papers.done && recall.done && !work.loading && statesReady && planReady
@@ -173,11 +177,20 @@ export function useHome() {
   }, [books, tried, profileSubjects.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const resume = useMemo(
-    () => pickResume({ paused: pausedAssessment, homework, recallDue: recall.data, gaps, now, chapters }),
-    [pausedAssessment, homework, recall.data, gaps, now, chapters],
+    () => pickResume({ paused: pausedAssessment, homework, onToday: planner.settings ? onPlan.filter((w) => w.day === study.today).map((w) => w.id) : [], recallDue: recall.data, gaps, now, chapters }),
+    [pausedAssessment, homework, planner.settings, onPlan, study.today, recall.data, gaps, now, chapters],
   )
+  // A first quiz that is written already opens at once, so it goes before the plan's own first check.
+  const readyFirst = useMemo<LeadItem | null>(() => {
+    if (!first) return null
+    const order = topSubjects(subjectsOf(books), profileSubjects, 99)
+    const all = books.flatMap((b) => b.chapters.filter((c) => readyQuizFor(c.id) && !tried.has(c.id)).map((c) => ({ topicId: c.id, textbookId: b.id, name: c.name, subject: b.subject, art: c.art })))
+    const at = (s: string) => order.indexOf(s.trim().toLowerCase())
+    const pick = all.sort((a, b) => at(a.subject) - at(b.subject))[0]
+    return pick ? { ...startItem(pick, true), href: firstQuizHref(pick.topicId) } : null
+  }, [first, books, tried, profileSubjects.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
   const next = study.plan?.next ?? null
-  const lead = useMemo<LeadItem>(() => (next && (!resume || resume.kind === 'gap') ? planItem(next, study.today) : null) ?? resume ?? (starters[0] ? startItem(starters[0], first) : openPracticeItem(first)), [resume, starters, first, next, study.today])
+  const lead = useMemo<LeadItem>(() => (!resume ? readyFirst : null) ?? (next && (!resume || resume.kind === 'gap') ? planItem(next, study.today) : null) ?? resume ?? (starters[0] ? startItem(starters[0], first) : openPracticeItem(first)), [resume, readyFirst, starters, first, next, study.today])
   // A first quiz's chapter is offered again as "Start with …", as the approved mockup does; otherwise never twice.
   const suggestions = useMemo(
     () => pickSuggestions(recent, gaps, { skip: lead.kind !== 'first' ? [lead.topicId] : [], starters, first }),
@@ -222,7 +235,7 @@ export function useHome() {
     kana,
     discardPaused,
     /** Null for a university student, who has no plan. */
-    week: isUniversity || !id ? null : { settings: planner.settings, study, ready: statesReady && planReady },
+    week: isUniversity || !id ? null : { settings: planner.settings, study, work: onPlan, ready: statesReady && planReady },
     /** Home's suggestions are on the student's own class: a class borrowed for one quiz is put back first. */
     toOwnClass: () => {
       if (cls.borrowed) cls.clearBorrow()

@@ -74,6 +74,12 @@ export default function PlanSheet({ reason, topic, snapshot, onClose }: { reason
                   <button type="button" className="pl-lnk" onClick={() => { onClose(); router.push(`/studylab/${words.openLessonId}`) }}>Go back to it</button>
                 </>
               )}
+              {words.pickLesson && (
+                <>
+                  {' '}
+                  <button type="button" className="pl-lnk" onClick={() => { onClose(); router.push('/studylab') }}>Choose your free lesson</button>
+                </>
+              )}
             </p>
           </div>
         </div>

@@ -1,0 +1,655 @@
+{
+ "id": "computing-senior",
+ "title": "Logic gates",
+ "subject": "Computer Science",
+ "steps": [
+  {
+   "title": "AND, OR and NOT",
+   "goal": "Give the output of an AND, OR or NOT gate for any inputs"
+  },
+  {
+   "title": "Reading a truth table",
+   "goal": "Complete the truth table for a simple logic circuit"
+  },
+  {
+   "title": "Joining gates together",
+   "goal": "Work out the output of a circuit made from two or more logic gates"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "1ae4e04520217e1f",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch how the lamp and the highlighted table column change as you try different switch settings.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Tap a switch to flip it on or off. Find a way to light the lamp.",
+      "payload": {
+       "engine": "logic-gates",
+       "config": {
+        "task": "light",
+        "circuit": "and"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Try settings you have not tested yet and watch the table fill in.",
+       "Compare what happens when you flip just one switch with what happens when you flip the other."
+      ],
+      "reveal": "An AND gate outputs 1 only when both inputs are 1; every other input combination outputs 0."
+     }
+    },
+    "intent": {
+     "goal": "Find the input settings that make an AND gate output 1.",
+     "isolates": "consequence",
+     "apparatus": "scene:logic-gates",
+     "why": "Flipping real switches and watching the signal reach the lamp lets the student discover the AND gate's input-output behaviour."
+    },
+    "hints": [
+     "Try settings you have not tested yet and watch the table fill in.",
+     "Compare what happens when you flip just one switch with what happens when you flip the other."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Both switches had to be on. That is an AND gate.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "AND, OR and NOT",
+       "body": "A gate takes in $1$s and $0$s and gives out one $1$ or $0$. **AND** gives $1$ only when both inputs are $1$. **OR** gives $1$ when at least one input is $1$, and that includes both. **NOT** has one input and turns it round: $1$ becomes $0$, and $0$ becomes $1$.",
+       "items": [
+        "AND in real life: a bank card works only with the card and the right PIN.",
+        "OR in real life: a bus bell rings if any passenger presses a button."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "One switch is not enough. An AND gate needs both inputs to be $1$.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "AND, OR and NOT",
+       "body": "A gate takes in $1$s and $0$s and gives out one $1$ or $0$. **AND** gives $1$ only when both inputs are $1$. **OR** gives $1$ when at least one input is $1$, and that includes both. **NOT** has one input and turns it round: $1$ becomes $0$, and $0$ becomes $1$.",
+       "items": [
+        "AND in real life: a bank card works only with the card and the right PIN.",
+        "OR in real life: a bus bell rings if any passenger presses a button."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "concept",
+       "title": "Two 1s or nothing",
+       "body": "If A is $1$ and B is $0$, an AND gate gives $0$. The lamp lights only when A is $1$ **and** B is $1$.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "With both switches on, the lamp lights. Every other setting leaves it off.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "concept",
+       "title": "What the lamp shows",
+       "body": "A on, B off: the lamp is off. A off, B on: the lamp is off. Both on: the lamp lights. This is an AND gate.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "AND, OR and NOT",
+       "body": "A gate takes in $1$s and $0$s and gives out one $1$ or $0$. **AND** gives $1$ only when both inputs are $1$. **OR** gives $1$ when at least one input is $1$, and that includes both. **NOT** has one input and turns it round: $1$ becomes $0$, and $0$ becomes $1$.",
+       "items": [
+        "AND in real life: a bank card works only with the card and the right PIN.",
+        "OR in real life: a bus bell rings if any passenger presses a button."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now try a different gate. How many ways light this lamp?",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-practice",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Tap a switch to flip it on or off. Find a way to light the lamp.",
+      "payload": {
+       "engine": "logic-gates",
+       "config": {
+        "task": "light",
+        "circuit": "or"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Try each switch on its own before trying both together.",
+       "Watch which columns light the lamp as the table fills in."
+      ],
+      "reveal": "An OR gate outputs 1 when at least one input is 1; it outputs 0 only when both inputs are 0."
+     }
+    },
+    "intent": {
+     "goal": "Find which input settings light a lamp connected through an OR gate.",
+     "isolates": "consequence",
+     "apparatus": "scene:logic-gates",
+     "why": "Flipping the switches lets the student see directly how each input combination changes the OR gate's output."
+    }
+   },
+   "check": {
+    "say": "Check AND, OR and NOT.",
+    "questions": [
+     {
+      "id": "s1-check-and",
+      "format": "mcq",
+      "prompt": "An AND gate has inputs $A = 1$ and $B = 1$. What is its output?",
+      "options": [
+       "0",
+       "1",
+       "2"
+      ],
+      "answer": 1,
+      "explain": "An AND gate outputs 1 only when both inputs are 1.",
+      "optionFeedback": [
+       "This would suit a case where at least one input is 0, but here both are 1.",
+       "Correct: both inputs are 1, so the AND output is 1.",
+       "A logic gate does not add its inputs; its output is only 0 or 1."
+      ]
+     },
+     {
+      "id": "s1-check-or-not",
+      "format": "fill",
+      "prompt": "Complete the rules.",
+      "text": "An OR gate outputs 1 when at least one input is ___; a NOT gate ___ its single input.",
+      "tiles": [
+       "0",
+       "inverts",
+       "1",
+       "adds"
+      ],
+      "answer": [
+       "1",
+       "inverts"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "3e9858b46dbfcf76",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Compare your row of the table with the one you want.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Change the gate until your row of the table matches the wanted row. Use the switches to test it.",
+      "payload": {
+       "engine": "logic-gates",
+       "config": {
+        "task": "build",
+        "circuit": "or"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Test every setting of the two switches and compare the rows.",
+       "Look at the wanted row. How many of its boxes are 1?"
+      ],
+      "reveal": "The wanted row has a 1 whenever at least one switch is on, so the gate is OR."
+     }
+    },
+    "intent": {
+     "goal": "Match a gate to a row of a truth table.",
+     "isolates": "consequence",
+     "apparatus": "scene:logic-gates",
+     "why": "The student changes the gate and sees at once how the row of the truth table changes."
+    },
+    "hints": [
+     "Test every setting of the two switches and compare the rows.",
+     "Look at the wanted row. How many of its boxes are 1?"
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "The rows match. Each gate has its own row, so the table tells you which gate it is.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Truth tables",
+       "body": "A **truth table** shows the output of a circuit for every possible setting of its inputs. Two inputs have $2^2=4$ settings: $00$, $01$, $10$ and $11$. Three inputs have $2^3=8$. An OR gate gives $0$, $1$, $1$, $1$. An AND gate gives $0$, $0$, $0$, $1$.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "It is an OR gate: the output is $1$ in every column except $00$.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Truth tables",
+       "body": "A **truth table** shows the output of a circuit for every possible setting of its inputs. Two inputs have $2^2=4$ settings: $00$, $01$, $10$ and $11$. Three inputs have $2^3=8$. An OR gate gives $0$, $1$, $1$, $1$. An AND gate gives $0$, $0$, $0$, $1$.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "Reading one column",
+       "body": "Each column is one setting. In the column with A $=0$ and B $=1$, ask what the gate gives. OR gives $1$ and AND gives $0$. One column like this can tell the two gates apart.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is how the row shows which gate it is.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "worked",
+       "title": "Finding the gate",
+       "steps": [
+        "At $00$ the wanted output is $0$. That fits both AND and OR.",
+        "At $01$ and $10$ it is $1$. AND would give $0$, so it is not AND.",
+        "At $11$ it is $1$. That fits OR."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Truth tables",
+       "body": "A **truth table** shows the output of a circuit for every possible setting of its inputs. Two inputs have $2^2=4$ settings: $00$, $01$, $10$ and $11$. Three inputs have $2^3=8$. An OR gate gives $0$, $1$, $1$, $1$. An AND gate gives $0$, $0$, $0$, $1$.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now fill in a table yourself.",
+    "action": {
+     "type": "createCard",
+     "id": "step-2-practice",
+     "card": "practice",
+     "title": "A AND NOT B",
+     "step": 2,
+     "position": "auto",
+     "body": "In this circuit, B goes through a NOT gate first. Then A and the turned-round B go into an AND gate.",
+     "question": {
+      "id": "s2-practice-q",
+      "format": "mcq",
+      "prompt": "What is the output for the settings $00$, $01$, $10$, $11$ (A first, then B)?",
+      "options": [
+       "$0,\\ 0,\\ 1,\\ 0$",
+       "$0,\\ 1,\\ 0,\\ 0$",
+       "$0,\\ 0,\\ 0,\\ 1$",
+       "$1,\\ 0,\\ 1,\\ 0$"
+      ],
+      "answer": 0,
+      "explain": "The output is $1$ only when A is $1$ and B is $0$, which is the setting $10$.",
+      "optionFeedback": [
+       "Yes. Only A $=1$ with B $=0$ gives two $1$s to the AND gate.",
+       "This turns A round instead of B.",
+       "This forgets the NOT gate. It is the row for A AND B.",
+       "This is only NOT B. The AND gate needs A to be $1$ too."
+      ]
+     },
+     "answer": "$0,\\ 0,\\ 1,\\ 0$",
+     "rubric": "The output is $1$ only when A is $1$ and B is $0$, which is the setting $10$.",
+     "steps": [
+      "Turn B round first: for $00$, $01$, $10$, $11$, NOT B is $1$, $0$, $1$, $0$.",
+      "Now use AND with A, which is $0$, $0$, $1$, $1$.",
+      "Both are $1$ only at $10$, so the output is $0$, $0$, $1$, $0$."
+     ]
+    }
+   },
+   "check": {
+    "say": "Check how you read each row.",
+    "questions": [
+     {
+      "id": "s2-check-and-row",
+      "format": "mcq",
+      "prompt": "A simple circuit has output Q = A AND B. What goes in the output column for the row A = 1, B = 0?",
+      "options": [
+       "1",
+       "2",
+       "Leave it blank",
+       "0"
+      ],
+      "answer": 3,
+      "explain": "AND needs both inputs to be 1. Here B is 0, so Q is 0.",
+      "optionFeedback": [
+       "That treats the gate like OR; AND needs both inputs to be 1.",
+       "Logic outputs are binary, so adding the inputs does not give 2.",
+       "An output of 0 is a result and must be recorded, not left blank.",
+       "Correct: one input is 0, so AND gives output 0."
+      ]
+     },
+     {
+      "id": "s2-check-table-order",
+      "format": "order",
+      "prompt": "Put the steps for completing a truth table in order.",
+      "items": [
+       "List every input combination",
+       "Set the switches to one combination",
+       "Read the resulting lamp output",
+       "Record 0 or 1 in that combination's row"
+      ],
+      "clues": [
+       {
+        "text": "Choose a combination before reading its output.",
+        "before": "Set the switches to one combination",
+        "after": "Read the resulting lamp output"
+       },
+       {
+        "text": "Read the output before writing it in the table.",
+        "before": "Read the resulting lamp output",
+        "after": "Record 0 or 1 in that combination's row"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "2556b37acb651010",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch how each gate’s output becomes the next gate’s input as the signal travels toward the lamp.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Tap a switch to flip it on or off. Find a way to light the lamp.",
+      "payload": {
+       "engine": "logic-gates",
+       "config": {
+        "task": "light",
+        "circuit": "and-not-c"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Follow the wires from left to right, working out one gate at a time.",
+       "Check the middle wire first, then see what the final gate receives."
+      ]
+     }
+    },
+    "intent": {
+     "goal": "Trace signals through several connected logic gates to work out the final output.",
+     "isolates": "consequence",
+     "apparatus": "scene:logic-gates",
+     "why": "Flipping the switches lets the student follow changing signals through a joined circuit and see how each gate affects the lamp."
+    },
+    "hints": [
+     "Follow the wires from left to right, working out one gate at a time.",
+     "Check the middle wire first, then see what the final gate receives."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "The output of the first gate is an input of the last one. That is how gates join.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Joining gates together",
+       "body": "In a joined circuit, each gate’s output becomes an input to another gate. Work from left to right: calculate the middle signal first, then use it in the final gate. Another example: if an OR gate outputs $1$ into a NOT gate, the NOT gate outputs $0$.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The lamp is on; the key was working out the middle wire before applying the final gate’s rule.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Joining gates together",
+       "body": "In a joined circuit, each gate’s output becomes an input to another gate. Work from left to right: calculate the middle signal first, then use it in the final gate. Another example: if an OR gate outputs $1$ into a NOT gate, the NOT gate outputs $0$.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "concept",
+       "title": "Start with the middle signal",
+       "body": "The final gate cannot be evaluated until its inputs are known. Calculate the first AND gate’s output for the middle wire, and separately apply NOT to $C$; only then combine those two results in the final AND gate.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The completed circuit shows why joined gates are solved one at a time, starting with the middle wire.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "worked",
+       "title": "Follow the signals to the lamp",
+       "steps": [
+        "Set $A=1$ and $B=1$, so the first AND gate outputs $1$ onto the middle wire.",
+        "Set $C=0$, so the NOT gate outputs $1$.",
+        "The final AND gate receives $1$ and $1$, so it outputs $1$ and the lamp lights."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Joining gates together",
+       "body": "In a joined circuit, each gate’s output becomes an input to another gate. Work from left to right: calculate the middle signal first, then use it in the final gate. Another example: if an OR gate outputs $1$ into a NOT gate, the NOT gate outputs $0$.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now trace an OR gate feeding an AND gate.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-practice",
+     "step": 3,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Tap a switch to flip it on or off. Find a way to light the lamp.",
+      "payload": {
+       "engine": "logic-gates",
+       "config": {
+        "task": "light",
+        "circuit": "or-and"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Work out the OR gate before the final AND gate.",
+       "The middle wire becomes one of the final gate's inputs."
+      ],
+      "reveal": "The OR gate makes the middle wire; that wire and C then feed the AND gate, so both final inputs must be 1."
+     }
+    },
+    "intent": {
+     "goal": "Trace signals through two joined gates to find the switch settings that light the lamp.",
+     "isolates": "consequence",
+     "apparatus": "scene:logic-gates",
+     "why": "Flipping the switches lets the student follow each gate's output into the next gate and see the final consequence."
+    }
+   },
+   "check": {
+    "say": "Check how you trace joined gates.",
+    "questions": [
+     {
+      "id": "s3-check-q1",
+      "format": "mcq",
+      "prompt": "A and B feed an OR gate. Its output and C feed an AND gate. Which setting gives a final output of 1?",
+      "options": [
+       "A = 1, B = 0, C = 1",
+       "A = 1, B = 1, C = 0",
+       "A = 0, B = 0, C = 1",
+       "A = 0, B = 1, C = 0"
+      ],
+      "answer": 0,
+      "explain": "The OR gate outputs 1, and C is also 1, so the final AND gate receives two 1s and outputs 1.",
+      "optionFeedback": [
+       "Correct: the OR gate supplies 1 and C supplies 1, so the AND gate outputs 1.",
+       "This stops after the OR gate; the final AND gate also needs C to be 1.",
+       "This uses C alone, but the OR gate outputs 0 when both A and B are 0.",
+       "One switched-on input is not enough: C is 0, so the final AND gate cannot output 1."
+      ]
+     },
+     {
+      "id": "s3-check-q2",
+      "format": "order",
+      "prompt": "Put the steps for tracing a joined-gate circuit in order.",
+      "items": [
+       "Read the input switch values",
+       "Work out the first gate's output",
+       "Use that output as an input to the next gate",
+       "Read the final gate's output"
+      ],
+      "clues": [
+       {
+        "text": "The first gate must be evaluated before its signal can travel onward.",
+        "before": "Work out the first gate's output",
+        "after": "Use that output as an input to the next gate"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

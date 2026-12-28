@@ -1,0 +1,905 @@
+{
+ "id": "maths-senior",
+ "title": "Quadratic graphs",
+ "subject": "Mathematics",
+ "steps": [
+  {
+   "title": "The shape of a parabola",
+   "goal": "Tell from the sign of a whether the graph of y = ax² + bx + c opens up or down, and find its turning point"
+  },
+  {
+   "title": "Where the graph crosses the x-axis",
+   "goal": "Link the roots of a quadratic equation to the points where its graph crosses the x-axis"
+  },
+  {
+   "title": "How many roots?",
+   "goal": "Use the discriminant b² − 4ac to say how many real roots a quadratic equation has"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "e7eac9d8149fcac6",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch the arms of the curve as the slider crosses zero.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "Move the slider to explore y = ax². Make the height at x = 2 equal -8, and watch which way the curve opens.",
+      "payload": {
+       "variable": {
+        "id": "a",
+        "label": "a",
+        "min": -3,
+        "max": 3,
+        "step": 1
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "a*x^2",
+        "xRange": [
+         -4,
+         4
+        ],
+        "yRange": [
+         -12,
+         12
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Height at x = 2",
+         "expr": "4*a"
+        }
+       ],
+       "target": {
+        "expr": "4*a",
+        "value": -8,
+        "tolerance": 0.5
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": -8,
+       "tolerance": 0.5
+      },
+      "hints": [
+       "The required height is negative, so try negative values of a.",
+       "At x = 2, x² = 4, so the height is 4a."
+      ],
+      "reveal": "For y = ax², the parabola opens upwards when a > 0 and downwards when a < 0. When a = 0, the graph is not a parabola."
+     }
+    },
+    "intent": {
+     "goal": "Describe how the sign of a changes the direction in which y = ax² opens.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "Moving one coefficient while watching the live graph isolates its effect on the parabola's direction."
+    },
+    "relationship": {
+     "statement": "In y = ax², each y-value is a times x², so changing a vertically scales the graph and a negative a reflects it across the x-axis.",
+     "source": "The standard quadratic function and vertical transformations of graphs, as taught in secondary-school algebra."
+    },
+    "hints": [
+     "The required height is negative, so try negative values of a.",
+     "At x = 2, x² = 4, so the height is 4a."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "At $a=-2$ the height is $4\\times(-2)=-8$. A negative $a$ turns the curve upside down.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The shape of a parabola",
+       "body": "The graph of $y=ax^2+bx+c$ is a [[parabola|the curved shape made by a quadratic]]. If $a>0$ it opens upwards and its turning point is the lowest point. If $a<0$ it opens downwards and its turning point is the highest point. The turning point is at $x=-\\dfrac{b}{2a}$. Put that $x$ into the equation to find its $y$.",
+       "items": [
+        "For $y=x^2-6x+5$: $a=1$ and $b=-6$, so $x=\\dfrac{6}{2}=3$ and $y=9-18+5=-4$. The turning point is $(3,-4)$, and the curve opens upwards."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "$a=-2$. At $x=2$ the height is $4a$, so a negative height needs a negative $a$.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The shape of a parabola",
+       "body": "The graph of $y=ax^2+bx+c$ is a [[parabola|the curved shape made by a quadratic]]. If $a>0$ it opens upwards and its turning point is the lowest point. If $a<0$ it opens downwards and its turning point is the highest point. The turning point is at $x=-\\dfrac{b}{2a}$. Put that $x$ into the equation to find its $y$.",
+       "items": [
+        "For $y=x^2-6x+5$: $a=1$ and $b=-6$, so $x=\\dfrac{6}{2}=3$ and $y=9-18+5=-4$. The turning point is $(3,-4)$, and the curve opens upwards."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "worked",
+       "title": "From the height to a",
+       "steps": [
+        "At $x=2$, $y=a\\times2^2=4a$.",
+        "The height has to be $-8$, so $4a=-8$.",
+        "This gives $a=-2$. It is negative, so the curve opens downwards."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "With $a=-2$ the height at $x=2$ is $-8$, and the curve opens downwards.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "worked",
+       "title": "What the slider shows",
+       "steps": [
+        "When $a$ is positive, both arms go up.",
+        "When $a=0$, the graph is a straight line, not a parabola.",
+        "When $a$ is negative, both arms go down. At $a=-2$, the height at $x=2$ is $-8$."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The shape of a parabola",
+       "body": "The graph of $y=ax^2+bx+c$ is a [[parabola|the curved shape made by a quadratic]]. If $a>0$ it opens upwards and its turning point is the lowest point. If $a<0$ it opens downwards and its turning point is the highest point. The turning point is at $x=-\\dfrac{b}{2a}$. Put that $x$ into the equation to find its $y$.",
+       "items": [
+        "For $y=x^2-6x+5$: $a=1$ and $b=-6$, so $x=\\dfrac{6}{2}=3$ and $y=9-18+5=-4$. The turning point is $(3,-4)$, and the curve opens upwards."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Make the height positive this time and watch the arms.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-practice",
+     "step": 1,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "Move the slider to explore $y = ax^2$. Make the height at $x = 2$ equal $12$, and watch which way the curve opens.",
+      "payload": {
+       "variable": {
+        "id": "a",
+        "label": "a",
+        "min": -3,
+        "max": 3,
+        "step": 1
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "a*x^2",
+        "xRange": [
+         -4,
+         4
+        ],
+        "yRange": [
+         -12,
+         12
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Height at x = 2",
+         "expr": "4*a"
+        }
+       ],
+       "target": {
+        "expr": "4*a",
+        "value": 12,
+        "tolerance": 0.5
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 12,
+       "tolerance": 0.5
+      },
+      "hints": [
+       "The required height is positive, so try positive values of $a$.",
+       "At $x = 2$, $x^2 = 4$, so the height is $4a$."
+      ],
+      "reveal": "For $y = ax^2$, the parabola opens upwards when $a > 0$ and downwards when $a < 0$. Its turning point is $(0, 0)$; when $a = 0$, the graph is not a parabola."
+     }
+    },
+    "intent": {
+     "goal": "Use the sign of a to control which way the graph of y = ax² opens.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "Moving one slider changes the sign and size of a while the plotted curve and height respond immediately."
+    }
+   },
+   "check": {
+    "say": "Check the opening direction and turning point.",
+    "questions": [
+     {
+      "id": "s1-check-q1",
+      "format": "mcq",
+      "prompt": "Which statement about $y = 2x^2 - 4x + 1$ is correct?",
+      "options": [
+       "It opens downwards and its turning point is $(1, -1)$.",
+       "It opens upwards and its turning point is $(-1, 7)$.",
+       "It opens downwards and its turning point is $(-1, 7)$.",
+       "It opens upwards and its turning point is $(1, -1)$."
+      ],
+      "answer": 3,
+      "optionFeedback": [
+       "The turning point is right, but a positive value of $a$ makes the arms point upwards.",
+       "The opening direction is right, but the turning-point formula has a negative sign: $x = -b/(2a)$.",
+       "Check the sign of $a$ for the opening direction, then use $x = -b/(2a)$ for the turning point.",
+       "Since $a = 2 > 0$, it opens upwards. Also, $x = -b/(2a) = 4/4 = 1$, and substituting gives $y = -1$."
+      ]
+     },
+     {
+      "id": "s1-check-q2",
+      "format": "fill",
+      "prompt": "Complete the turning-point rule.",
+      "text": "For $y = ax^2 + bx + c$, the turning point has $x$-coordinate ___.",
+      "tiles": [
+       "$b/(2a)$",
+       "$-b/(2a)$",
+       "$-b/a$"
+      ],
+      "answer": [
+       "$-b/(2a)$"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "6739dd7f7193e3a5",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Watch the crossing points as the curve moves up and down.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "vary",
+      "prompt": "Move c until the curve just touches the x-axis. Notice what happens to the crossing points.",
+      "payload": {
+       "variable": {
+        "id": "c",
+        "label": "c",
+        "min": -5,
+        "max": 5,
+        "step": 1,
+        "unit": ""
+       },
+       "model": {
+        "kind": "plot",
+        "fn": "x^2 - 4*x + c",
+        "xRange": [
+         -2,
+         6
+        ],
+        "yRange": [
+         -10,
+         14
+        ]
+       },
+       "readouts": [
+        {
+         "label": "Turning point height",
+         "expr": "c - 4",
+         "unit": ""
+        }
+       ],
+       "target": {
+        "expr": "c - 4",
+        "value": 0,
+        "tolerance": 0.5
+       }
+      },
+      "success": {
+       "kind": "numericWithin",
+       "target": 0,
+       "tolerance": 0.5
+      },
+      "hints": [
+       "Watch the lowest point of the curve as you move c.",
+       "The curve just touches the axis when its lowest point has height 0."
+      ],
+      "reveal": "The x-coordinates where the graph meets the x-axis are the roots of x² − 4x + c = 0, because y = 0 there."
+     }
+    },
+    "intent": {
+     "goal": "Connect the points where a quadratic graph meets the x-axis with the roots of its equation.",
+     "isolates": "magnitude",
+     "apparatus": "vary",
+     "why": "Moving one constant shifts the curve so the student can watch its x-axis crossings separate, merge and disappear."
+    },
+    "relationship": {
+     "statement": "Changing c translates y = x² − 4x + c vertically without changing its shape; its x-axis intersections occur where y = 0.",
+     "source": "Standard vertical-translation and quadratic-graph results from secondary-school algebra."
+    },
+    "hints": [
+     "Watch the lowest point of the curve as you move c.",
+     "The curve just touches the axis when its lowest point has height 0."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "At $c=4$ the crossings merge at $(2,0)$: the roots of $x^2-4x+c=0$ are exactly the graph's $x$-intercepts.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Roots are x-intercepts",
+       "body": "The roots of a quadratic equation are the $x$-coordinates where its graph meets the $x$-axis, because $y=0$ at those points. On the slider's graph, $c=4$ gives $x^2-4x+4=(x-2)^2$, so the curve touches at $(2,0)$ and $x=2$ is a [[repeated root|A single root that occurs twice when a quadratic factorises as a perfect square.]].",
+       "items": [
+        "Another example: when $c=3$, $x^2-4x+3=(x-1)(x-3)$. The roots are $x=1$ and $x=3$, so the graph crosses at $(1,0)$ and $(3,0)$."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-c"
+      }
+     ]
+    },
+    "helped": {
+     "say": "At $c=4$ the turning point reaches height $0$, so the curve touches at $(2,0)$; that single $x$-intercept is the repeated root.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Roots are x-intercepts",
+       "body": "The roots of a quadratic equation are the $x$-coordinates where its graph meets the $x$-axis, because $y=0$ at those points. On the slider's graph, $c=4$ gives $x^2-4x+4=(x-2)^2$, so the curve touches at $(2,0)$ and $x=2$ is a [[repeated root|A single root that occurs twice when a quadratic factorises as a perfect square.]].",
+       "items": [
+        "Another example: when $c=3$, $x^2-4x+3=(x-1)(x-3)$. The roots are $x=1$ and $x=3$, so the graph crosses at $(1,0)$ and $(3,0)$."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "worked",
+       "title": "Using the turning point height",
+       "steps": [
+        "The readout gives the turning point height as $c-4$.",
+        "The curve just touches the $x$-axis when this height is $0$, so $c-4=0$ and $c=4$.",
+        "Then $x^2-4x+4=(x-2)^2$, giving the touching point $(2,0)$."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-c"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Set $c=4$: the curve just touches the $x$-axis, and the two crossing points become one.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "worked",
+       "title": "When the curve just touches",
+       "steps": [
+        "Move $c$ to $4$. The turning point height is $c-4=0$.",
+        "The equation becomes $x^2-4x+4=0$, or $(x-2)^2=0$.",
+        "The graph touches at $(2,0)$, so $x=2$ is a repeated root."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Roots are x-intercepts",
+       "body": "The roots of a quadratic equation are the $x$-coordinates where its graph meets the $x$-axis, because $y=0$ at those points. On the slider's graph, $c=4$ gives $x^2-4x+4=(x-2)^2$, so the curve touches at $(2,0)$ and $x=2$ is a [[repeated root|A single root that occurs twice when a quadratic factorises as a perfect square.]].",
+       "items": [
+        "Another example: when $c=3$, $x^2-4x+3=(x-1)(x-3)$. The roots are $x=1$ and $x=3$, so the graph crosses at $(1,0)$ and $(3,0)$."
+       ],
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-2-explore",
+       "part": "piece-c"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try it with a new curve.",
+    "action": {
+     "type": "createCard",
+     "id": "step-2-practice",
+     "card": "practice",
+     "title": "Find the crossing points",
+     "step": 2,
+     "position": "auto",
+     "body": "The graph of $y=x^2-2x-8$ crosses the $x$-axis at two points.",
+     "question": {
+      "id": "s2-practice-q",
+      "format": "mcq",
+      "prompt": "Where does it cross?",
+      "options": [
+       "$(-4,0)$ and $(2,0)$",
+       "$(0,4)$ and $(0,-2)$",
+       "$(4,0)$ and $(-2,0)$",
+       "$(0,-8)$ only"
+      ],
+      "answer": 2,
+      "explain": "Factorise: $x^2-2x-8=(x-4)(x+2)$, so $x=4$ or $x=-2$.",
+      "optionFeedback": [
+       "Check the signs. $(x+4)(x-2)$ gives $x^2+2x-8$.",
+       "On the $x$-axis $y$ is $0$, so the roots go in the first place.",
+       "Yes. $(x-4)(x+2)=0$ gives $x=4$ and $x=-2$.",
+       "That is where the curve crosses the $y$-axis. Put $y=0$, not $x=0$."
+      ]
+     },
+     "answer": "$(4,0)$ and $(-2,0)$",
+     "rubric": "Factorise: $x^2-2x-8=(x-4)(x+2)$, so $x=4$ or $x=-2$.",
+     "steps": [
+      "On the $x$-axis $y=0$, so solve $x^2-2x-8=0$.",
+      "Find two numbers that multiply to $-8$ and add to $-2$: they are $-4$ and $2$.",
+      "$(x-4)(x+2)=0$, so $x=4$ or $x=-2$.",
+      "The curve crosses at $(4,0)$ and $(-2,0)$."
+     ]
+    }
+   },
+   "check": {
+    "say": "Check the link between roots and crossings.",
+    "questions": [
+     {
+      "id": "cp2-q1",
+      "format": "mcq",
+      "prompt": "Where does the graph of $y = x^2 - 5x + 6$ cross the $x$-axis?",
+      "options": [
+       "$(-2, 0)$ and $(-3, 0)$",
+       "$(2, 0)$ and $(3, 0)$",
+       "$(0, 2)$ and $(0, 3)$",
+       "$(0, 6)$ only"
+      ],
+      "answer": 1,
+      "explain": "Solving $x^2 - 5x + 6 = 0$ gives $x = 2$ and $x = 3$. On the $x$-axis, $y = 0$.",
+      "optionFeedback": [
+       "Check the signs: both roots are positive because $(x - 2)(x - 3) = x^2 - 5x + 6$.",
+       "Correct: $(x - 2)(x - 3) = 0$ gives roots $2$ and $3$, and each crossing has $y = 0$.",
+       "The roots are the $x$-coordinates, not the $y$-coordinates; every point on the $x$-axis has $y = 0$.",
+       "This is the $y$-intercept. To find $x$-axis crossings, set $y = 0$ rather than $x = 0$."
+      ]
+     },
+     {
+      "id": "cp2-q2",
+      "format": "fill",
+      "prompt": "Complete the rule linking graphs and equations.",
+      "text": "A graph meets the x-axis where ___ = 0. The x-coordinates of these points are the ___ of the quadratic equation.",
+      "tiles": [
+       "roots",
+       "x",
+       "turning points",
+       "y"
+      ],
+      "answer": [
+       "y",
+       "roots"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "a15fe661d5656f4f",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Watch how the sign of $b^2 - 4ac$ lines up with the number of roots.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Work out $b^2 - 4ac$ for each equation, then drop it into the matching bin.",
+      "payload": {
+       "bins": [
+        {
+         "id": "two",
+         "label": "Two real roots"
+        },
+        {
+         "id": "one",
+         "label": "One repeated real root"
+        },
+        {
+         "id": "none",
+         "label": "No real roots"
+        }
+       ],
+       "items": [
+        {
+         "id": "q1",
+         "label": "$x^2 - 5x + 6 = 0$",
+         "binId": "two"
+        },
+        {
+         "id": "q2",
+         "label": "$x^2 + 2x - 3 = 0$",
+         "binId": "two"
+        },
+        {
+         "id": "q3",
+         "label": "$x^2 - 4x + 4 = 0$",
+         "binId": "one"
+        },
+        {
+         "id": "q4",
+         "label": "$4x^2 + 4x + 1 = 0$",
+         "binId": "one"
+        },
+        {
+         "id": "q5",
+         "label": "$x^2 + 2x + 5 = 0$",
+         "binId": "none"
+        },
+        {
+         "id": "q6",
+         "label": "$3x^2 - x + 2 = 0$",
+         "binId": "none"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "q1": "two",
+        "q2": "two",
+        "q3": "one",
+        "q4": "one",
+        "q5": "none",
+        "q6": "none"
+       }
+      },
+      "hints": [
+       "Identify $a$, $b$ and $c$ carefully, including any negative signs.",
+       "Group the equations by whether $b^2 - 4ac$ is positive, zero or negative."
+      ],
+      "reveal": "The discriminant is $b^2 - 4ac$: positive gives two real roots, zero gives one repeated real root, and negative gives no real roots."
+     }
+    },
+    "intent": {
+     "goal": "Classify quadratic equations by their number of real roots using the value of $b^2 - 4ac$.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "Each equation has exactly one root-count category, and sorting them makes the connection with the calculated value visible."
+    },
+    "hints": [
+     "Identify $a$, $b$ and $c$ carefully, including any negative signs.",
+     "Group the equations by whether $b^2 - 4ac$ is positive, zero or negative."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "The sign of $b^2-4ac$ tells you how many roots there are before you solve.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "The discriminant predicts the number of roots",
+       "body": "For a quadratic equation $ax^2+bx+c=0$, the expression $D=b^2-4ac$ is called the [[discriminant|the part of the quadratic formula whose sign determines the number of real roots]]. Its sign tells you the number of real roots without solving the equation.",
+       "items": [
+        "$D>0$: two distinct real roots.",
+        "$D=0$: one repeated real root.",
+        "$D<0$: no real roots.",
+        "Another example: $2x^2+3x+5=0$ has $D=3^2-4(2)(5)=-31$, so it has no real roots."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "slot-one"
+      }
+     ]
+    },
+    "helped": {
+     "say": "Write down $a$, $b$ and $c$ with their signs first. Most mistakes happen there.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "The discriminant predicts the number of roots",
+       "body": "For a quadratic equation $ax^2+bx+c=0$, the expression $D=b^2-4ac$ is called the [[discriminant|the part of the quadratic formula whose sign determines the number of real roots]]. Its sign tells you the number of real roots without solving the equation.",
+       "items": [
+        "$D>0$: two distinct real roots.",
+        "$D=0$: one repeated real root.",
+        "$D<0$: no real roots.",
+        "Another example: $2x^2+3x+5=0$ has $D=3^2-4(2)(5)=-31$, so it has no real roots."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "worked",
+       "title": "Substitute the coefficients carefully",
+       "steps": [
+        "For $3x^2-x+2=0$, identify $a=3$, $b=-1$ and $c=2$.",
+        "Substitute into the discriminant: $D=(-1)^2-4(3)(2)=1-24=-23$.",
+        "Since $D<0$, the equation has no real roots."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "slot-one"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is how the discriminant’s sign sorts the equations into the three bins.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "worked",
+       "title": "One example for each discriminant sign",
+       "steps": [
+        "For $x^2-5x+6=0$, $D=(-5)^2-4(1)(6)=25-24=1>0$, so it goes in Two real roots.",
+        "For $x^2-4x+4=0$, $D=(-4)^2-4(1)(4)=16-16=0$, so it goes in One repeated real root.",
+        "For $x^2+2x+5=0$, $D=2^2-4(1)(5)=4-20=-16<0$, so it goes in No real roots."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "The discriminant predicts the number of roots",
+       "body": "For a quadratic equation $ax^2+bx+c=0$, the expression $D=b^2-4ac$ is called the [[discriminant|the part of the quadratic formula whose sign determines the number of real roots]]. Its sign tells you the number of real roots without solving the equation.",
+       "items": [
+        "$D>0$: two distinct real roots.",
+        "$D=0$: one repeated real root.",
+        "$D<0$: no real roots.",
+        "Another example: $2x^2+3x+5=0$ has $D=3^2-4(2)(5)=-31$, so it has no real roots."
+       ],
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      },
+      {
+       "type": "point",
+       "nodeId": "step-3-explore",
+       "part": "slot-one"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try the same test on six new equations.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-practice",
+     "step": 3,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Work out $b^2 - 4ac$ for each equation, then drop it into the matching bin.",
+      "payload": {
+       "bins": [
+        {
+         "id": "two",
+         "label": "Two real roots"
+        },
+        {
+         "id": "one",
+         "label": "One repeated real root"
+        },
+        {
+         "id": "none",
+         "label": "No real roots"
+        }
+       ],
+       "items": [
+        {
+         "id": "p1",
+         "label": "$x^2 - 3x + 2 = 0$",
+         "binId": "two"
+        },
+        {
+         "id": "p2",
+         "label": "$2x^2 + 5x - 3 = 0$",
+         "binId": "two"
+        },
+        {
+         "id": "p3",
+         "label": "$x^2 - 6x + 9 = 0$",
+         "binId": "one"
+        },
+        {
+         "id": "p4",
+         "label": "$9x^2 - 6x + 1 = 0$",
+         "binId": "one"
+        },
+        {
+         "id": "p5",
+         "label": "$x^2 + x + 3 = 0$",
+         "binId": "none"
+        },
+        {
+         "id": "p6",
+         "label": "$2x^2 - 3x + 4 = 0$",
+         "binId": "none"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "p1": "two",
+        "p2": "two",
+        "p3": "one",
+        "p4": "one",
+        "p5": "none",
+        "p6": "none"
+       }
+      },
+      "hints": [
+       "Write down $a$, $b$ and $c$ before substituting.",
+       "Compare each discriminant with zero: positive, zero or negative."
+      ],
+      "reveal": "A positive discriminant means two real roots, zero means one repeated real root, and negative means no real roots."
+     }
+    },
+    "intent": {
+     "goal": "Classify quadratic equations by using the sign of their discriminant to determine the number of real roots.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "Each equation belongs to exactly one root-count category, and calculating its discriminant provides the basis for sorting it."
+    }
+   },
+   "check": {
+    "say": "Check how the discriminant controls the roots.",
+    "questions": [
+     {
+      "id": "s3-check-mcq",
+      "format": "mcq",
+      "prompt": "For $x^2 - 4x + 4 = 0$, which statement is correct?",
+      "options": [
+       "$b^2 - 4ac = -32$, so there are no real roots.",
+       "$b^2 - 4ac = 12$, so there are two real roots.",
+       "$b^2 - 4ac = 0$, so there is one repeated real root."
+      ],
+      "answer": 2,
+      "explain": "Here $a=1$, $b=-4$ and $c=4$, so $b^2-4ac=(-4)^2-4(1)(4)=16-16=0$. A zero discriminant gives one repeated real root.",
+      "optionFeedback": [
+       "Squaring $-4$ gives $16$, not $-16$; recalculate $(-4)^2-16$.",
+       "The formula subtracts $4ac$, not just $ac$: use $16-4(1)(4)$.",
+       "Correct: the discriminant is zero, so the two roots coincide."
+      ]
+     },
+     {
+      "id": "s3-check-fill",
+      "format": "fill",
+      "prompt": "Complete the rule for the number of real roots.",
+      "text": "If $b^2 - 4ac > 0$, there are ___ real roots; if $b^2 - 4ac = 0$, there is ___ real root; if $b^2 - 4ac < 0$, there are ___ real roots.",
+      "tiles": [
+       "no",
+       "three",
+       "one",
+       "two"
+      ],
+      "answer": [
+       "two",
+       "one",
+       "no"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

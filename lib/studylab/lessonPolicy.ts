@@ -13,7 +13,7 @@
  * there is nothing to lock against — locking there is undefined, not strict.
  */
 
-export type LessonOrigin = 'gap' | 'scratch' | 'homework'
+export type LessonOrigin = 'gap' | 'scratch' | 'homework' | 'document'
 export type Pace = 'step' | 'run'
 
 export interface LessonPolicy {
@@ -67,6 +67,17 @@ export const POLICIES: Record<LessonOrigin, LessonPolicy> = {
     // Not a syllabus size — the steps are the questions on the sheet, and a
     // sheet has as many as it has.
     planSize: { min: 1, max: 12 },
+    testOut: 'offer',
+  },
+  document: {
+    gaps: 'advise',
+    planEditable: 'always',
+    defaultPace: 'step',
+    completion: 'learner-says',
+    // What the pages hold decides it (documents/teach.ts, planSizeFor); this is
+    // for a lesson whose file has since been removed.
+    planSize: { min: 3, max: 6 },
+    // Their own notes, often for a second time: "I know this bit" is a fair claim.
     testOut: 'offer',
   },
 }

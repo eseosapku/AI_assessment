@@ -1,0 +1,195 @@
+{
+ "id": "physics-s1",
+ "grade": 7,
+ "subject": "Physics",
+ "title": "Measurement and laboratory safety",
+ "textbook_id": 180,
+ "topic_ids": [
+  1884
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 9541,
+   "topic_id": 1884,
+   "topic_label": "Fundamental and derived quantities of measurements",
+   "id": 1,
+   "question": "What is the SI unit of mass?",
+   "options": [
+    "Gram",
+    "Kilogram",
+    "Tonne",
+    "Newton"
+   ],
+   "correct_answer": 1,
+   "explanation": "The SI unit of mass is the kilogram (kg). Grams and tonnes also measure mass, but they are not the SI unit. The newton is the unit of force, so weight is measured in newtons.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 9541,
+   "topic_id": 1884,
+   "topic_label": "Fundamental and derived quantities of measurements",
+   "id": 2,
+   "question": "Which of these is a derived quantity?",
+   "options": [
+    "Area",
+    "Length",
+    "Time",
+    "Mass"
+   ],
+   "correct_answer": 0,
+   "explanation": "A derived quantity is worked out from fundamental quantities. Area is length × length, so it is derived. Length, mass and time are fundamental quantities: each is measured directly in its own SI unit.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1884,
+   "topic_label": "Laboratory safety rules and measurement of physical quantities",
+   "id": 3,
+   "question": "How should you read the volume of water in a measuring cylinder?",
+   "options": [
+    "Looking up at the water surface from below",
+    "With your eye level with the bottom of the meniscus",
+    "Looking down on the water surface from above",
+    "With your eye level with the top edge of the meniscus"
+   ],
+   "correct_answer": 1,
+   "explanation": "Water curves up where it touches the glass. The correct reading is at the bottom of that curve, the meniscus, with your eye at the same level. Looking from above or below makes the reading wrong. This is called parallax error.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1884,
+   "topic_label": "Laboratory safety rules and measurement of physical quantities",
+   "id": 4,
+   "question": "Look at the drawing. A laboratory door carries this sign. What should a learner expect to find inside the room?",
+   "options": [
+    "Corrosive acids that can burn the skin",
+    "Radioactive materials that give off harmful rays",
+    "Poisonous chemicals that must not be swallowed",
+    "Flammable substances that can easily catch fire"
+   ],
+   "correct_answer": 3,
+   "explanation": "The yellow triangle with a flame shows a fire hazard, so flammable substances such as alcohol or gas may be present and must be kept away from flames. Poisonous chemicals use a skull symbol. Radioactive materials use a trefoil symbol. Corrosive substances use a symbol of liquid dropping on a hand or metal.",
+   "image_url": "/textbook-images/rwanda/180/page30-embedded-6.jpeg",
+   "image_alt": "A hazard symbol on a square yellow background. A triangle with a thick black border points upward and contains a black flame above a short horizontal line. There is no printed text.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1884,
+   "topic_label": "Laboratory safety rules and measurement of physical quantities",
+   "id": 5,
+   "question": "Look at the drawing. A technician sees this sign on a laboratory door. What danger should learners expect inside?",
+   "options": [
+    "Harmful living organisms or infectious materials",
+    "Dangerous electric shock from exposed wires",
+    "Flammable liquids that can easily catch fire",
+    "Harmful radiation from radioactive substances"
+   ],
+   "correct_answer": 0,
+   "explanation": "The three interlocking rings inside a yellow warning triangle form the biohazard symbol, which warns of harmful microorganisms or infectious materials such as bacteria and viruses. Flammable liquids, electric shock and radiation each have their own different symbols, such as a flame, a lightning arrow, or a trefoil with three blades.",
+   "image_url": "/textbook-images/rwanda/180/page30-embedded-3.jpeg",
+   "image_alt": "A hazard warning sign: a black-bordered triangle on a yellow square background. Inside the triangle is a black biohazard symbol made of three interlocking rings around a small center circle. There is no text on it.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1884,
+   "topic_label": "Laboratory safety rules and measurement of physical quantities",
+   "id": 6,
+   "question": "Look at the drawing. This sign is found in a laboratory. What hazard does it warn the learner about?",
+   "options": [
+    "Danger of falling objects",
+    "Danger of fire from flammable liquids",
+    "Danger of electric shock",
+    "Danger of poisonous chemicals"
+   ],
+   "correct_answer": 2,
+   "explanation": "A yellow triangular warning sign with a downward lightning-bolt arrow warns of electric shock or high voltage. Fire warnings usually show flames, poisonous chemical warnings show a skull and crossbones, and falling objects would be shown by objects falling on a person. The lightning bolt does not mean any of these.",
+   "image_url": "/textbook-images/rwanda/180/page30-embedded-7.jpeg",
+   "image_alt": "A square yellow sign with a black-bordered triangle pointing upward. Inside the triangle is a black lightning-bolt arrow pointing downward. It has no printed words or numbers.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 9543,
+   "topic_id": 1884,
+   "topic_label": "Measurement of length",
+   "id": 7,
+   "question": "Which instrument is best for measuring the thickness of a thin copper wire?",
+   "options": [
+    "Micrometer screw gauge",
+    "Measuring cylinder",
+    "Tape measure",
+    "Metre rule"
+   ],
+   "correct_answer": 0,
+   "explanation": "A micrometer screw gauge reads to 0.01 mm, so it can measure something as thin as a wire. A metre rule and a tape measure read only to 1 mm. A measuring cylinder measures volume, not thickness.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 9543,
+   "topic_id": 1884,
+   "topic_label": "Measurement of length",
+   "id": 8,
+   "question": "A pencil is 15.5 cm long. What is its length in metres?",
+   "options": [
+    "1,550 m",
+    "0.0155 m",
+    "1.55 m",
+    "0.155 m"
+   ],
+   "correct_answer": 3,
+   "explanation": "There are 100 cm in 1 m, so divide by 100: 15.5 ÷ 100 = 0.155 m. The answer 1.55 m divides by 10, 0.0155 m divides by 1,000 and 1,550 m multiplies instead of dividing.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1884,
+   "topic_label": "Laboratory safety rules and measurement of physical quantities",
+   "id": 9,
+   "question": "A measuring cylinder holds 50 cm³ of water. A stone is lowered in and the water rises to 68 cm³. What is the volume of the stone?",
+   "options": [
+    "68 cm³",
+    "50 cm³",
+    "18 cm³",
+    "118 cm³"
+   ],
+   "correct_answer": 2,
+   "explanation": "The stone pushes up its own volume of water. Its volume is the change in the reading: 68 − 50 = 18 cm³. The reading 68 cm³ is the water and the stone together, and 118 cm³ adds the readings instead of subtracting.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1884,
+   "topic_label": "Laboratory safety rules and measurement of physical quantities",
+   "id": 10,
+   "question": "Look at the graph. What quantity of the material is found by dividing ∆M by ∆V for the dashed triangle?",
+   "options": [
+    "Total mass of all the samples",
+    "Density of the material",
+    "Volume of the material",
+    "Weight of the material"
+   ],
+   "correct_answer": 1,
+   "explanation": "The slope ∆M/∆V is mass divided by volume, which is density. Here ∆M is about 150 g and ∆V about 150, so the slope is about 1. Weight needs a force calculation, volume is read on the horizontal axis, and total mass would need adding the values, not dividing.",
+   "image_url": "/textbook-images/textbook-bank/180/p24-f0.png",
+   "image_alt": "A graph of mass (g) on the vertical axis, marked 0 to 350 in steps of 50, against volume on the horizontal axis, marked 50 to 400 in steps of 50. Seven plotted crosses lie close to a straight line through the origin. A dashed right triangle on the line has its horizontal side labelled ∆V, running from about 100 to 250, and its vertical side labelled ∆M, running from 100 to 250. Printed on it: 350 | 300 | 250 | Mass (g) | 200 | ∆ M | 150 | 100 | ∆ V | 50 | 0 | 50 | 100 | 150 | 200 | 250 | 300 | 350 | 400.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

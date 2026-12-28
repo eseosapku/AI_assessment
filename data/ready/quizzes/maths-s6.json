@@ -1,0 +1,196 @@
+{
+ "id": "maths-s6",
+ "grade": 12,
+ "subject": "Mathematics",
+ "title": "Complex numbers",
+ "textbook_id": 2,
+ "topic_ids": [
+  12
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 37,
+   "topic_id": 12,
+   "topic_label": "Algebraic form of a complex number",
+   "id": 1,
+   "question": "What is the conjugate of $5 - 3i$?",
+   "options": [
+    "$ -5 + 3i $",
+    "$ 3 + 5i $",
+    "$ 5 + 3i $",
+    "$ -5 - 3i $"
+   ],
+   "correct_answer": 2,
+   "explanation": "To find the conjugate, change the sign of the imaginary part only: the conjugate of $5 - 3i$ is $5 + 3i$. The answer $-5 + 3i$ changes both signs, $-5 - 3i$ changes only the real part, and $3 + 5i$ swaps the two parts.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 37,
+   "topic_id": 12,
+   "topic_label": "Algebraic form of a complex number",
+   "id": 2,
+   "question": "Calculate the product $z=(3+2i)(1-4i)$, giving your answer in algebraic form $a+bi$.",
+   "options": [
+    "$11+10i$",
+    "$11-10i$",
+    "$-5-10i$",
+    "$3-8i$"
+   ],
+   "correct_answer": 1,
+   "explanation": "Expand the brackets and then use $i^2=-1$: $$z=3-12i+2i-8i^2=3-10i+8=11-10i.$$ Thus, $11-10i$ is the required algebraic form. The answer $-5-10i$ comes from using $i^2=1$, which changes $-8i^2$ into $-8$ instead of $+8$. The answer $11+10i$ has the correct real part but results from adding the imaginary coefficients instead of calculating $-12i+2i=-10i$. The answer $3-8i$ comes from multiplying only the real terms and only the imaginary coefficients, giving $3$ and $-8i$, while omitting the two cross-products $-12i$ and $2i$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 12,
+   "topic_label": "Complex Numbers",
+   "id": 3,
+   "question": "Look at the diagram. Which expression gives the modulus r of z = x + yi in terms of x and y?",
+   "options": [
+    "√(x² − y²)",
+    "x + y",
+    "√(x² + y²)",
+    "x² + y²"
+   ],
+   "correct_answer": 2,
+   "explanation": "The segment r is the hypotenuse of a right triangle with sides x (r cos θ) and y (r sin θ). By Pythagoras, r = √(x² + y²). x² + y² is r² and lacks the square root. x + y adds the sides, which ignores the right angle. √(x² − y²) wrongly subtracts, but Pythagoras adds the squares.",
+   "image_url": "/textbook-images/rwanda/2/page49-embedded-4.jpeg",
+   "image_alt": "An Argand diagram with horizontal x axis and vertical y axis meeting at the origin 0. A red line segment of length r runs from the origin to the point z = x + yi, making angle θ with the positive x axis. Dotted purple lines go from the point to y on the y axis and to x on the x axis; the horizontal side is labelled r cos θ and the vertical side r sin θ. Printed on it: y | x | 0 | r | θ | z = x + yi | y | r sin θ | r cos θ | x.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 38,
+   "topic_id": 12,
+   "topic_label": "Polar form of a complex number",
+   "id": 4,
+   "question": "Write $z = 2 + 2i$ in polar form.",
+   "options": [
+    "$ 4 (\\cos 45^\\circ + i \\sin 45^\\circ) $",
+    "$ 2 \\sqrt{2} (\\cos 135^\\circ + i \\sin 135^\\circ) $",
+    "$ 2 (\\cos 45^\\circ + i \\sin 45^\\circ) $",
+    "$ 2 \\sqrt{2} (\\cos 45^\\circ + i \\sin 45^\\circ) $"
+   ],
+   "correct_answer": 3,
+   "explanation": "The modulus is $r = \\sqrt{2^2 + 2^2} = \\sqrt{8} = 2\\sqrt{2}$. The point $(2, 2)$ is in the first quadrant and $\\tan\\theta = \\frac{2}{2} = 1$, so $\\theta = 45^\\circ$. An angle of $135^\\circ$ would put $z$ in the second quadrant. A modulus of $4$ or $2$ comes from not working out $\\sqrt{8}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 37,
+   "topic_id": 12,
+   "topic_label": "Algebraic form of a complex number",
+   "id": 5,
+   "question": "Write $3(\\cos 180^\\circ + i\\sin 180^\\circ)$ in the form $a + bi$.",
+   "options": [
+    "$ 3i $",
+    "$ 3 $",
+    "$ -3 $",
+    "$ -3i $"
+   ],
+   "correct_answer": 2,
+   "explanation": "$\\cos 180^\\circ = -1$ and $\\sin 180^\\circ = 0$, so the number is $3(-1 + 0i) = -3$. It lies on the negative real axis. The answer $3$ is only the modulus. The answers $3i$ and $-3i$ are at $90^\\circ$ and $270^\\circ$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 38,
+   "topic_id": 12,
+   "topic_label": "Polar form of a complex number",
+   "id": 6,
+   "question": "Given $z_1 = 4(\\cos 30^\\circ + i\\sin 30^\\circ)$ and $z_2 = 2(\\cos 60^\\circ + i\\sin 60^\\circ)$, find $z_1 z_2$ in polar form.",
+   "options": [
+    "$8(\\cos 90^\\circ + i\\sin 90^\\circ)$",
+    "$8(\\cos 1800^\\circ + i\\sin 1800^\\circ)$",
+    "$6(\\cos 90^\\circ + i\\sin 90^\\circ)$",
+    "$2(\\cos 30^\\circ + i\\sin 30^\\circ)$"
+   ],
+   "correct_answer": 0,
+   "explanation": "To multiply in polar form, multiply the moduli and add the arguments: $4 \\times 2 = 8$ and $30^\\circ + 60^\\circ = 90^\\circ$. A modulus of $6$ adds the moduli, and $1800^\\circ$ multiplies the arguments. The answer $2(\\cos 30^\\circ + i\\sin 30^\\circ)$ divides them the wrong way round.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 12,
+   "topic_label": "Complex Numbers",
+   "id": 7,
+   "question": "Look at the diagram. The vertices z0 to z4 form a regular pentagon on the unit circle. What is the argument of z2?",
+   "options": [
+    "π/2",
+    "4π/5",
+    "2π/5",
+    "3π/5"
+   ],
+   "correct_answer": 1,
+   "explanation": "The five vertices are equally spaced by 2π/5, starting at z0 with argument 0. So z2 has argument 2×2π/5 = 4π/5. 2π/5 is the argument of z1. 3π/5 would be for a pentagon spaced by 3π/5, which is wrong. π/2 would be on the y-axis, but z2 is not there.",
+   "image_url": "/textbook-images/rwanda/2/page68-embedded-0.png",
+   "image_alt": "An Argand diagram with x and y axes and a red unit circle centred at the origin 0, with -1 and 1 marked on both axes. A blue regular pentagon is inscribed in the circle with vertices z0 at (1,0), z1 in the upper right, z2 in the upper left, z3 in the lower left and z4 in the lower right. z2 and z3 are joined by a vertical side. Printed on it: y | x | 1 | z1 | z2 | z0 | -1 | 0 | 1 | z3 | z4 | -1.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 37,
+   "topic_id": 12,
+   "topic_label": "Algebraic form of a complex number",
+   "id": 8,
+   "question": "Solve $z^2 - 4z + 13 = 0$.",
+   "options": [
+    "$z = 2 \\pm 6i$",
+    "$z = 2 \\pm 3i$",
+    "$z = 4 \\pm 6i$",
+    "$z = -2 \\pm 3i$"
+   ],
+   "correct_answer": 1,
+   "explanation": "The discriminant is $(-4)^2 - 4(1)(13) = 16 - 52 = -36$, and $\\sqrt{-36} = 6i$. So $z = \\frac{4 \\pm 6i}{2} = 2 \\pm 3i$. The answer $4 \\pm 6i$ forgets to divide by $2$, $2 \\pm 6i$ divides only the real part, and $-2 \\pm 3i$ uses the wrong sign for $-b$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 12,
+   "topic_label": "Complex Numbers",
+   "id": 9,
+   "question": "Look at the graph. Which pair of conditions on z describes the green shaded region?",
+   "options": [
+    "|z − 1 − i| ≤ 3 and 0 ≤ arg z ≤ π/4",
+    "|z − 1| ≤ 3 and 0 ≤ arg z ≤ π/4",
+    "|z − 1 − i| ≤ 3 and π/4 ≤ arg z ≤ π/2",
+    "|z − 1 − i| ≥ 3 and 0 ≤ arg z ≤ π/4"
+   ],
+   "correct_answer": 0,
+   "explanation": "The circle has centre $1 + i$ and radius $3$, and the shading is inside it, so $|z - 1 - i| \\le 3$. The shading lies between the positive $x$-axis and the line at $\\frac{\\pi}{4}$, so $0 \\le \\arg z \\le \\frac{\\pi}{4}$. Writing $|z - 1| \\le 3$ puts the centre at $1$. Writing $\\ge 3$ gives the outside of the circle. Angles from $\\frac{\\pi}{4}$ to $\\frac{\\pi}{2}$ give the region above the line.",
+   "image_url": "/textbook-images/rwanda/2/page48-embedded-0.jpeg",
+   "image_alt": "An Argand-style coordinate diagram with x and y axes, a blue circle centred at the marked point (1, 1) with radius 3, and a red line from the origin through (1, 1) at an angle of π/4 to the positive x-axis. The region between the x-axis and the red line, inside the circle, is shaded with green hatching, and the angle π/4 is marked at the origin. Printed on it: y | x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | π/4 | 4 | 3 | 2 | 1 | -1 | -2.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 38,
+   "topic_id": 12,
+   "topic_label": "Polar form of a complex number",
+   "id": 10,
+   "question": "Use De Moivre's theorem to find $(1 + i)^8$.",
+   "options": [
+    "$16i$",
+    "$-16$",
+    "$256$",
+    "$16$"
+   ],
+   "correct_answer": 3,
+   "explanation": "$1 + i = \\sqrt{2}(\\cos 45^\\circ + i\\sin 45^\\circ)$. Raise the modulus to the power $8$ and multiply the argument by $8$: $(\\sqrt{2})^8 = 16$ and $8 \\times 45^\\circ = 360^\\circ$. So $(1+i)^8 = 16(\\cos 360^\\circ + i\\sin 360^\\circ) = 16$. The answer $256$ uses a modulus of $2$ instead of $\\sqrt{2}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

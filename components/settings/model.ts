@@ -13,7 +13,7 @@ import { nearestWithBooks, schoolYear, type CountryClass } from '@/components/pr
 
 // ── sections ────────────────────────────────────────────────────────────────
 
-export type SectionKey = 'profile' | 'class' | 'study' | 'appearance' | 'access' | 'help' | 'plan' | 'password'
+export type SectionKey = 'profile' | 'class' | 'study' | 'appearance' | 'access' | 'emails' | 'help' | 'plan' | 'password'
 
 /** The approved order. Sign out comes after them, on its own. */
 export const SECTIONS: { key: SectionKey; title: string }[] = [
@@ -22,6 +22,7 @@ export const SECTIONS: { key: SectionKey; title: string }[] = [
   { key: 'study', title: 'Study' },
   { key: 'appearance', title: 'Appearance' },
   { key: 'access', title: 'Accessibility' },
+  { key: 'emails', title: 'Emails' },
   { key: 'help', title: 'Help' },
   { key: 'plan', title: 'Subscription' },
   { key: 'password', title: 'Password' },

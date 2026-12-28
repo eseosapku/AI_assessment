@@ -9,7 +9,7 @@ vi.mock('@/lib/bedrock', () => ({
 }))
 vi.mock('@/lib/db', () => ({ db: { query: vi.fn() } }))
 vi.mock('@/lib/subscription-server', () => ({
-  assertSubscriptionAccess: vi.fn().mockResolvedValue({ allowed: true }),
+  assertSubscriptionAccess: vi.fn().mockResolvedValue({ allowed: true, snapshot: { isSubscribed: true } }),
   subscriptionPaywallBody: () => ({}),
 }))
 

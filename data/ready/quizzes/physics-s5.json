@@ -1,0 +1,192 @@
+{
+ "id": "physics-s5",
+ "grade": 11,
+ "subject": "Physics",
+ "title": "Simple harmonic motion",
+ "textbook_id": 174,
+ "topic_ids": [
+  1823
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 8984,
+   "topic_id": 1823,
+   "topic_label": "Equation of Simple Harmonic motion",
+   "id": 1,
+   "question": "An object moves with simple harmonic motion and no friction. Which quantity stays constant?",
+   "options": [
+    "Velocity",
+    "Total mechanical energy",
+    "Acceleration",
+    "Kinetic energy"
+   ],
+   "correct_answer": 1,
+   "explanation": "With no friction, energy only changes between kinetic and potential, so the total stays the same. The kinetic energy, the velocity and the acceleration all change during every swing: the speed is zero at the ends and greatest in the middle.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8986,
+   "topic_id": 1823,
+   "topic_label": "Kinetic and Potential energy of an oscillating system",
+   "id": 2,
+   "question": "Look at the photograph. The bob is released from the position shown, where the thread makes angle θ with the vertical. At which point is the bob's speed greatest?",
+   "options": [
+    "At the position shown, where the angle is θ",
+    "Halfway between the position shown and the lowest point",
+    "At the same speed everywhere along the swing",
+    "At the lowest point, where the thread is vertical"
+   ],
+   "correct_answer": 3,
+   "explanation": "The bob is released from rest at angle θ, so its potential energy is greatest and its speed is zero there. As it falls, potential energy changes to kinetic energy. At the lowest point, where the thread is vertical, the kinetic energy is greatest, so the speed is greatest. The other options wrongly place the maximum speed at the release point, halfway, or claim the speed is constant.",
+   "image_url": "/textbook-images/rwanda/174/page44-embedded-0.jpeg",
+   "image_alt": "A photograph of a simple pendulum on a retort stand: a metal sphere (bob) hangs from a thin thread attached to a clamp near the top of the vertical rod. The stand has a three-legged base. The thread is displaced to one side. A vertical line is drawn from the suspension point downward, and the angle between this line and the thread is labelled θ. Printed on it: θ.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1823,
+   "topic_label": "Simple Harmonic Motion",
+   "id": 3,
+   "question": "A simple pendulum is 1.0 m long. What is its period? Use $g = 9.8\\ \\text{m/s}^2$.",
+   "options": [
+    "2.0 s",
+    "0.32 s",
+    "0.50 s",
+    "20 s"
+   ],
+   "correct_answer": 0,
+   "explanation": "$T = 2\\pi\\sqrt{\\frac{l}{g}} = 2\\pi\\sqrt{\\frac{1.0}{9.8}} = 2\\pi \\times 0.319 = 2.0$ s. The answer 0.32 s leaves out the $2\\pi$. The answer 20 s has $g$ and $l$ the wrong way round. The answer 0.50 s is the frequency in hertz, $\\frac{1}{T}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1823,
+   "topic_label": "Simple Harmonic Motion",
+   "id": 4,
+   "question": "A simple pendulum of length $1.0\\ \\mathrm{m}$ has a period of approximately $2.0\\ \\mathrm{s}$ for small oscillations. Predict its period when the length is increased to $4.0\\ \\mathrm{m}$, keeping the amplitude small and the gravitational field strength unchanged.",
+   "options": [
+    "$8.0\\ \\mathrm{s}$",
+    "$1.0\\ \\mathrm{s}$",
+    "$4.0\\ \\mathrm{s}$",
+    "$2.0\\ \\mathrm{s}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "For a simple pendulum, $T=2\\pi\\sqrt{\\frac{l}{g}}$, so the period is proportional to the square root of its length. Increasing the length from $1.0\\ \\mathrm{m}$ to $4.0\\ \\mathrm{m}$ multiplies the length by four and therefore multiplies the period by $\\sqrt{4}=2$. The new period is $2.0\\times2=4.0\\ \\mathrm{s}$. The value $1.0\\ \\mathrm{s}$ incorrectly suggests that increasing length halves the period. Keeping $2.0\\ \\mathrm{s}$ would mean that period is independent of length. The value $8.0\\ \\mathrm{s}$ incorrectly assumes that period is directly proportional to length, giving a fourfold increase instead of a twofold increase.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8984,
+   "topic_id": 1823,
+   "topic_label": "Equation of Simple Harmonic motion",
+   "id": 5,
+   "question": "The displacement of a particle performing simple harmonic motion is given by $x=0.040\\cos(5\\pi t)$, where $x$ is in metres and $t$ is in seconds. Calculate the period of the motion.",
+   "options": [
+    "$0.80\\ \\mathrm{s}$",
+    "$0.40\\ \\mathrm{s}$",
+    "$0.10\\ \\mathrm{s}$",
+    "$0.20\\ \\mathrm{s}$"
+   ],
+   "correct_answer": 1,
+   "explanation": "Compare the equation with $x=A\\cos(\\omega t)$. The angular frequency is $\\omega=5\\pi\\ \\mathrm{rad\\,s^{-1}}$, so the period is $T=\\frac{2\\pi}{\\omega}=\\frac{2\\pi}{5\\pi}=0.40\\ \\mathrm{s}$. Thus, $0.40\\ \\mathrm{s}$ is correct. The value $0.10\\ \\mathrm{s}$ comes from incorrectly calculating $\\frac{1}{2\\omega}$ and does not represent a complete oscillation. The value $0.20\\ \\mathrm{s}$ results from using $T=\\frac{\\pi}{\\omega}$, which omits the factor of 2. The value $0.80\\ \\mathrm{s}$ incorrectly doubles the calculated period. A complete cycle occurs when the phase increases by $2\\pi$ radians, which takes $0.40\\ \\mathrm{s}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1823,
+   "topic_label": "Simple Harmonic Motion",
+   "id": 6,
+   "question": "A body oscillates according to $x=0.080\\sin(4.0t)$, where $x$ is in metres and $t$ is in seconds. Use this equation to calculate the maximum speed of the body.",
+   "options": [
+    "$0.020\\ \\mathrm{m\\,s^{-1}}$",
+    "$0.32\\ \\mathrm{m\\,s^{-1}}$",
+    "$1.28\\ \\mathrm{m\\,s^{-1}}$",
+    "$0.50\\ \\mathrm{m\\,s^{-1}}$"
+   ],
+   "correct_answer": 1,
+   "explanation": "For $x=A\\sin(\\omega t)$, the velocity is $v=\\frac{\\mathrm{d}x}{\\mathrm{d}t}=A\\omega\\cos(\\omega t)$. Its greatest magnitude is therefore $v_{\\max}=A\\omega$. Here, $A=0.080\\ \\mathrm{m}$ and $\\omega=4.0\\ \\mathrm{rad\\,s^{-1}}$, giving $v_{\\max}=0.080\\times4.0=0.32\\ \\mathrm{m\\,s^{-1}}$. The value $0.020\\ \\mathrm{m\\,s^{-1}}$ results from dividing the amplitude by the angular frequency. The value $0.50\\ \\mathrm{m\\,s^{-1}}$ has no valid relationship to the given quantities. The value $1.28\\ \\mathrm{m\\,s^{-1}}$ comes from using $\\omega^2A$, which gives the maximum acceleration magnitude, not the maximum speed.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1823,
+   "topic_label": "Simple Harmonic Motion",
+   "id": 7,
+   "question": "Look at the graph. When the K.E. curve is at its highest, what is the P.E., and where is the oscillator?",
+   "options": [
+    "P.E. equals K.E., at half the amplitude",
+    "P.E. is zero, at the greatest displacement",
+    "P.E. is zero, at the equilibrium position",
+    "P.E. is highest, at the equilibrium position"
+   ],
+   "correct_answer": 2,
+   "explanation": "The total energy is constant, so P.E. is zero when K.E. is highest. The speed is greatest in the middle of the swing, at the equilibrium position. At the greatest displacement the opposite is true: K.E. is zero and P.E. is highest.",
+   "image_url": "/textbook-images/textbook-bank/174/p52-f0.png",
+   "image_alt": "A graph of energy (vertical axis) against time (horizontal axis) for an oscillating system. A horizontal dashed line marks the constant total energy. A solid purple wave (K.E.) and a dashed blue wave (P.E.) oscillate in opposite phase, and each peaks at the total energy line. Time axis marks are T/4, T/2, 3T/4, T and 5T/4. Printed on it: Total energy | Energy | K.E. | P.E. | T/4 | T/2 | 3T/4 | T | 5T/4 | Time.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1823,
+   "topic_label": "Simple Harmonic Motion",
+   "id": 8,
+   "question": "A 0.25 kg mass on a spring oscillates with a frequency of 2.0 Hz. What is the spring constant?",
+   "options": [
+    "1.0 N/m",
+    "158 N/m",
+    "3.1 N/m",
+    "39 N/m"
+   ],
+   "correct_answer": 3,
+   "explanation": "$k = m\\omega^2$ with $\\omega = 2\\pi f = 2\\pi \\times 2.0 = 12.6$ rad/s. So $k = 0.25 \\times 12.6^2 \\approx 39$ N/m. The answer 3.1 N/m forgets to square $\\omega$. The answer 1.0 N/m uses $f$ instead of $\\omega$. The answer 158 N/m leaves out the mass.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8986,
+   "topic_id": 1823,
+   "topic_label": "Kinetic and Potential energy of an oscillating system",
+   "id": 9,
+   "question": "A 0.4 kg mass on a spring of spring constant 160 N/m oscillates with an amplitude of 0.10 m. What is its maximum kinetic energy?",
+   "options": [
+    "8.0 J",
+    "16 J",
+    "1.6 J",
+    "0.80 J"
+   ],
+   "correct_answer": 3,
+   "explanation": "The maximum kinetic energy equals the total energy: $E = \\frac{1}{2}kA^2 = \\frac{1}{2} \\times 160 \\times 0.10^2 = 0.80$ J. The answer 1.6 J leaves out the half. The answer 8.0 J forgets to square the amplitude, and 16 J makes both mistakes. The mass is not needed.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 8986,
+   "topic_id": 1823,
+   "topic_label": "Kinetic and Potential energy of an oscillating system",
+   "id": 10,
+   "question": "A mass on a spring oscillates with a total energy of 2.0 J. What is its potential energy when its displacement is half the amplitude?",
+   "options": [
+    "0.50 J",
+    "1.0 J",
+    "2.0 J",
+    "1.5 J"
+   ],
+   "correct_answer": 0,
+   "explanation": "Potential energy depends on the square of the displacement: $\\frac{1}{2}kx^2$. At half the amplitude it is $\\left(\\frac{1}{2}\\right)^2 = \\frac{1}{4}$ of the total, which is 0.50 J. The other 1.5 J is kinetic energy. The answer 1.0 J forgets to square the half.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

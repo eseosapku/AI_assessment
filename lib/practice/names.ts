@@ -88,8 +88,9 @@ export function tidySubject(raw: string): string {
   const full = clean(raw).replace(/_/g, ' ')
   const nerdc = NERDC_PREFIX.exec(full)
   // Strip the NERDC prefix first: whole, the name is long enough for the generic shortener to cut it.
-  const text = nerdc ? nerdcSubject(full.slice(nerdc[0].length)) : full
-  if (/\bgscs\b|general\s+edu/i.test(text)) return 'General Studies'
+  // "GENERAL EDU-" is the series, not the subject: "GENERAL EDU-Chemistry-S1-SB" is a Chemistry book.
+  const text = (nerdc ? nerdcSubject(full.slice(nerdc[0].length)) : full).replace(/^general\s+edu(?:cation)?\s*-\s*/i, '').replace(/\bmathematcs\b/gi, 'Mathematics')
+  if (/\bgscs\b|^general\s+edu/i.test(text)) return 'General Studies'
   if (/\bentrep/i.test(text)) return 'Entrepreneurship'
   if (/\bmath(?:s|ematics)?\b/i.test(text) && !/additional|further|pure|mechanics|probability|statistics/i.test(text)) return 'Mathematics'
   const stripped = stripCodes(text).replace(/^core\s+/i, '')

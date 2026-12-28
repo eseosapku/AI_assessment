@@ -1,0 +1,194 @@
+{
+ "id": "computing-s2",
+ "grade": 8,
+ "subject": "ICT",
+ "title": "Spreadsheet basics",
+ "textbook_id": 118,
+ "topic_ids": [
+  1250
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 6324,
+   "topic_id": 1250,
+   "topic_label": "Definition and Role of a Spreadsheet",
+   "id": 1,
+   "question": "What is a spreadsheet program mainly used for?",
+   "options": [
+    "Working with numbers in rows and columns",
+    "Editing photographs and videos",
+    "Writing letters and long reports",
+    "Sending messages to other people"
+   ],
+   "correct_answer": 0,
+   "explanation": "A spreadsheet arranges data in rows and columns and can calculate with it, for example to add up marks or money. A word processor is better for letters and reports.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6328,
+   "topic_id": 1250,
+   "topic_label": "Cell, Row, and Column basics",
+   "id": 2,
+   "question": "Which cell is in column C and row 5?",
+   "options": [
+    "E3",
+    "C:5",
+    "5C",
+    "C5"
+   ],
+   "correct_answer": 3,
+   "explanation": "A cell is named by its column letter first and then its row number, so it is C5. The cell E3 is in column E and row 3.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1250,
+   "topic_label": "Spreadsheet Basics",
+   "id": 3,
+   "question": "What must every formula begin with?",
+   "options": [
+    "#",
+    "=",
+    "&",
+    "?"
+   ],
+   "correct_answer": 1,
+   "explanation": "The equals sign tells the spreadsheet to work something out. If you type A1+A2 without =, the cell just shows those letters and numbers as text.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6328,
+   "topic_id": 1250,
+   "topic_label": "Cell, Row, and Column basics",
+   "id": 4,
+   "question": "Look at the spreadsheet. What does the cell B3 contain?",
+   "options": [
+    "Book",
+    "200",
+    "500",
+    "4"
+   ],
+   "correct_answer": 2,
+   "explanation": "Go to column B and then down to row 3: the cell holds 500, the price of a book. The word Book is in A3, 200 is in B2 and 4 is in C3.",
+   "diagram_svg": "<svg viewBox=\"0 0 330 174\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Plus Jakarta Sans, sans-serif\" font-size=\"15\" fill=\"#16202A\"><g transform=\"translate(2 2)\"><rect x=\"0\" y=\"0\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><rect x=\"46\" y=\"0\" width=\"100\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">A</text><rect x=\"146\" y=\"0\" width=\"90\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">B</text><rect x=\"236\" y=\"0\" width=\"90\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"0\" y=\"34\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"56\" text-anchor=\"middle\" font-weight=\"700\">1</text><rect x=\"46\" y=\"34\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"56\" text-anchor=\"middle\">Item</text><rect x=\"146\" y=\"34\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"56\" text-anchor=\"middle\">Price</text><rect x=\"236\" y=\"34\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"56\" text-anchor=\"middle\">Number</text><rect x=\"0\" y=\"68\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"90\" text-anchor=\"middle\" font-weight=\"700\">2</text><rect x=\"46\" y=\"68\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"90\" text-anchor=\"middle\">Pen</text><rect x=\"146\" y=\"68\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"90\" text-anchor=\"middle\">200</text><rect x=\"236\" y=\"68\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"90\" text-anchor=\"middle\">5</text><rect x=\"0\" y=\"102\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"124\" text-anchor=\"middle\" font-weight=\"700\">3</text><rect x=\"46\" y=\"102\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"124\" text-anchor=\"middle\">Book</text><rect x=\"146\" y=\"102\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"124\" text-anchor=\"middle\">500</text><rect x=\"236\" y=\"102\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"124\" text-anchor=\"middle\">4</text><rect x=\"0\" y=\"136\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"158\" text-anchor=\"middle\" font-weight=\"700\">4</text><rect x=\"46\" y=\"136\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"158\" text-anchor=\"middle\">Ruler</text><rect x=\"146\" y=\"136\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"158\" text-anchor=\"middle\">300</text><rect x=\"236\" y=\"136\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"158\" text-anchor=\"middle\">2</text></g></svg>",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1250,
+   "topic_label": "Spreadsheet Basics",
+   "id": 5,
+   "question": "Look at the spreadsheet. Which formula gives the total cost of the pens?",
+   "options": [
+    "=B2xC2",
+    "=B2*C2",
+    "=A2*B2",
+    "=B2+C2"
+   ],
+   "correct_answer": 1,
+   "explanation": "The cost is the price times the number: B2 times C2, which is 200 × 5 = 1,000. Spreadsheets use * to multiply, so the letter x does not work. A2 holds the word Pen, which cannot be multiplied.",
+   "diagram_svg": "<svg viewBox=\"0 0 330 174\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Plus Jakarta Sans, sans-serif\" font-size=\"15\" fill=\"#16202A\"><g transform=\"translate(2 2)\"><rect x=\"0\" y=\"0\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><rect x=\"46\" y=\"0\" width=\"100\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">A</text><rect x=\"146\" y=\"0\" width=\"90\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">B</text><rect x=\"236\" y=\"0\" width=\"90\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"0\" y=\"34\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"56\" text-anchor=\"middle\" font-weight=\"700\">1</text><rect x=\"46\" y=\"34\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"56\" text-anchor=\"middle\">Item</text><rect x=\"146\" y=\"34\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"56\" text-anchor=\"middle\">Price</text><rect x=\"236\" y=\"34\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"56\" text-anchor=\"middle\">Number</text><rect x=\"0\" y=\"68\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"90\" text-anchor=\"middle\" font-weight=\"700\">2</text><rect x=\"46\" y=\"68\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"90\" text-anchor=\"middle\">Pen</text><rect x=\"146\" y=\"68\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"90\" text-anchor=\"middle\">200</text><rect x=\"236\" y=\"68\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"90\" text-anchor=\"middle\">5</text><rect x=\"0\" y=\"102\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"124\" text-anchor=\"middle\" font-weight=\"700\">3</text><rect x=\"46\" y=\"102\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"124\" text-anchor=\"middle\">Book</text><rect x=\"146\" y=\"102\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"124\" text-anchor=\"middle\">500</text><rect x=\"236\" y=\"102\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"124\" text-anchor=\"middle\">4</text><rect x=\"0\" y=\"136\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"158\" text-anchor=\"middle\" font-weight=\"700\">4</text><rect x=\"46\" y=\"136\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"158\" text-anchor=\"middle\">Ruler</text><rect x=\"146\" y=\"136\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"158\" text-anchor=\"middle\">300</text><rect x=\"236\" y=\"136\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"158\" text-anchor=\"middle\">2</text></g></svg>",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6328,
+   "topic_id": 1250,
+   "topic_label": "Cell, Row, and Column basics",
+   "id": 6,
+   "question": "Look at the spreadsheet. What does =SUM(C2:C4) give?",
+   "options": [
+    "11",
+    "7",
+    "40",
+    "3"
+   ],
+   "correct_answer": 0,
+   "explanation": "C2:C4 means all the cells from C2 to C4, so C3 is included: 5 + 4 + 2 = 11. The answer 7 adds only the first and last cells. The answer 40 multiplies them all.",
+   "diagram_svg": "<svg viewBox=\"0 0 330 174\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Plus Jakarta Sans, sans-serif\" font-size=\"15\" fill=\"#16202A\"><g transform=\"translate(2 2)\"><rect x=\"0\" y=\"0\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><rect x=\"46\" y=\"0\" width=\"100\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">A</text><rect x=\"146\" y=\"0\" width=\"90\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">B</text><rect x=\"236\" y=\"0\" width=\"90\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"22\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"0\" y=\"34\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"56\" text-anchor=\"middle\" font-weight=\"700\">1</text><rect x=\"46\" y=\"34\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"56\" text-anchor=\"middle\">Item</text><rect x=\"146\" y=\"34\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"56\" text-anchor=\"middle\">Price</text><rect x=\"236\" y=\"34\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"56\" text-anchor=\"middle\">Number</text><rect x=\"0\" y=\"68\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"90\" text-anchor=\"middle\" font-weight=\"700\">2</text><rect x=\"46\" y=\"68\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"90\" text-anchor=\"middle\">Pen</text><rect x=\"146\" y=\"68\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"90\" text-anchor=\"middle\">200</text><rect x=\"236\" y=\"68\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"90\" text-anchor=\"middle\">5</text><rect x=\"0\" y=\"102\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"124\" text-anchor=\"middle\" font-weight=\"700\">3</text><rect x=\"46\" y=\"102\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"124\" text-anchor=\"middle\">Book</text><rect x=\"146\" y=\"102\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"124\" text-anchor=\"middle\">500</text><rect x=\"236\" y=\"102\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"124\" text-anchor=\"middle\">4</text><rect x=\"0\" y=\"136\" width=\"46\" height=\"34\" fill=\"#E6EEF4\" stroke=\"#9FB0BD\"/><text x=\"23.0\" y=\"158\" text-anchor=\"middle\" font-weight=\"700\">4</text><rect x=\"46\" y=\"136\" width=\"100\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"96.0\" y=\"158\" text-anchor=\"middle\">Ruler</text><rect x=\"146\" y=\"136\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"191.0\" y=\"158\" text-anchor=\"middle\">300</text><rect x=\"236\" y=\"136\" width=\"90\" height=\"34\" fill=\"#fff\" stroke=\"#9FB0BD\"/><text x=\"281.0\" y=\"158\" text-anchor=\"middle\">2</text></g></svg>",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6328,
+   "topic_id": 1250,
+   "topic_label": "Cell, Row, and Column basics",
+   "id": 7,
+   "question": "The cell D2 holds =B2*C2. You copy it down to D3. What does D3 hold?",
+   "options": [
+    "=B2*C2",
+    "=B2*C3",
+    "=C2*D2",
+    "=B3*C3"
+   ],
+   "correct_answer": 3,
+   "explanation": "When you copy a formula down one row, its cell references also move down one row, so B2 becomes B3 and C2 becomes C3. This lets you write a formula once and use it for a whole column.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6334,
+   "topic_id": 1250,
+   "topic_label": "Cell Borders",
+   "id": 8,
+   "question": "A cell shows 500 and you want it to show RWF 500.00. What should you change?",
+   "options": [
+    "The font size",
+    "The text alignment",
+    "The number format",
+    "The cell border"
+   ],
+   "correct_answer": 2,
+   "explanation": "The number format changes how a number looks, such as its currency and decimal places. The value in the cell is still 500. Font, border and alignment change only the style.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6324,
+   "topic_id": 1250,
+   "topic_label": "Definition and Role of a Spreadsheet",
+   "id": 9,
+   "question": "What is the difference between a workbook and a worksheet?",
+   "options": [
+    "They are two names for the same thing",
+    "A workbook holds one or more worksheets",
+    "A worksheet holds one or more workbooks",
+    "A workbook has no cells or formulas"
+   ],
+   "correct_answer": 1,
+   "explanation": "The workbook is the whole file. A worksheet is one page in it, with its own tab at the bottom. A workbook can hold many worksheets, for example one for each class.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6328,
+   "topic_id": 1250,
+   "topic_label": "Cell, Row, and Column basics",
+   "id": 10,
+   "question": "You change a number in B2, and the total in B10 changes by itself. Why?",
+   "options": [
+    "B10 has the same colour as B2",
+    "B10 is in the same row as B2",
+    "B10 holds the same number as B2",
+    "B10 holds a formula that uses B2"
+   ],
+   "correct_answer": 3,
+   "explanation": "A formula is worked out again whenever a cell it uses changes. If you had typed the total as a number, it would stay the same and be wrong. B2 and B10 are in the same column, not the same row.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

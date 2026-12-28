@@ -60,6 +60,14 @@ describe('createActivity action', () => {
     expect(twice.effects).toContainEqual({ kind: 'zoom', target: 'node', nodeId: 'act1' })
   })
 
+  it('places a practice that is worded like the activity the learner skipped but asks something else', () => {
+    const line = (gradient: number) => ({ pattern: 'scene', prompt: 'Find the gradient.', payload: { engine: 'coordinate-plane', config: { task: { kind: 'read-gradient', gradient, intercept: 1 } } }, success: { kind: 'scene' } })
+    const once = applyActions(empty, [{ type: 'createActivity', id: 'step-1-explore', step: 1, spec: line(1) } as unknown as TutorAction])
+    const twice = applyActions({ nodes: once.nodes, edges: once.edges }, [{ type: 'createActivity', id: 'step-1-practice', step: 1, spec: line(2) } as unknown as TutorAction])
+    expect(twice.created).toEqual(['step-1-practice'])
+    expect(twice.nodes).toHaveLength(2)
+  })
+
   it('records a dropped invalid action so the caller can surface it', () => {
     const out = applyActions(empty, [
       { type: 'createActivity', id: 'bad1', spec: { pattern: 'nope' } } as unknown as TutorAction,

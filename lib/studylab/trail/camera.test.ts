@@ -1,5 +1,5 @@
 // lib/studylab/trail/camera.test.ts
-import { fitFrame, footClearance } from './camera'
+import { fitFrame, footClearance, standsBeside } from './camera'
 import { describe, it, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -184,5 +184,13 @@ describe('what the camera frames', () => {
     expect(fitFrame(null, rect(400), 700)).toEqual(rect(400))
     expect(fitFrame(rect(400), null, 700)).toEqual(rect(400))
     expect(fitFrame(null, null, 700)).toBeNull()
+  })
+})
+
+describe('standsBeside', () => {
+  it('only when the room is short and wide enough for both', () => {
+    expect(standsBeside({ w: 1302, h: 476 }, 344)).toBe(true)
+    expect(standsBeside({ w: 1376, h: 726 }, 344)).toBe(false)
+    expect(standsBeside({ w: 760, h: 476 }, 344)).toBe(false)
   })
 })

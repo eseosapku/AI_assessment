@@ -39,7 +39,8 @@ import { continueFor, dockModel, cameraInsets, quietStage, type ContinueTarget }
 import { drawerKey } from '@/lib/studylab/drawerKey'
 import { lessonFinished, lessonSummary, SUMMARY_DELAY_MS } from '@/lib/studylab/scenes'
 import { playSound } from '@/lib/studylab/sound'
-import { focusWidthFor, journeyFrame, RIBBON_ROOM } from '@/lib/studylab/trail/camera'
+import { focusWidthFor, journeyFrame, RIBBON_ROOM, standsBeside } from '@/lib/studylab/trail/camera'
+import { BESIDE_W, CARD_GAP } from '@/lib/studylab/trail/layout'
 import { latestLine } from '@/lib/studylab/bubble'
 import type { LessonRun } from '@/lib/studylab/lessonRun'
 import type { Rect } from '@/lib/studylab/trail/types'
@@ -68,6 +69,7 @@ const CHROME_H = 64 + 110
 const DRAWER_MARGINS = 24
 /** Said once her questions about the plan are answered. */
 const PLAN_READY = 'Your plan is ready. Change anything you like, or start when you are.'
+const READY_LESSON = 'Here is what we will do. Start when you are ready.'
 
 function useViewportHeight(): number {
   const [height, setHeight] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight))
@@ -89,6 +91,9 @@ const PLOT_ZOOM = 0.35
 /** On a phone a card is always at full size, and moved with a finger. */
 const FULL_SIZE = 1
 const PHONE_KANA = 64
+/** Where her words start above the foot of a phone (`.ss-trail-phone .ss-trail-band`), and the space over them. */
+const BAND_FOOT = 98
+const BAND_GAP = 14
 const NOTHING = () => {}
 const NOTE_CHIPS = ['Look again', 'Keep going']
 const NO_CONTINUE = () => null
@@ -111,15 +116,20 @@ export default function TrailStage(props: LessonStageProps) {
 function TrailStageInner(props: LessonStageProps) {
   const { subjectKey, rail, board, chat, onAdvance, onFocus, onHandIn, pointer = null, activeMs = 0, drawerOpen, onDrawerOpenChange, banner, boardOverlay, children, trail } = props
   const phone = usePhone()
-  const baseInsets = phone ? INSETS_PHONE : INSETS
-  const focusWidth = focusWidthFor(useViewportWidth())
+  const viewportW = useViewportWidth()
+  const focusWidth = focusWidthFor(viewportW)
   // The chat drawer, closed by default.
   const [ownOpen, setOwnOpen] = useState(false)
   const open = drawerOpen ?? ownOpen
   // A phone has no room on the board for Kana: she stands on the screen, above the
   // button. With the chat open she is at its foot, so the card has the whole board.
   const viewportH = useViewportHeight()
-  const trailView = useMemo(() => ({ focusWidth, speaker: !phone && !open, focusRoom: phone ? undefined : viewportH - CHROME_H - (open ? DRAWER_MARGINS : 0) }), [focusWidth, phone, open, viewportH])
+  const beside = !phone && !open && standsBeside({ w: viewportW - INSETS.left - INSETS.right, h: viewportH - CHROME_H }, BESIDE_W + CARD_GAP)
+  const trailView = useMemo(() => ({ focusWidth, speaker: !phone && !open, beside, focusRoom: phone ? undefined : viewportH - CHROME_H - (open ? DRAWER_MARGINS : 0) }), [focusWidth, phone, open, beside, viewportH])
+  // On a phone her words stand over the board: the camera leaves them room, and moving the board puts them away until she says something new.
+  const [bandH, setBandH] = useState(0)
+  const [tucked, setTucked] = useState<string | null>(null)
+  const baseInsets = useMemo(() => (phone ? { ...INSETS_PHONE, bottom: Math.max(INSETS_PHONE.bottom, bandH ? BAND_FOOT + bandH + BAND_GAP : 0) } : INSETS), [phone, bandH])
   const model = useTrailModel(props, trailView)
   const { focusId, world, nextInQueue, say, lines, lookBack, epochOf, dataOf, sandboxFor } = model
   const lookingBack = lookBack?.id ?? null
@@ -275,7 +285,21 @@ function TrailStageInner(props: LessonStageProps) {
   const asking = planning && !chat.busy && !failed
   // A parked question brought up again takes the bubble until it is answered.
   const noteLine = !chat.busy && model.note ? { key: `note:${model.note.id}`, text: `Before we go on: you parked "${model.note.question}". Want another look?`, more: false, tone: 'say' as const } : null
-  const line = noteLine ?? (asking ? { key: question ? `q:${question}` : 'plan-ready', text: question ?? PLAN_READY, more: false, tone: 'say' as const } : said)
+  const line = noteLine ?? (asking ? { key: question ? `q:${question}` : 'plan-ready', text: question ?? (plan?.fixed ? READY_LESSON : PLAN_READY), more: false, tone: 'say' as const } : said)
+  // On a phone a card taller than its room lies under her words. A line already said
+  // beside another card is not said over this one, and a new line steps aside once
+  // there has been time to read it.
+  const lineKey = phone && !planning && line && line.tone !== 'working' ? line.key : null
+  const lineLength = line?.text.length ?? 0
+  const covered = phone && !!focusId && (world.cards[focusId]?.h ?? 0) > viewportH - INSETS_PHONE.top - baseInsets.bottom
+  const saidBeside = useRef<{ key: string; card: string | null } | null>(null)
+  useEffect(() => {
+    if (!lineKey) return
+    if (saidBeside.current?.key !== lineKey) saidBeside.current = { key: lineKey, card: focusId }
+    if (!covered) return
+    const t = setTimeout(() => setTucked(lineKey), saidBeside.current.card !== focusId ? 0 : 2000 + lineLength * 45)
+    return () => clearTimeout(t)
+  }, [lineKey, lineLength, covered, focusId])
   const chips = noteLine
     ? NOTE_CHIPS
     : asking
@@ -407,7 +431,7 @@ function TrailStageInner(props: LessonStageProps) {
               </TrailChatPanel>
               <div data-tour="lesson-board" data-stage-board className={`relative h-full min-w-0 flex-1${open ? ' ss-trail-framed' : ''}`}>
                 {boardOverlay}
-                <TrailCanvas ref={canvas} model={model} nodes={board.nodes} insets={planning && !phone ? openingInsets(baseInsets) : lookBack || detourOpen ? { ...baseInsets, top: baseInsets.top + RIBBON_ROOM } : baseInsets} onCardPrompt={board.onCardPrompt} focusMinZoom={phone ? FULL_SIZE : undefined} heading={heading} restFrame={restFrame} opening={planning}>
+                <TrailCanvas ref={canvas} model={model} nodes={board.nodes} insets={planning && !phone ? openingInsets(baseInsets) : lookBack || detourOpen ? { ...baseInsets, top: baseInsets.top + RIBBON_ROOM } : baseInsets} onCardPrompt={board.onCardPrompt} focusMinZoom={phone ? FULL_SIZE : undefined} heading={heading} restFrame={restFrame} opening={planning} onExplore={phone && !planning && line && line.tone !== 'working' ? () => setTucked(line.key) : undefined}>
                   <KanaOnBoard
                     world={world}
                     focusId={focusId}
@@ -432,7 +456,8 @@ function TrailStageInner(props: LessonStageProps) {
                       ) : undefined
                     }
                     onShowCard={showCard}
-                    onSpeechHeight={model.setSpeechHeight}
+                    tucked={phone && !!line && tucked === line.key}
+                    onSpeechHeight={phone ? setBandH : model.setSpeechHeight}
                   />
                 </TrailCanvas>
                 <TrailDock
@@ -444,7 +469,7 @@ function TrailStageInner(props: LessonStageProps) {
                   onGoToStation={model.endInterlude}
                   onStart={() => chat.onAcceptPlan?.('step')}
                   onTryAgain={model.tryAgain}
-                  secondary={plan ? <TrailOpeningControls onAnswer={answerPlan} /> : undefined}
+                  secondary={plan && !plan.fixed ? <TrailOpeningControls onAnswer={answerPlan} /> : undefined}
                   onSummary={() => setSummaryOpen(true)}
                   onProveIt={chat.onProveIt}
                   provingIt={chat.provingIt}

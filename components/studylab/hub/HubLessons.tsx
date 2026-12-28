@@ -2,9 +2,10 @@
 
 import { useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowRightToLine, ChevronRight, Clock, LayoutGrid, Loader2, Search, X } from 'lucide-react'
+import { ArrowRightToLine, BookOpen, ChevronRight, Clock, LayoutGrid, Loader2, Search, X } from 'lucide-react'
 import { matchesSearch, placeOf, stepWords, unshout, type HubLesson } from '@/lib/studylab/hubLessons'
 import type { PersonaSnapshot, WeakArea } from '@/lib/studylab/persona'
+import type { DocumentSummary } from '@/lib/studylab/documents/types'
 import { subjectStyle } from '@/lib/studylab/subjectFamily'
 import { gapKey, gapTally, gapWord, glyphFor, groupHistory, historyOrder, openLessons, shortDate, type HubPanel } from './hubModel'
 import { GlazedTile, MiniTrail, PaperIcon } from './HubTile'
@@ -24,9 +25,10 @@ const SWITCHES: Array<{ key: HubPanel; label: string; Icon: typeof Clock }> = [
   { key: 'gaps', label: 'From your gaps', Icon: LayoutGrid },
   { key: 'continue', label: 'Continue', Icon: ArrowRightToLine },
   { key: 'history', label: 'History', Icon: Clock },
+  { key: 'notes', label: 'Your notes', Icon: BookOpen },
 ]
 
-/** The three switches. Each opens its one list under the box; pressing the open one closes it. */
+/** The switches. Each opens its one list under the box; pressing the open one closes it. */
 export function HubSwitches({
   panel,
   counts,
@@ -60,6 +62,8 @@ export function HubSwitches({
   )
 }
 
+export type HubNotes = DocumentSummary & { done: number }
+
 export interface HubLists {
   lessons: HubLesson[]
   lessonsLoading: boolean
@@ -69,6 +73,11 @@ export interface HubLists {
   personaLoading: boolean
   personaFailed: boolean
   retryPersona: () => void
+  /** The student's own files, each with how many of its parts are finished. */
+  notes: HubNotes[]
+  notesLoading: boolean
+  notesFailed: boolean
+  retryNotes: () => void
   /** No lessons at all yet: the empty lists offer topics to try. */
   newStudent: boolean
   /** Until the in-lesson tour has been seen, a new student is told Kana shows them around. */
@@ -111,6 +120,7 @@ export function HubList({
       {panel === 'gaps' && <GapsList data={data} head={head} onPickGap={onPickGap} />}
       {panel === 'continue' && <ContinueList data={data} head={head} onOpen={onOpen} onAsk={onAsk} />}
       {panel === 'history' && <HistoryList data={data} head={head} onOpen={onOpen} onAsk={onAsk} now={now} />}
+      {panel === 'notes' && <NotesList data={data} head={head} />}
     </section>
   )
 }
@@ -277,6 +287,39 @@ function HistoryList({ data, head, onOpen, onAsk, now }: { data: HubLists; head:
   )
 }
 
+function NotesList({ data, head }: { data: HubLists; head: Head }) {
+  return (
+    <>
+      {head('Your notes', data.notes.length > 0 ? 'newest first' : '')}
+      {data.notesLoading ? (
+        <Waiting what="your notes" />
+      ) : data.notesFailed && data.notes.length === 0 ? (
+        <Failed what="notes" onRetry={data.retryNotes} />
+      ) : data.notes.length > 0 ? (
+        data.notes.map((n) => (
+          <Link key={n.id} href={`/studylab/notes/${n.id}`} className={`${s.row} ss-lesson`} style={subjectStyle(n.subject ?? n.title)}>
+            <span className={s.icon}><GlazedTile glyph={glyphFor(n.subject)} /></span>
+            <span className={s.rt}>
+              <span className={s.rn}>{n.title}</span>
+              <span className={s.rs}>{n.subject || 'Notes'}</span>
+            </span>
+            <span className={s.rr}>
+              {n.done > 0 && n.done >= n.sections.length
+                ? <span className={s.done}>Finished</span>
+                : <span>{n.done > 0 ? `${n.done} of ${n.sections.length} parts` : `${n.sections.length} ${n.sections.length === 1 ? 'part' : 'parts'}`}</span>}
+            </span>
+          </Link>
+        ))
+      ) : (
+        <p className={s.empty}>
+          <PaperIcon size={34} />
+          <span>No notes yet. Add your slides or a chapter of your book above, and each file stays here with its parts.</span>
+        </p>
+      )}
+    </>
+  )
+}
+
 function More({ shown, total, onMore }: { shown: number; total: number; onMore: () => void }) {
   if (total <= shown) return null
   return (
@@ -303,6 +346,7 @@ function Tries({ onAsk }: { onAsk: (topic: string, subject?: string) => void }) 
 export function LessonRow({ lesson, trail = false, date = '', onOpen }: { lesson: HubLesson; trail?: boolean; date?: string; onOpen: (id: string) => void }) {
   const place = placeOf(lesson)
   const homework = lesson.origin === 'homework'
+  const own = lesson.origin === 'document'
   return (
     <button type="button" className={`${s.row} ss-lesson`} style={subjectStyle(lesson.subject ?? lesson.title)} onClick={() => onOpen(lesson.id)}>
       <span className={s.icon}>
@@ -316,6 +360,7 @@ export function LessonRow({ lesson, trail = false, date = '', onOpen }: { lesson
         <span className={`${s.rs} ${s.rsLine}`}>
           {(lesson.subject || !homework) && <span className={s.subj}>{lesson.subject ? unshout(lesson.subject) : 'Lesson'}</span>}
           {homework && <span className={s.hw}>Homework</span>}
+          {own && <span className={s.own}>Your notes</span>}
           {date && <span className={s.rd}>· {date}</span>}
         </span>
       </span>

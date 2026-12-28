@@ -617,7 +617,7 @@ export default function ResultsView({
               audience={audience}
               starting={starting}
               error={startError}
-              free={planReady && !snapshot.isSubscribed && snapshot.freeLesson === 'available'}
+              free={planReady && !snapshot.isSubscribed && snapshot.freeLesson === 'available' && !snapshot.readyLevel}
               onStart={(t) => void startLesson(t)}
               onRetake={onRetake ? () => setAskRetake(true) : undefined}
               retaking={retaking}

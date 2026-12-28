@@ -7,6 +7,8 @@ import { HubAsk } from './HubAsk'
 import { HubList, HubSwitches, type HubLists } from './HubLessons'
 import type { HubPanel } from './hubModel'
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+
 const steps = (n: number) => Array.from({ length: n }, (_, i) => ({ title: `Stage ${i + 1}`, status: 'pending' as const }))
 const lesson = (over: Partial<HubLesson> = {}): HubLesson => ({
   id: 'a', title: 'Fractions', subject: 'Mathematics', origin: 'scratch', current_step: 0,
@@ -25,6 +27,7 @@ const NOW = new Date(2026, 10, 28, 15, 0)
 const data = (over: Partial<HubLists> = {}): HubLists => ({
   lessons: [], lessonsLoading: false, lessonsFailed: false, retryLessons: vi.fn(),
   persona: null, personaLoading: false, personaFailed: false, retryPersona: vi.fn(),
+  notes: [], notesLoading: false, notesFailed: false, retryNotes: vi.fn(),
   newStudent: false, demoSeen: true, ...over,
 })
 const list = (panel: HubPanel, over: Partial<HubLists> = {}) =>
@@ -45,13 +48,36 @@ describe('the box', () => {
   it('Start does nothing until there is something to learn about', () => {
     expect(ask()).toMatch(/aria-disabled="true"[^>]*>.*Start/)
   })
-  it('offers every way to bring an assignment: a photo, a file, a paste', () => {
-    const html = ask()
-    expect(html).toContain('Take a photo')
-    expect(html).toContain('capture="environment"')
-    expect(html).toContain('Upload a file')
-    expect(html).toContain('application/pdf')
-    expect(html).toContain('Paste it')
+  it('keeps notes to learn from apart from homework, each with every way to bring it', () => {
+    const [notes, homework] = ask().split('data-tour="learnspace-homework"')
+    expect(notes).toContain('data-tour="learnspace-notes"')
+    expect(notes).toContain('Learn from your notes')
+    expect(notes).toContain('.pptx')
+    expect(notes).toContain('Paste your notes')
+    expect(homework).toContain('Get help with homework')
+    expect(homework).toContain('capture="environment"')
+    expect(homework).toContain('application/pdf')
+    expect(homework).toContain('Paste your homework')
+  })
+})
+
+describe('Your notes', () => {
+  const file = (over = {}) => ({
+    id: 'd1', title: 'Cell structure', kind: 'slides' as const, word: 'slide' as const, subject: 'Biology', pageCount: 12, pagesRead: 12, createdAt: '', done: 0,
+    sections: [1, 2, 3].map((n) => ({ id: `p${n}`, title: `Part ${n}`, about: '', points: [], from: n, to: n })), ...over,
+  })
+  it('lists each file with how much of it is done, and opens its outline', () => {
+    const html = list('notes', { notes: [file(), file({ id: 'd2', done: 2 }), file({ id: 'd3', done: 3 })] })
+    expect(html).toContain('href="/studylab/notes/d1"')
+    expect(html).toContain('3 parts')
+    expect(html).toContain('2 of 3 parts')
+    expect(html).toContain('Finished')
+  })
+  it('says what to do when there are none', () => {
+    expect(list('notes')).toContain('Add your slides')
+  })
+  it('marks a lesson made from them', () => {
+    expect(list('continue', { lessons: [lesson({ origin: 'document' })] })).toContain('Your notes')
   })
 })
 

@@ -78,7 +78,7 @@ export function GlossaryTerm({
           e.stopPropagation()
           setOpen((o) => !o)
         }}
-        className="nodrag inline cursor-help rounded-sm px-0.5 font-semibold text-ss-subject-ink underline decoration-[color:var(--subject)] decoration-dotted decoration-2 underline-offset-[3px] hover:bg-[color:var(--subject-soft)] focus-visible:outline-2 focus-visible:outline-[color:var(--subject)]"
+        className="nodrag inline cursor-help rounded-sm font-semibold text-ss-subject-ink underline decoration-[color:var(--subject)] decoration-dotted decoration-2 underline-offset-[3px] hover:bg-[color:var(--subject-soft)] focus-visible:outline-2 focus-visible:outline-[color:var(--subject)]"
       >
         {term}
       </button>

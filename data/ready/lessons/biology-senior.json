@@ -1,0 +1,678 @@
+{
+ "id": "biology-senior",
+ "title": "Mitosis and meiosis",
+ "subject": "Biology",
+ "steps": [
+  {
+   "title": "The stages of mitosis",
+   "goal": "Put the stages of mitosis in order and say what the chromosomes do in each one"
+  },
+  {
+   "title": "Why meiosis halves the number",
+   "goal": "Explain how meiosis makes four cells with half the number of chromosomes"
+  },
+  {
+   "title": "Telling them apart",
+   "goal": "Decide from the number and kind of cells made whether a division was mitosis or meiosis"
+  }
+ ],
+ "bundles": [
+  {
+   "version": "97b0b0d8316c29de",
+   "stepId": "step-1",
+   "explore": {
+    "opening": "Watch what happens to each copied chromosome as the cell divides.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-1-explore",
+     "step": 1,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Drag every copied chromosome onto the equator, then press “Divide the cell”.",
+      "payload": {
+       "engine": "cell-division",
+       "config": {
+        "task": "mitosis",
+        "organism": "human"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      }
+     }
+    },
+    "intent": {
+     "goal": "Describe how copied chromosomes line up and separate during mitosis.",
+     "isolates": "consequence",
+     "apparatus": "scene:cell-division",
+     "why": "The interactive cell lets the student arrange the chromosomes and directly observe how their separation determines what each new cell receives."
+    },
+    "hints": [
+     "Check that every copied chromosome is touching the dashed equator.",
+     "Look for both long and short chromosomes still away from the centre before dividing."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Lining them up is metaphase, and pulling the copies apart is anaphase. Each new cell gets all $46$ chromosomes.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The stages of mitosis",
+       "body": "In **prophase** the copied chromosomes coil up and can be seen. In **metaphase** they line up across the middle of the cell. In **anaphase** the two copies, called [[sister chromatids|the two identical copies of one chromosome]], are pulled to opposite ends. In **telophase** a new nucleus forms around each set. The result is two cells with the same chromosomes as the first.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "Every chromosome has to be on the line first. Then the copies can separate evenly.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The stages of mitosis",
+       "body": "In **prophase** the copied chromosomes coil up and can be seen. In **metaphase** they line up across the middle of the cell. In **anaphase** the two copies, called [[sister chromatids|the two identical copies of one chromosome]], are pulled to opposite ends. In **telophase** a new nucleus forms around each set. The result is two cells with the same chromosomes as the first.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-helped-1",
+       "card": "concept",
+       "title": "Why they line up",
+       "body": "Each copied chromosome is held from both ends of the cell. When all of them are in the middle, one copy can go each way, so no cell is left with a chromosome missing.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-name",
+       "to": "step-1-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is what happens in the cell, in order.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-1-untried-1",
+       "card": "worked",
+       "title": "The four stages",
+       "steps": [
+        "Prophase: the copied chromosomes coil up and can be seen.",
+        "Metaphase: they line up across the middle.",
+        "Anaphase: the copies separate and move to opposite ends.",
+        "Telophase: a new nucleus forms around each set."
+       ],
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-1-name",
+       "card": "concept",
+       "title": "The stages of mitosis",
+       "body": "In **prophase** the copied chromosomes coil up and can be seen. In **metaphase** they line up across the middle of the cell. In **anaphase** the two copies, called [[sister chromatids|the two identical copies of one chromosome]], are pulled to opposite ends. In **telophase** a new nucleus forms around each set. The result is two cells with the same chromosomes as the first.",
+       "step": 1,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-explore",
+       "to": "step-1-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-1-untried-1",
+       "to": "step-1-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Now put the whole thing in order.",
+    "action": {
+     "type": "createCard",
+     "id": "step-1-practice",
+     "card": "practice",
+     "title": "Put the chromosome events in order",
+     "body": "Order the events from the start to the end of mitosis.",
+     "step": 1,
+     "position": "auto",
+     "question": {
+      "id": "s1-practice-order-q",
+      "format": "order",
+      "prompt": "Put the four chromosome events in order.",
+      "items": [
+       "Copied chromosomes coil up and become visible",
+       "Chromosomes line up across the cell’s equator",
+       "Sister chromatids separate and move to opposite poles",
+       "Two new nuclei form around the chromosome sets"
+      ],
+      "clues": [
+       {
+        "text": "Chromosomes become visible before they line up.",
+        "before": "Copied chromosomes coil up and become visible",
+        "after": "Chromosomes line up across the cell’s equator"
+       },
+       {
+        "text": "The chromatids separate before new nuclei form.",
+        "before": "Sister chromatids separate and move to opposite poles",
+        "after": "Two new nuclei form around the chromosome sets"
+       }
+      ]
+     },
+     "steps": [
+      "Prophase: copied chromosomes condense, so they become visible.",
+      "Metaphase: the chromosomes line up across the cell’s equator.",
+      "Anaphase: sister chromatids separate and move towards opposite poles.",
+      "Telophase: a new nucleus forms around each set of chromosomes."
+     ]
+    }
+   },
+   "check": {
+    "say": "Check what happens at each stage.",
+    "questions": [
+     {
+      "id": "s1-check-anaphase",
+      "format": "mcq",
+      "prompt": "What happens to the chromosomes during anaphase?",
+      "options": [
+       "Copied chromosomes coil up and become visible.",
+       "Sister chromatids separate and move to opposite poles.",
+       "Chromosomes line up across the cell’s equator.",
+       "New nuclei form around the two chromosome sets."
+      ],
+      "answer": 1,
+      "explain": "Anaphase is when the sister chromatids of each copied chromosome separate and move towards opposite poles.",
+      "optionFeedback": [
+       "This describes prophase, when chromosomes condense and become visible.",
+       "Correct: separating sister chromatids is the defining chromosome event of anaphase.",
+       "This describes metaphase, which happens before the sister chromatids separate.",
+       "This describes telophase, after the chromosome sets have reached the poles."
+      ]
+     },
+     {
+      "id": "s1-check-fill",
+      "format": "fill",
+      "prompt": "Complete the sentences about mitosis.",
+      "text": "During ___, chromosomes line up across the cell’s equator. During ___, sister chromatids separate.",
+      "tiles": [
+       "anaphase",
+       "metaphase",
+       "telophase",
+       "prophase"
+      ],
+      "answer": [
+       "metaphase",
+       "anaphase"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "54defe3189100a8b",
+   "stepId": "step-2",
+   "explore": {
+    "opening": "Watch what each finished cell receives, and whether the cells all match.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-explore",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Drag each copied chromosome left or right. Give each gamete one chromosome of each length, with different colour combinations, then press “Divide twice”.",
+      "payload": {
+       "engine": "cell-division",
+       "config": {
+        "task": "meiosis",
+        "organism": "human"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      }
+     }
+    },
+    "intent": {
+     "goal": "Explain how the two divisions of meiosis produce gametes with half the chromosome number and different genetic combinations.",
+     "isolates": "consequence",
+     "apparatus": "scene:cell-division",
+     "why": "The scene lets the student control chromosome allocation and directly observe the consequences of both divisions."
+    },
+    "hints": [
+     "Keep both chromosome lengths in mind as you move each copied chromosome.",
+     "Check what each side receives before pressing the division button again."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Each finished cell has half the original chromosome number, and the different colour combinations make the four cells genetically different.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Meiosis halves the chromosome number",
+       "body": "Meiosis uses two divisions: matching chromosomes separate first, then their copies separate. Each finished cell receives one chromosome of each length, so a human cell with $46$ chromosomes forms four cells with $23$ each. Their colour combinations can differ, making the cells genetically different; fertilisation later restores the full number.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "The halving happens when matching chromosomes separate; the second division then separates their copies.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Meiosis halves the chromosome number",
+       "body": "Meiosis uses two divisions: matching chromosomes separate first, then their copies separate. Each finished cell receives one chromosome of each length, so a human cell with $46$ chromosomes forms four cells with $23$ each. Their colour combinations can differ, making the cells genetically different; fertilisation later restores the full number.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-helped-1",
+       "card": "concept",
+       "title": "Two divisions, one halving",
+       "body": "The first division separates matching chromosomes, halving the chromosome number. The second separates the chromosome copies, so it does not halve the number again.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-name",
+       "to": "step-2-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "The completed division makes four cells, each with half the original chromosome number.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-2-untried-1",
+       "card": "concept",
+       "title": "What the finished division shows",
+       "body": "After both divisions, each of the four cells contains one chromosome of each length: $23$ in this human example rather than $46$. Different colour combinations mean the finished cells need not match one another.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-2-name",
+       "card": "concept",
+       "title": "Meiosis halves the chromosome number",
+       "body": "Meiosis uses two divisions: matching chromosomes separate first, then their copies separate. Each finished cell receives one chromosome of each length, so a human cell with $46$ chromosomes forms four cells with $23$ each. Their colour combinations can differ, making the cells genetically different; fertilisation later restores the full number.",
+       "step": 2,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-explore",
+       "to": "step-2-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-2-untried-1",
+       "to": "step-2-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Try the same two divisions with a fruit fly cell.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-2-practice",
+     "step": 2,
+     "spec": {
+      "pattern": "scene",
+      "prompt": "Drag each copied chromosome left or right. Give each gamete one chromosome of each length, with different colour combinations, then press “Divide twice”.",
+      "payload": {
+       "engine": "cell-division",
+       "config": {
+        "task": "meiosis",
+        "organism": "fruit fly"
+       }
+      },
+      "success": {
+       "kind": "scene"
+      },
+      "hints": [
+       "Keep the two long homologues apart, and do the same for the short pair.",
+       "Each pole needs one long and one short copied chromosome."
+      ],
+      "reveal": "Meiosis separates homologous chromosomes first, then sister chromatids, producing four genetically different haploid gametes."
+     }
+    },
+    "intent": {
+     "goal": "Explain how separating homologous chromosomes and then sister chromatids produces four different haploid gametes.",
+     "isolates": "consequence",
+     "apparatus": "scene:cell-division",
+     "why": "The student controls chromosome allocation and directly observes how two divisions change the number and combination of chromosomes in the gametes."
+    }
+   },
+   "check": {
+    "say": "Check what each division separates.",
+    "questions": [
+     {
+      "id": "s2-check-mcq",
+      "format": "mcq",
+      "prompt": "Which sequence explains why human gametes have 23 chromosomes instead of 46?",
+      "options": [
+       "Sister chromatids separate in one division, just as they do in mitosis.",
+       "DNA replicates again between the two divisions, restoring the chromosome number before gametes form.",
+       "Both homologues go to the same cell in meiosis I, while sister chromatids separate in meiosis II.",
+       "One chromosome from each homologous pair enters each cell in meiosis I; sister chromatids then separate in meiosis II."
+      ],
+      "answer": 3,
+      "optionFeedback": [
+       "That describes mitosis: it does not include the separation of homologous pairs or the two divisions that make four gametes.",
+       "There is no DNA replication between meiosis I and meiosis II, so the halved chromosome number is not restored.",
+       "If both homologues enter the same cell, the resulting cells do not each receive one chromosome from every homologous pair.",
+       "Correct. Separating homologous pairs halves the chromosome number, and the second division separates the sister chromatids."
+      ]
+     },
+     {
+      "id": "s2-check-order",
+      "format": "order",
+      "prompt": "Put these events of meiosis in order.",
+      "items": [
+       "Homologous chromosomes separate.",
+       "The cell divides into two cells.",
+       "Sister chromatids separate.",
+       "The two cells divide again, making four gametes."
+      ],
+      "clues": [
+       {
+        "text": "Homologous chromosomes separate before sister chromatids.",
+        "before": "Homologous chromosomes separate.",
+        "after": "Sister chromatids separate."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "version": "cd2cb5f6fea9a380",
+   "stepId": "step-3",
+   "explore": {
+    "opening": "Look at two things: how many cells there are, and whether they are the same.",
+    "action": {
+     "type": "createActivity",
+     "id": "step-3-explore",
+     "step": 3,
+     "spec": {
+      "pattern": "sort",
+      "prompt": "Was it mitosis or meiosis? Drag each clue.",
+      "payload": {
+       "bins": [
+        {
+         "id": "mitosis",
+         "label": "Mitosis"
+        },
+        {
+         "id": "meiosis",
+         "label": "Meiosis"
+        }
+       ],
+       "items": [
+        {
+         "id": "i1",
+         "label": "Two cells are made",
+         "binId": "mitosis"
+        },
+        {
+         "id": "i2",
+         "label": "Four cells are made",
+         "binId": "meiosis"
+        },
+        {
+         "id": "i3",
+         "label": "The new cells are genetically identical",
+         "binId": "mitosis"
+        },
+        {
+         "id": "i4",
+         "label": "The new cells are genetically different",
+         "binId": "meiosis"
+        },
+        {
+         "id": "i5",
+         "label": "46 chromosomes become 23",
+         "binId": "meiosis"
+        },
+        {
+         "id": "i6",
+         "label": "A cut in the skin heals",
+         "binId": "mitosis"
+        }
+       ]
+      },
+      "success": {
+       "kind": "binAssignment",
+       "assign": {
+        "i1": "mitosis",
+        "i2": "meiosis",
+        "i3": "mitosis",
+        "i4": "meiosis",
+        "i5": "meiosis",
+        "i6": "mitosis"
+       }
+      },
+      "hints": [
+       "Think of what each division is for: growth and repair, or making sperm and egg cells.",
+       "Meiosis divides twice, so it makes more cells, with half the chromosomes."
+      ],
+      "reveal": "Mitosis makes two identical cells with the full number of chromosomes, for growth and repair. Meiosis makes four different cells with half the number, for sperm and egg cells."
+     }
+    },
+    "intent": {
+     "goal": "Decide from the cells made whether a division was mitosis or meiosis.",
+     "isolates": "category",
+     "apparatus": "sort",
+     "why": "Each clue belongs to exactly one kind of division, so the student has to choose from the evidence."
+    },
+    "hints": [
+     "Think of what each division is for: growth and repair, or making sperm and egg cells.",
+     "Meiosis divides twice, so it makes more cells, with half the chromosomes."
+    ]
+   },
+   "name": {
+    "solved": {
+     "say": "Two identical cells mean mitosis. Four different cells with half the chromosomes mean meiosis.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Mitosis or meiosis?",
+       "body": "Count the cells and compare them. **Mitosis** makes two identical [[diploid|with two chromosomes of each kind]] cells, for growth and repair. **Meiosis** makes four different [[haploid|with one chromosome of each kind]] cells, which become sperm or egg cells. In humans, diploid cells have $46$ chromosomes and haploid cells have $23$.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      }
+     ]
+    },
+    "helped": {
+     "say": "Count the divisions. Mitosis divides once and meiosis divides twice.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Mitosis or meiosis?",
+       "body": "Count the cells and compare them. **Mitosis** makes two identical [[diploid|with two chromosomes of each kind]] cells, for growth and repair. **Meiosis** makes four different [[haploid|with one chromosome of each kind]] cells, which become sperm or egg cells. In humans, diploid cells have $46$ chromosomes and haploid cells have $23$.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-helped-1",
+       "card": "concept",
+       "title": "Why the numbers differ",
+       "body": "Before both kinds of division, the chromosomes are copied once. Mitosis then divides once, so each cell keeps the full number. Meiosis divides twice, so the number is halved.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-name"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-name",
+       "to": "step-3-helped-1"
+      }
+     ]
+    },
+    "untried": {
+     "say": "Here is how the clues sort out.",
+     "actions": [
+      {
+       "type": "createCard",
+       "id": "step-3-untried-1",
+       "card": "concept",
+       "title": "The clues, sorted",
+       "body": "**Mitosis:** two cells, genetically identical, used when a cut heals. **Meiosis:** four cells, genetically different, with $46$ chromosomes becoming $23$.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "createCard",
+       "id": "step-3-name",
+       "card": "concept",
+       "title": "Mitosis or meiosis?",
+       "body": "Count the cells and compare them. **Mitosis** makes two identical [[diploid|with two chromosomes of each kind]] cells, for growth and repair. **Meiosis** makes four different [[haploid|with one chromosome of each kind]] cells, which become sperm or egg cells. In humans, diploid cells have $46$ chromosomes and haploid cells have $23$.",
+       "step": 3,
+       "position": "auto"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-explore",
+       "to": "step-3-untried-1"
+      },
+      {
+       "type": "connect",
+       "from": "step-3-untried-1",
+       "to": "step-3-name"
+      }
+     ]
+    }
+   },
+   "practice": {
+    "say": "Use the clues on a new animal.",
+    "action": {
+     "type": "createCard",
+     "id": "step-3-practice",
+     "card": "practice",
+     "title": "A dog cell",
+     "step": 3,
+     "position": "auto",
+     "body": "A dog cell has $78$ chromosomes. It divides, and each of the new cells has $39$ chromosomes.",
+     "question": {
+      "id": "s3-practice-q",
+      "format": "mcq",
+      "prompt": "Which division was it, and how many cells were made?",
+      "options": [
+       "Meiosis, two cells",
+       "Meiosis, four cells",
+       "Mitosis, two cells",
+       "Mitosis, four cells"
+      ],
+      "answer": 1,
+      "explain": "$39$ is half of $78$, so it was meiosis, which makes four cells.",
+      "optionFeedback": [
+       "The division is right, but meiosis divides twice, so there are four cells.",
+       "Yes. The number was halved, so it was meiosis.",
+       "After mitosis each cell would still have $78$ chromosomes.",
+       "Mitosis makes two cells, and each would still have $78$ chromosomes."
+      ]
+     },
+     "answer": "Meiosis, four cells",
+     "rubric": "$39$ is half of $78$, so it was meiosis, which makes four cells.",
+     "steps": [
+      "Compare the numbers: $39$ is half of $78$.",
+      "Only meiosis halves the number of chromosomes.",
+      "Meiosis divides twice, so it makes four cells."
+     ]
+    }
+   },
+   "check": {
+    "say": "Use cell number and genetic similarity.",
+    "questions": [
+     {
+      "id": "s3-check-q1",
+      "format": "mcq",
+      "prompt": "A human skin cell divides once. It produces two cells, each with 46 chromosomes and the same genetic information as the original cell. Which division occurred?",
+      "options": [
+       "Mitosis — it produces two genetically identical diploid cells.",
+       "Meiosis — it produces two genetically identical diploid cells.",
+       "Mitosis — it produces four genetically different haploid cells.",
+       "Meiosis — it produces four genetically different haploid cells."
+      ],
+      "answer": 0,
+      "explain": "Maintaining the chromosome number and producing two genetically identical cells are identifying features of mitosis.",
+      "optionFeedback": [
+       "Correct: the chromosome number is maintained and the two daughter cells are genetically identical.",
+       "Meiosis produces four genetically different haploid cells, not two identical diploid cells.",
+       "This describes the products of meiosis but gives them the wrong division name.",
+       "This describes meiosis correctly, but it does not match the two identical diploid cells observed."
+      ]
+     },
+     {
+      "id": "s3-check-q2",
+      "format": "fill",
+      "prompt": "Complete the identification rule.",
+      "text": "To identify the division, check the ___ of cells made and whether they are genetically ___ or different.",
+      "tiles": [
+       "identical",
+       "number",
+       "shape",
+       "colour"
+      ],
+      "answer": [
+       "number",
+       "identical"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

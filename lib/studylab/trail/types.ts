@@ -53,6 +53,8 @@ export interface TrailLayoutInput {
   speaker: boolean
   /** How tall her strip is, from what she is saying now. Default SPEAKER_H. */
   speakerH?: number
+  /** On a short screen she stands beside the focus card, so the card has the whole height. */
+  beside?: boolean
   /** How tall the focus card can be and still be on screen, when that is known. */
   focusRoom?: number
   /** A finished card opened again, over the plot in view. Its own slot stays empty. */
@@ -101,7 +103,8 @@ export interface TrailWorld {
   tiles: Tile[]
   links: { from: Point; to: Point }[]
   cards: Record<string, CardPlace>
-  speaker: { kana: Point; bubble: Rect; frame: Rect } | null
+  /** `under`: her words are below her, not to her right. */
+  speaker: { kana: Point; bubble: Rect; frame: Rect; under?: boolean } | null
 }
 
 /** A learner's question the tutor answered with new cards: a detour, on the Trail. */

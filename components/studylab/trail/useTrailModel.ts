@@ -86,8 +86,8 @@ function readMemory(spaceId: string | undefined): string | null {
 /** "Did that clear it up?" stands a little taller than the one button it replaces. */
 const DETOUR_DOCK_EXTRA = 24
 
-export function useTrailModel(props: LessonStageProps, view: { focusWidth: number; speaker: boolean; focusRoom?: number } = { focusWidth: FOCUS_W, speaker: true }): TrailModel {
-  const { focusWidth, speaker, focusRoom } = view
+export function useTrailModel(props: LessonStageProps, view: { focusWidth: number; speaker: boolean; focusRoom?: number; beside?: boolean } = { focusWidth: FOCUS_W, speaker: true }): TrailModel {
+  const { focusWidth, speaker, focusRoom, beside } = view
   const { board, focus, chat, onFocus, trail } = props
   const { nodes, run } = board
   const spaceId = trail?.spaceId
@@ -262,7 +262,7 @@ export function useTrailModel(props: LessonStageProps, view: { focusWidth: numbe
   // Her strip fits what she is saying, and small changes are not worth moving a card for.
   const [speechH, setSpeechH] = useState(0)
   const setSpeechHeight = useCallback((height: number) => setSpeechH((prev) => (Math.abs(prev - height) < 4 ? prev : height)), [])
-  const speakerH = Math.max(KANA_TALL, speechH)
+  const speakerH = beside ? speechH : Math.max(KANA_TALL, speechH)
 
   // A card that has gone (a regenerated one) cannot stay open.
   const reopenedId = lookBack?.id ?? null
@@ -280,11 +280,12 @@ export function useTrailModel(props: LessonStageProps, view: { focusWidth: numbe
         focusWidth,
         speaker,
         speakerH,
+        beside,
         // The ribbon over a detour or a look back takes its share of the room.
         focusRoom: focusRoom === undefined ? undefined : focusRoom - (memory.open || reopenedId ? RIBBON_ROOM + DETOUR_DOCK_EXTRA : 0),
         reopened: reopenedId && reopenedAt && !reopenedGone ? { id: reopenedId, natural: sizes[reopenedId] ?? blockSize(reopenedType ?? ''), at: reopenedAt } : null,
       }),
-    [placement, focusWidth, speaker, speakerH, focusRoom, memory.open, reopenedId, reopenedAt, reopenedGone, reopenedType, sizes],
+    [placement, focusWidth, speaker, speakerH, beside, focusRoom, memory.open, reopenedId, reopenedAt, reopenedGone, reopenedType, sizes],
   )
   // A new focus is measured before anything moves (see heldWorld). A card that
   // never reports a size is not waited for long.

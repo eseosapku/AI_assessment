@@ -1,0 +1,193 @@
+{
+ "id": "computing-s3",
+ "grade": 9,
+ "subject": "ICT",
+ "title": "Charts in spreadsheets",
+ "textbook_id": 115,
+ "topic_ids": [
+  1227
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 6002,
+   "topic_id": 1227,
+   "topic_label": "Format cell data as a table",
+   "id": 1,
+   "question": "What should you do first to make a chart from data in a spreadsheet?",
+   "options": [
+    "Select the cells with the data",
+    "Type a title for the chart",
+    "Choose the colours of the bars",
+    "Print the worksheet"
+   ],
+   "correct_answer": 0,
+   "explanation": "The program needs to know which data to draw, so select the cells first and then insert the chart. The title and the colours are added after the chart has been made.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1227,
+   "topic_label": "Charts and Objects in Spreadsheets",
+   "id": 2,
+   "question": "Which chart is best for showing how the temperature changes from January to December?",
+   "options": [
+    "Pie chart",
+    "Scatter chart",
+    "Line chart",
+    "Doughnut chart"
+   ],
+   "correct_answer": 2,
+   "explanation": "A line chart joins the values in time order, so you can see them rise and fall. Pie and doughnut charts show the parts of one total. A scatter chart shows how two sets of numbers are related.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1227,
+   "topic_label": "Charts and Objects in Spreadsheets",
+   "id": 3,
+   "question": "A school wants to show what share of its money goes to food, books and transport. Which chart is best?",
+   "options": [
+    "Area chart of each month",
+    "Pie chart",
+    "Scatter chart",
+    "Line chart"
+   ],
+   "correct_answer": 1,
+   "explanation": "A pie chart shows how one total is divided into parts, and each slice is a share of the whole. A line chart is for changes over time.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1227,
+   "topic_label": "Charts and Objects in Spreadsheets",
+   "id": 4,
+   "question": "Look at the chart. Which sauce was eaten by the most learners?",
+   "options": [
+    "Cow peas",
+    "Beans",
+    "Pork",
+    "Meat"
+   ],
+   "correct_answer": 1,
+   "explanation": "Find the tallest bar and read the name under it. Beans reaches about 115 on the scale. Meat comes next with about 95.",
+   "image_url": "/textbook-images/rwanda/115/page88-embedded-1.png",
+   "image_alt": "A column chart titled \"Different Sauces Consumed by Learners\" with the y-axis \"Number of learners\" from 0 to 140 in steps of 20 and the x-axis titled \"Sauces\". Bars read roughly: Meat 95, Chicken 65, Fish 78, Pork 83, Beans 115, Cow Peas 75. Red annotations label the Chart Title, Gridline, Data Series, Plot Area, Legend (\"Number of learners\"), Category axis (X-axis), Tick Mark and X-Axis title. Printed on it: Different Sauces Consumed by Learners | Chart Title | Data Series | Gridline | Plot Area | Legend | 140 | 120 | 100 | 80 | 60 | 40 | 20 | 0 | Number of learners | Meat | Chicken | Fish | ",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6002,
+   "topic_id": 1227,
+   "topic_label": "Format cell data as a table",
+   "id": 5,
+   "question": "Look at the chart. About how many learners chose Irish potatoes?",
+   "options": [
+    "About 115",
+    "About 58",
+    "About 77",
+    "About 45"
+   ],
+   "correct_answer": 2,
+   "explanation": "The bar for Irish potatoes ends just below the line for 80, at about 77. Cassava is at about 58, rice at about 115 and sweet potatoes at about 45.",
+   "image_url": "/textbook-images/rwanda/115/page92-embedded-1.jpeg",
+   "image_alt": "A column chart titled \"Column Chart showing learners' favorite foods\". The x-axis is \"Favourite Food\" and the y-axis is \"No. of Leaners\", scaled 0 to 140 in steps of 20. Approximate bar values are Posho 75, Sweet potatoes 45, Cassava 58, Irish Potatoes 77, Rice 115, Bananas 65. A legend reads \"No. of Leaners\". Printed on it: Column Chart showing learners' favorite foods | 140 | 120 | 100 | 80 | 60 | 40 | 20 | 0 | No. of Leaners | Posho | Sweet potatoes | Cassava | Irish Potatoes | Rice | Bananas | Favourite Food | No. of Leaners.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6002,
+   "topic_id": 1227,
+   "topic_label": "Format cell data as a table",
+   "id": 6,
+   "question": "What is the job of the legend in a chart?",
+   "options": [
+    "To show the scale of the numbers",
+    "To list the exact value of each bar",
+    "To give the chart its name",
+    "To say what each colour stands for"
+   ],
+   "correct_answer": 3,
+   "explanation": "The legend, or key, matches each colour with a set of data. The title gives the name, the vertical axis shows the scale and data labels show exact values.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1227,
+   "topic_label": "Charts and Objects in Spreadsheets",
+   "id": 7,
+   "question": "You want the exact number to appear above each bar. What should you add?",
+   "options": [
+    "Gridlines",
+    "Axis titles",
+    "A legend",
+    "Data labels"
+   ],
+   "correct_answer": 3,
+   "explanation": "Data labels write each value next to its bar. Gridlines only help you to estimate the value. Axis titles say what each axis measures.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1227,
+   "topic_label": "Charts and Objects in Spreadsheets",
+   "id": 8,
+   "question": "A chart uses the cells A1:B6. You change a number in B4. What happens to the chart?",
+   "options": [
+    "It changes at once to match",
+    "It must be drawn again by hand",
+    "It disappears from the sheet",
+    "It stays the same until you save"
+   ],
+   "correct_answer": 0,
+   "explanation": "A chart is linked to its cells, so it is redrawn when a value changes. You do not need to save the file or make the chart again.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6001,
+   "topic_id": 1227,
+   "topic_label": "Formatting chart",
+   "id": 9,
+   "question": "A chart uses the cells A1:B6. You add a new row of data in A7:B7, but it does not appear. What should you do?",
+   "options": [
+    "Change it to a different type of chart",
+    "Change the chart's data range to A1:B7",
+    "Make the chart taller by dragging it",
+    "Move the new row to another sheet"
+   ],
+   "correct_answer": 1,
+   "explanation": "The chart draws only the cells in its data range. Extend the range to row 7 and the new row appears. The size and the type of the chart do not change which cells it reads.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1227,
+   "topic_label": "Charts and Objects in Spreadsheets",
+   "id": 10,
+   "question": "Look at the chart. What type of chart is it?",
+   "options": [
+    "Scatter chart",
+    "Pie chart",
+    "Line chart",
+    "Column chart"
+   ],
+   "correct_answer": 0,
+   "explanation": "Each value is a separate dot placed by its position on both axes, and the dots are not joined. That is a scatter chart. In a line chart the points are joined with lines.",
+   "image_url": "/textbook-images/rwanda/115/page135-embedded-0.jpeg",
+   "image_alt": "A scatter chart titled \"Chart Title\" with x-axis from 0 to 12 in steps of 2 and y-axis from 0 to 120 in steps of 20. Two series are plotted at x = 1 to 10: ICT Marks (blue) and English (orange). Approximate blue values: 75, 93, 85, 67, 33, 56, 31, 54, 87, 78. Approximate orange values: 98, 55, 76, 83, 42, 61, 54, 84, 45, 74. The legend below shows ICT Marks in blue and English in orange. Printed on it: Chart Title | 120 | 100 | 80 | 60 | 40 | 20 | 0 | 0 | 2 | 4 | 6 | 8 | 10 | 12 | ICT Marks | English.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

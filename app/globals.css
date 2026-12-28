@@ -450,8 +450,8 @@
   outline-offset: 2px;
 }
 .ss-trail-scrolls[data-more] {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
 }
 /* Every card as wide as the focus allows: at its 300 px a nine-step card was a tower. */
 .ss-trail-card .w-\[300px\],
@@ -718,6 +718,33 @@
 }
 .ss-trail-phone .ss-trail-go {
   padding: 0 12px;
+}
+/* Reading on a phone: a headline and margins its size, the two answers on one row,
+   and a worked example narrow enough to be drawn large. */
+.ss-trail-phone .ss-trail-chips {
+  flex-wrap: nowrap;
+}
+.ss-trail-phone .ss-trail-chips:has(> :nth-child(3)) {
+  flex-wrap: wrap;
+}
+.ss-trail-phone .ss-trail-chip {
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.ss-trail-phone .ss-trail-concept {
+  padding: 20px 20px 12px;
+}
+.ss-trail-phone .ss-trail-concept-statement {
+  font-size: 23px;
+}
+.ss-trail-phone .ss-trail-concept-more {
+  margin-top: 10px;
+  font-size: 17px;
+}
+.ss-trail-phone .ss-trail-worked > * {
+  width: 300px;
 }
 
 .ss-trail .ss-trail-band-ask {
@@ -1317,6 +1344,17 @@
   border-left: 1px solid var(--ss-line);
   border-bottom: 1px solid var(--ss-line);
   background: var(--ss-panel);
+}
+.ss-trail-speech-under {
+  padding: 14px 0 0;
+}
+.ss-trail-speech-under .ss-trail-bubble {
+  font-size: 19px;
+}
+.ss-trail-speech-under .ss-trail-bubble::before {
+  left: 60px;
+  top: -9px;
+  transform: rotate(135deg);
 }
 .ss-trail-bubble-working {
   color: var(--ss-slate);

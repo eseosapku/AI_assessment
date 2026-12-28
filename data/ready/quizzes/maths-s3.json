@@ -1,0 +1,188 @@
+{
+ "id": "maths-s3",
+ "grade": 9,
+ "subject": "Mathematics",
+ "title": "Number bases",
+ "textbook_id": 129,
+ "topic_ids": [
+  1347
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 7209,
+   "topic_id": 1347,
+   "topic_label": "Change of base",
+   "id": 1,
+   "question": "Calculate the base-ten value of $243_5$ by using the place values of base five.",
+   "options": [
+    "$73$",
+    "$33$",
+    "$53$",
+    "$243$"
+   ],
+   "correct_answer": 0,
+   "explanation": "In base five, the place values from the right are $1$, $5$, and $25$. Therefore, $243_5=(2\\times25)+(4\\times5)+(3\\times1)=50+20+3=73$. Thus, $73$ is the base-ten value. Choosing $243$ means reading the base-five digits as though they were ordinary base-ten digits and ignoring the change in place values. Choosing $53$ keeps the contribution $2\\times25=50$ and the final digit $3$, but omits the middle contribution $4\\times5=20$. Choosing $33$ comes from using $5$ for both nonzero place values, giving $2\\times5+4\\times5+3=33$. Always multiply each digit by its correct power of the base before adding the products.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1347,
+   "topic_label": "Number Bases",
+   "id": 2,
+   "question": "Convert $47$ from base ten to base two.",
+   "options": [
+    "$111101_2$",
+    "$101111_2$",
+    "$101110_2$",
+    "$10111_2$"
+   ],
+   "correct_answer": 1,
+   "explanation": "Divide by $2$ again and again and keep the remainders: $47, 23, 11, 5, 2, 1$ give remainders $1, 1, 1, 1, 0, 1$. Read them from the last to the first: $101111_2$. Check: $32+8+4+2+1 = 47$. The answer $111101_2$ reads the remainders in the wrong direction and is $61$. The answers $101110_2$ and $10111_2$ are $46$ and $23$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1347,
+   "topic_label": "Number Bases",
+   "id": 3,
+   "question": "Calculate the binary sum $1011_2+110_2$.",
+   "options": [
+    "$1121_2$",
+    "$10001_2$",
+    "$10000_2$",
+    "$1111_2$"
+   ],
+   "correct_answer": 1,
+   "explanation": "Align the numerals as $1011+0110$. In the units column, $1+0=1$. In the twos column, $1+1=10_2$, so write $0$ and carry $1$. The fours column gives $0+1+1=10_2$, so write $0$ and carry $1$. The eights column gives $1+0+1=10_2$, producing $10001_2$. This equals $17$, as expected from $11+6$. Choosing $1111_2$ adds corresponding digits without processing the carries and gives only $15$. Choosing $1121_2$ treats binary addition like ordinary digit-by-digit decimal addition and even leaves the invalid binary digit $2$. Choosing $10000_2$ loses the final unit and represents $16$, one less than the required sum.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7215,
+   "topic_id": 1347,
+   "topic_label": "The binary system (base two)",
+   "id": 4,
+   "question": "Use binary place-value shifts to calculate $101_2\\times11_2$.",
+   "options": [
+    "$1010_2$",
+    "$111_2$",
+    "$1101_2$",
+    "$1111_2$"
+   ],
+   "correct_answer": 3,
+   "explanation": "Since $11_2$ has a units digit and a twos digit, form two partial products. Multiplying by the units digit gives $101_2$. Multiplying by the twos digit gives the shifted product $1010_2$. Add them: $101_2+1010_2=1111_2$. The check in base ten is $5\\times3=15$, and $1111_2=8+4+2+1=15$. Choosing $1010_2$ includes only the shifted partial product, which is equivalent to multiplying $101_2$ by $10_2$, not by $11_2$. Choosing $1101_2$ gives $13$ and results from a carrying error when the partial products are added. Choosing $111_2$ gives $7$ and comes from combining columns without preserving their place-value shifts.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7215,
+   "topic_id": 1347,
+   "topic_label": "The binary system (base two)",
+   "id": 5,
+   "question": "Convert $57_8$ directly to base two by replacing each octal digit with its three-digit binary equivalent.",
+   "options": [
+    "$101111_2$",
+    "$100111_2$",
+    "$10111_2$",
+    "$111101_2$"
+   ],
+   "correct_answer": 0,
+   "explanation": "Each octal digit represents exactly three binary digits because $8=2^3$. Replace $5$ with $101$ and $7$ with $111$. Joining the groups gives $101\\ 111$, so $57_8=101111_2$. As a check, $57_8=5\\times8+7=47$, and $32+8+4+2+1=47$. Choosing $111101_2$ reverses the order of the two octal digits, effectively converting $75_8$ instead. Choosing $100111_2$ uses $100$ for the first digit, which represents $4$ rather than $5$. Choosing $10111_2$ drops a digit from the second three-bit group and represents only $23$. Keep every group at three digits, except that leading zeros on the complete numeral may be removed.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1347,
+   "topic_label": "Number Bases",
+   "id": 6,
+   "question": "Convert $28$ from base ten to base three.",
+   "options": [
+    "$1011_3$",
+    "$1100_3$",
+    "$1001_3$",
+    "$101_3$"
+   ],
+   "correct_answer": 2,
+   "explanation": "The place values in base three are $1, 3, 9, 27$. Since $28 = 27 + 1$, you need one $27$, no $9$, no $3$ and one $1$: $1001_3$. The answer $1011_3$ is $27+3+1 = 31$, $1100_3$ is $27+9 = 36$ and $101_3$ is $9+1 = 10$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7216,
+   "topic_id": 1347,
+   "topic_label": "Base twelve (Duodecimal system)",
+   "id": 7,
+   "question": "In base twelve, the letter $A$ stands for $10$ and $B$ stands for $11$. What is the value of the digit $A$ in $8A3_{12}$?",
+   "options": [
+    "$100$",
+    "$120$",
+    "$12$",
+    "$10$"
+   ],
+   "correct_answer": 1,
+   "explanation": "From the right, the place values in base twelve are $1$, $12$ and $144$. The digit $A$ is in the twelves place, so its value is $10 \\times 12 = 120$. The answer $10$ is the digit itself, $12$ is only the place value, and $100$ treats the number as if it were in base ten.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 7216,
+   "topic_id": 1347,
+   "topic_label": "Base twelve (Duodecimal system)",
+   "id": 8,
+   "question": "In base twelve, $A = 10$ and $B = 11$. Convert $107$ from base ten to base twelve.",
+   "options": [
+    "$811_{12}$",
+    "$B8_{12}$",
+    "$8B_{12}$",
+    "$8A_{12}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "$107 \\div 12 = 8$ remainder $11$. The remainder $11$ is written as the single digit $B$, so the answer is $8B_{12}$. The answer $B8_{12}$ swaps the digits. The answer $8A_{12}$ is $96 + 10 = 106$. The answer $811_{12}$ writes $11$ as two digits, which makes a different number.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1347,
+   "topic_label": "Number Bases",
+   "id": 9,
+   "question": "Calculate $32_5\\times4_5$, giving the product in base five.",
+   "options": [
+    "$234_5$",
+    "$128_5$",
+    "$223_5$",
+    "$233_5$"
+   ],
+   "correct_answer": 3,
+   "explanation": "Multiply the units first: $2\\times4=8=13_5$, so write $3$ and carry $1$. Next, $3\\times4+1=13=23_5$. Writing these digits gives $233_5$. Check in base ten: $32_5=17$, so $17\\times4=68$, while $233_5=2(25)+3(5)+3=68$. The answer $128_5$ comes from writing $12$ and $8$ without converting them into base-five digits; it also contains the invalid base-five digit $8$. The answer $223_5$ equals $63$ and results from omitting the carry of $1$ from the units multiplication. The answer $234_5$ equals $69$ and comes from adding an extra unit after obtaining the correct product.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 1347,
+   "topic_label": "Number Bases",
+   "id": 10,
+   "question": "The numeral $121_n$ represents $49_{10}$. Solve for the base $n$.",
+   "options": [
+    "$48$",
+    "$7$",
+    "$6$",
+    "$5$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Expand the numeral using powers of $n$: $121_n=n^2+2n+1$. Since its value is $49$, write $n^2+2n+1=49$. The left side factorises as $(n+1)^2$, so $(n+1)^2=49$. Because a number base is positive, $n+1=7$, giving $n=6$. Check: $121_6=36+12+1=49$. Choosing $5$ gives $121_5=25+10+1=36$, so it does not satisfy the equation. Choosing $7$ makes $n+1=8$ and gives $121_7=64$, an off-by-one error after taking the square root. Choosing $48$ comes from setting $n+1=49$ without taking the square root of $(n+1)^2$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

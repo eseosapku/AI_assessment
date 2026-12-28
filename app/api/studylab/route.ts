@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { isMissingTable, pgErrorMessage } from '@/lib/pg-errors'
 import { jsonbParam } from '@/lib/pg-json'
+import { loadReadyLesson, readySteps } from '@/lib/ready/content'
+import { policyFor } from '@/lib/studylab/lessonPolicy'
+import { emptyRun, proposePlan, stepPaced } from '@/lib/studylab/lessonRun'
 import { assertSubscriptionAccess, subscriptionPaywallBody } from '@/lib/subscription-server'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -56,16 +59,22 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const userId = String(body?.user_id ?? '').trim()
-    const title = String(body?.title ?? '').trim()
-    const subject = String(body?.subject ?? '').trim() || null
+    // One of the ready-made lessons: its title, subject and steps are the file's, never the request's.
+    const ready = body?.ready ? await loadReadyLesson(String(body.ready)) : null
+    if (body?.ready && !ready) {
+      return NextResponse.json({ error: 'That lesson isn’t there any more. Pick another.' }, { status: 404 })
+    }
+    const title = ready ? ready.title : String(body?.title ?? '').trim()
+    const subject = ready ? ready.subject : String(body?.subject ?? '').trim() || null
     // Every origin the policy knows about. 'homework' was missing, so the
     // homework modal's spaces were all stored as 'scratch' — which meant the
     // homework policy had never applied to anything, and the branch that hands
     // a photo to the lesson had never once run. A LearnSpace opened from a
     // homework photo was, in the database, indistinguishable from one somebody
     // typed a topic into.
-    const origin =
-      body?.origin === 'gap' ? 'gap' : body?.origin === 'homework' ? 'homework' : 'scratch'
+    const origin = ready
+      ? 'scratch'
+      : body?.origin === 'gap' ? 'gap' : body?.origin === 'homework' ? 'homework' : body?.origin === 'document' ? 'document' : 'scratch'
 
     if (!userId || !UUID_RE.test(userId)) {
       return NextResponse.json({ error: 'A valid user_id is required' }, { status: 400 })
@@ -74,7 +83,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A topic/title is required' }, { status: 400 })
     }
 
-    const gate = await assertSubscriptionAccess(userId, 'study')
+    // A lesson from their own notes has to point at a part of a file that is theirs.
+    const documentId = String(body?.document_id ?? '').trim()
+    const documentSection = String(body?.document_section ?? '').trim()
+    if (origin === 'document') {
+      if (!UUID_RE.test(documentId) || !/^p\d{1,3}$/.test(documentSection)) {
+        return NextResponse.json({ error: 'Pick a part of your notes to learn.' }, { status: 400 })
+      }
+      const { rows } = await db.query('SELECT sections FROM study_documents WHERE id = $1 AND user_id = $2', [documentId, userId])
+      const sections = Array.isArray(rows[0]?.sections) ? (rows[0].sections as { id?: unknown }[]) : []
+      if (!sections.some((s) => s?.id === documentSection)) {
+        return NextResponse.json({ error: 'Those notes are not there any more. Add them again to carry on.' }, { status: 404 })
+      }
+    }
+
+    const gate = await assertSubscriptionAccess(userId, ready ? 'ready' : 'study')
     if (!gate.allowed) {
       return NextResponse.json(subscriptionPaywallBody(gate), { status: 402 })
     }
@@ -108,6 +131,16 @@ export async function POST(request: NextRequest) {
       values.push('montessori')
     }
 
+    if (ready) {
+      const planned = proposePlan(stepPaced(emptyRun(policyFor('scratch'))), readySteps(ready))
+      if (!planned.ok) throw new Error(`Ready lesson ${ready.id} has no plan`)
+      columns.push('lesson_run')
+      values.push(jsonbParam({ ...planned.run, ready: ready.id, programming: false }))
+    }
+    if (origin === 'document') {
+      columns.push('document_id', 'document_section')
+      values.push(documentId, documentSection)
+    }
     if (Number.isFinite(Number(body?.textbook_id))) {
       columns.push('textbook_id')
       values.push(Number(body.textbook_id))
@@ -121,7 +154,7 @@ export async function POST(request: NextRequest) {
       values.push(Number(body.subtopic_id))
     }
 
-    const jsonColumns = new Set(['canvas_state'])
+    const jsonColumns = new Set(['canvas_state', 'lesson_run'])
     const placeholders = columns
       .map((col, i) => (jsonColumns.has(col) ? `$${i + 1}::jsonb` : `$${i + 1}`))
       .join(', ')

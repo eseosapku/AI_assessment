@@ -1,7 +1,7 @@
 // lib/studylab/trail/opening.ts
 import type { ChatMessage, ChatPlan } from '../types'
 import type { Insets } from './camera'
-import { PAD } from './layout'
+import { KANA_TALL, PAD } from './layout'
 import type { Point, Rect, TrailWorld } from './types'
 
 /**
@@ -31,8 +31,7 @@ export function planFrom(messages: ChatMessage[]): ChatPlan | null {
 }
 
 export const KANA_W = 150
-/** How much room she takes standing up, at that width. */
-export const KANA_TALL = 176
+export { KANA_TALL }
 /** Kana and her question stand in this much of the screen, above the button, while the whole board is in view. */
 const OPENING_BAND = 150
 

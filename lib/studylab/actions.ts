@@ -125,8 +125,10 @@ export function titleExists(nodes: StudyNode[], title: string): boolean {
 // Find an existing, visible activity or material node whose prompt (trimmed,
 // case-insensitive) matches. Retries re-emit the same prompt under either
 // createActivity or build_material; matching only one type left a second node
-// on the board.
-function findByMaterialPrompt(nodes: StudyNode[], prompt: string): StudyNode | undefined {
+// on the board. Two activities worded alike but holding different work (the
+// practice after an activity the learner skipped: the same instruction, a new
+// line to read) are not duplicates: dropping the second put the skipped one back.
+function findByMaterialPrompt(nodes: StudyNode[], prompt: string, payload?: unknown): StudyNode | undefined {
   const p = prompt.trim().toLowerCase()
   return nodes.find((n) => {
     if (n.hidden) return false
@@ -138,6 +140,7 @@ function findByMaterialPrompt(nodes: StudyNode[], prompt: string): StudyNode | u
       return (n.data.materialSpec?.prompt ?? '').trim().toLowerCase() === p
     }
     if (n.type === 'activity') {
+      if (payload !== undefined && JSON.stringify(n.data.spec?.payload) !== JSON.stringify(payload)) return false
       return (n.data.spec?.prompt ?? '').trim().toLowerCase() === p
     }
     return false
@@ -268,7 +271,7 @@ export function applyActions(state: CanvasState, actions: TutorAction[]): ApplyR
         // A duplicate turn must not leave two identical materials on the board.
         // Zoom to the existing one instead of producing a blank turn, so "see
         // the activity" still lands.
-        const dupe = findByMaterialPrompt(nodes, action.spec.prompt)
+        const dupe = findByMaterialPrompt(nodes, action.spec.prompt, action.spec.payload)
         if (dupe) {
           effects.push({ kind: 'zoom', target: 'node', nodeId: dupe.id })
           break

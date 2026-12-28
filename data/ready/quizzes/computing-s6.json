@@ -1,0 +1,193 @@
+{
+ "id": "computing-s6",
+ "grade": 12,
+ "subject": "Computer Science",
+ "title": "Computer security",
+ "textbook_id": 61,
+ "topic_ids": [
+  679
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 2810,
+   "topic_id": 679,
+   "topic_label": "Why computer security?",
+   "id": 1,
+   "question": "Which of these is the strongest password?",
+   "options": [
+    "password123",
+    "12345678",
+    "kigali",
+    "T7!rain-Goat_92"
+   ],
+   "correct_answer": 3,
+   "explanation": "A strong password is long and mixes letters, numbers and symbols in a way that is hard to guess. Common words, place names and simple number patterns are the first things an attacker tries.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 679,
+   "topic_label": "Computer Security",
+   "id": 2,
+   "question": "You get an email saying you have won a phone, with a link asking for your password. What is this?",
+   "options": [
+    "A firewall",
+    "Encryption",
+    "Phishing",
+    "A software update"
+   ],
+   "correct_answer": 2,
+   "explanation": "Phishing messages pretend to be real to trick you into giving away your details. Do not click the link: report the message and delete it. Firewalls and encryption protect you.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2813,
+   "topic_id": 679,
+   "topic_label": "Sources of virus and other attacks",
+   "id": 3,
+   "question": "What does a firewall do?",
+   "options": [
+    "Blocks network traffic that is not allowed",
+    "Makes weak passwords stronger",
+    "Makes copies of important files",
+    "Removes dust and heat from the computer"
+   ],
+   "correct_answer": 0,
+   "explanation": "A firewall checks the data going in and out of a network and blocks what breaks its rules. Copying files is a backup. A firewall does not change your passwords.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2814,
+   "topic_id": 679,
+   "topic_label": "Damage caused by Threats",
+   "id": 4,
+   "question": "How is a worm different from a virus?",
+   "options": [
+    "A worm needs a file to attach to",
+    "A worm spreads by itself",
+    "A worm cannot use a network",
+    "A worm harms only phones"
+   ],
+   "correct_answer": 1,
+   "explanation": "A worm copies itself from computer to computer over a network without any help. A virus attaches itself to a file and spreads when someone opens that file.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2813,
+   "topic_id": 679,
+   "topic_label": "Sources of virus and other attacks",
+   "id": 5,
+   "question": "Malware locks a school's files and asks for money to open them again. What is it called?",
+   "options": [
+    "A keylogger",
+    "Spyware",
+    "Ransomware",
+    "Adware"
+   ],
+   "correct_answer": 2,
+   "explanation": "Ransomware encrypts files and demands a ransom. The best protection is a recent backup that is kept apart from the network. Spyware and keyloggers secretly collect information, and adware shows adverts.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2810,
+   "topic_id": 679,
+   "topic_label": "Why computer security?",
+   "id": 6,
+   "question": "Why is it important to install security updates quickly?",
+   "options": [
+    "They delete old files to save space",
+    "They stop the need for a password",
+    "They make the hard disk larger",
+    "They fix weaknesses that attackers could use"
+   ],
+   "correct_answer": 3,
+   "explanation": "When a weakness in a program becomes known, attackers start to use it. The update closes it. Until you install the update, your computer stays open to that attack.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 679,
+   "topic_label": "Computer Security",
+   "id": 7,
+   "question": "Look at the diagram. The wireless security mode is set to Disabled. What is the main risk?",
+   "options": [
+    "Only one computer will be able to connect",
+    "People nearby can read the data being sent",
+    "The router will stop working",
+    "The internet connection will become slower"
+   ],
+   "correct_answer": 1,
+   "explanation": "With no security mode, the data is not encrypted, so anyone in range can connect and read it. WPA2 encrypts the data and asks for a password. WEP is also on the list, but it is old and easy to break.",
+   "image_url": "/textbook-images/rwanda/61/page71-embedded-0.png",
+   "image_alt": "A screenshot of the Wireless Router0 window in the GUI tab, showing the Wireless-N Broadband Router (WRT300N) Wireless Security page. The Security Mode drop-down list is open, with options Disabled, WEP, WPA Personal, WPA Enterprise, WPA2 Personal and WPA2 Enterprise. WPA2 Personal is highlighted and the box currently reads Disabled. Printed on it: Wireless Router0 | Physical | Config | GUI | Wireless-N Broadband Router | Firmware Version: v0.93.3 | Wireless-N Broadband Router | WRT300N | Wireless | Setup | Wireless | Security | Access Restrictions | Applications & Gaming | Administration | St",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2813,
+   "topic_id": 679,
+   "topic_label": "Sources of virus and other attacks",
+   "id": 8,
+   "question": "What does a denial-of-service attack do?",
+   "options": [
+    "Makes a website unavailable by flooding it",
+    "Sends a website's visitors to a false copy",
+    "Changes the words on a website",
+    "Copies the passwords of a website's users"
+   ],
+   "correct_answer": 0,
+   "explanation": "The attacker sends so many requests that the server cannot answer real users. When many computers do this together, it is a distributed attack (DDoS). The aim is to stop the service, not to steal data.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2810,
+   "topic_id": 679,
+   "topic_label": "Why computer security?",
+   "id": 9,
+   "question": "A site asks for your password and then for a code sent to your phone. What is this called?",
+   "options": [
+    "Encryption",
+    "A digital signature",
+    "Two-factor authentication",
+    "Biometric access"
+   ],
+   "correct_answer": 2,
+   "explanation": "It uses two different proofs: something you know, the password, and something you have, the phone. A thief who learns the password still cannot get in. Biometric access uses your body, such as a fingerprint.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 2813,
+   "topic_id": 679,
+   "topic_label": "Sources of virus and other attacks",
+   "id": 10,
+   "question": "Alice sends Bob a secret message using public-key encryption. Which key does she use to encrypt it?",
+   "options": [
+    "Alice's public key",
+    "Bob's public key",
+    "Bob's private key",
+    "Alice's private key"
+   ],
+   "correct_answer": 1,
+   "explanation": "Anyone may have Bob's public key, but only his private key can open what it locks. So only Bob can read the message. If Alice used her own private key, anyone with her public key could read it.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

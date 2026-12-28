@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Accessibility, Compass, GraduationCap, Lock, LogOut, Sparkles, Sun, Target, User, type LucideIcon } from 'lucide-react'
+import { Accessibility, Compass, GraduationCap, Lock, LogOut, Mail, Sparkles, Sun, Target, User, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/components/AuthProvider'
 import Avatar from '@/components/studio/Avatar'
 import { Kana } from '@/components/studylab/kana/Kana'
@@ -15,13 +15,14 @@ import ClassSection from './ClassSection'
 import StudySection from './StudySection'
 import AppearanceSection from './AppearanceSection'
 import AccessibilitySection from './AccessibilitySection'
+import EmailSection from './EmailSection'
 import HelpSection from './HelpSection'
 import SubscriptionSection from './SubscriptionSection'
 import PasswordSection from './PasswordSection'
 import './settings.css'
 
 const ICONS: Record<SectionKey, LucideIcon> = {
-  profile: User, class: GraduationCap, study: Target, appearance: Sun, access: Accessibility, help: Compass, plan: Sparkles, password: Lock,
+  profile: User, class: GraduationCap, study: Target, appearance: Sun, access: Accessibility, emails: Mail, help: Compass, plan: Sparkles, password: Lock,
 }
 
 /** The element that scrolls the page: the shell's main column, or the window. */
@@ -38,7 +39,7 @@ const topOf = (sc: HTMLElement) => (sc === document.scrollingElement ? 0 : sc.ge
  * The student's Settings: a list of sections beside one calm page of grouped rows
  * (on phones the sections stack under a row of chips). Taps save at once with a
  * quiet "Saved"; the name and the password have their own button.
- * Sections, in order: Profile, Class, Study, Appearance, Accessibility, Help,
+ * Sections, in order: Profile, Class, Study, Appearance, Accessibility, Emails, Help,
  * Subscription, Password, Sign out. Only what the account has is shown.
  */
 export default function StudentSettings() {
@@ -168,6 +169,7 @@ export default function StudentSettings() {
         <StudySection />
         <AppearanceSection />
         <AccessibilitySection />
+        <EmailSection />
         <HelpSection />
         <SubscriptionSection />
         {hasPassword(user) && <PasswordSection />}

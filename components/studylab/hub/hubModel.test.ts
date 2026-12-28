@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { HubLesson } from '@/lib/studylab/hubLessons'
 import type { PersonaSnapshot, WeakArea } from '@/lib/studylab/persona'
-import {
-  fileKind, gapKey, gapLessonBody, gapTally, gapWord, glyphFor, groupHistory, historyGroup, historyOrder,
+import { gapKey, gapLessonBody, gapTally, gapWord, glyphFor, groupHistory, historyGroup, historyOrder,
   homeworkTitle, isQuestionPaste, openLessons, shortDate,
 } from './hubModel'
 
@@ -108,18 +107,6 @@ describe('what the box does with a paste', () => {
     expect(homeworkTitle('  Solve the pair\n2x + y = 7')).toBe('Solve the pair')
     expect(homeworkTitle('   ')).toBe('Homework problem')
     expect(homeworkTitle('B'.repeat(90))).toHaveLength(70)
-  })
-})
-
-describe('files the box takes', () => {
-  it('photos, PDFs and plain text, by type or by name', () => {
-    expect(fileKind({ type: 'image/jpeg', name: 'IMG_1.jpg' })).toBe('image')
-    expect(fileKind({ type: 'application/pdf', name: 'sheet.pdf' })).toBe('pdf')
-    expect(fileKind({ type: '', name: 'Sheet.PDF' })).toBe('pdf')
-    expect(fileKind({ type: 'text/plain', name: 'q.txt' })).toBe('text')
-  })
-  it('anything else is refused', () => {
-    expect(fileKind({ type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', name: 'q.docx' })).toBeNull()
   })
 })
 

@@ -10,6 +10,7 @@ import {
 } from '@/lib/studylab/stationBundle'
 import type { Pass } from '@/lib/studylab/stationJobs'
 import type { LessonStep } from '@/lib/studylab/lessonRun'
+import { teachSource, type LessonSource } from '@/lib/studylab/documents/teach'
 import { stationSystemPrompt } from '../tutor/system-prompt'
 import { stagePrompt } from '../tutor/stagePrompt'
 import { materialRules } from '../tutor/dispatch'
@@ -34,6 +35,8 @@ export interface PassContext {
   plan: LessonStep[]
   version: string
   partial: Partial<StationBundle>
+  /** The student's own pages, when the lesson teaches them. */
+  source?: LessonSource | null
   /** What a checker found wrong with this pass last time it was written. */
   fix?: string
 }
@@ -93,6 +96,7 @@ function context(ctx: PassContext): string {
     'a thing as it appears (the slider, the sort, the bars).',
     LEVEL_RULE,
     ORIGIN_RULE,
+    ctx.source ? teachSource(ctx.source, ctx.step) : '',
   ].filter((l) => l !== '').join('\n')
 }
 

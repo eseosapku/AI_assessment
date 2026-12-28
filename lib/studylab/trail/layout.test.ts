@@ -198,7 +198,7 @@ describe('a tall card in focus', () => {
   })
   it('stays big enough to read', () => {
     const w = trailLayout({ ...oneCurrent({ focus: tall }), focusRoom: 300 })
-    expect(w.cards.f.scale).toBeGreaterThanOrEqual(1.15)
+    expect(w.cards.f.scale).toBeGreaterThanOrEqual(1)
     expect(w.cards.f).toMatchObject({ scrolls: true, h: 300 * 0.5 })
   })
   it('a long card to read keeps its full width, and scrolls in its frame', () => {
@@ -213,6 +213,18 @@ describe('a tall card in focus', () => {
   it('however much she is saying, the card keeps its share of the room', () => {
     const w = trailLayout({ ...oneCurrent({ focus: reading }), speakerH: 400, focusRoom: 700 })
     expect(w.cards.f.h).toBe(700 * 0.5)
+  })
+  it('on a short screen Kana stands beside it, and the card has the whole height', () => {
+    const w = trailLayout({ ...oneCurrent({ focus: tall }), speakerH: 90, focusRoom: 476, beside: true })
+    const { f } = w.cards
+    expect(f.h).toBe(476)
+    expect(w.speaker!.kana.x).toBeGreaterThan(f.x + f.w)
+    expect(w.speaker!.kana.y).toBe(f.y)
+    expect(w.speaker!.under).toBe(true)
+    expect(w.speaker!.frame.h).toBe(476)
+    // The plot holds her column too.
+    const plot = w.plots.find((p) => p.state === 'current')!.rect
+    expect(w.speaker!.bubble.x + w.speaker!.bubble.w).toBeLessThanOrEqual(plot.x + plot.w)
   })
   it('a short card is left alone', () => {
     const short = { id: 'f', type: 'quiz', natural: { w: 640, h: 300 } }

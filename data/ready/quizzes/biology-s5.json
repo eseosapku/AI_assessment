@@ -1,0 +1,193 @@
+{
+ "id": "biology-s5",
+ "grade": 11,
+ "subject": "Biology",
+ "title": "Transport across the cell membrane",
+ "textbook_id": 8,
+ "topic_ids": [
+  96
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 441,
+   "topic_id": 96,
+   "topic_label": "Movement of substances across plasma membrane",
+   "id": 1,
+   "question": "How does oxygen pass through a cell membrane?",
+   "options": [
+    "By endocytosis",
+    "By simple diffusion",
+    "Through a protein pump",
+    "By active transport"
+   ],
+   "correct_answer": 1,
+   "explanation": "Oxygen molecules are small and non-polar, so they pass straight between the phospholipids, from high to low concentration. No energy from ATP and no protein is needed.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 441,
+   "topic_id": 96,
+   "topic_label": "Movement of substances across plasma membrane",
+   "id": 2,
+   "question": "Glucose moves through a carrier protein, from high to low concentration, without using ATP. What is this called?",
+   "options": [
+    "Active transport",
+    "Simple diffusion",
+    "Exocytosis",
+    "Facilitated diffusion"
+   ],
+   "correct_answer": 3,
+   "explanation": "It is still diffusion, because glucose moves down its gradient without ATP. It is called facilitated because a protein helps. Simple diffusion needs no protein, and active transport uses ATP.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 441,
+   "topic_id": 96,
+   "topic_label": "Movement of substances across plasma membrane",
+   "id": 3,
+   "question": "In which direction does water move by osmosis?",
+   "options": [
+    "From lower to higher water potential",
+    "Always from outside to inside the cell",
+    "From higher to lower water potential",
+    "Always from inside to outside the cell"
+   ],
+   "correct_answer": 2,
+   "explanation": "Water moves across a partially permeable membrane from a higher to a lower water potential, which means from a dilute to a concentrated solution. It can go into or out of a cell, depending on the two solutions.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 96,
+   "topic_label": "Transport Across the Cell Membrane",
+   "id": 4,
+   "question": "What happens to a red blood cell placed in pure water?",
+   "options": [
+    "It shrinks and wrinkles",
+    "It swells and bursts",
+    "It stays the same size",
+    "It becomes firm but does not burst"
+   ],
+   "correct_answer": 1,
+   "explanation": "Pure water has a higher water potential than the inside of the cell, so water enters. A red blood cell has no cell wall to hold it, so it bursts. A plant cell would become firm, because its wall stops it from bursting.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 441,
+   "topic_id": 96,
+   "topic_label": "Movement of substances across plasma membrane",
+   "id": 5,
+   "question": "What happens to a plant cell in a very concentrated sugar solution?",
+   "options": [
+    "Its cell wall breaks open",
+    "It fills up with sugar solution by osmosis",
+    "Its membrane pulls away from the wall",
+    "It becomes firm and swollen"
+   ],
+   "correct_answer": 2,
+   "explanation": "Water leaves the cell by osmosis, the vacuole shrinks and the membrane pulls away from the wall. This is plasmolysis. The wall itself keeps its shape. Osmosis is the movement of water, not of sugar.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 96,
+   "topic_label": "Transport Across the Cell Membrane",
+   "id": 6,
+   "question": "Look at the diagram. What does the lysosome add when it joins the phagosome?",
+   "options": [
+    "Enzymes that digest the bacterium",
+    "ATP that pushes the bacterium out",
+    "A new membrane around the bacterium",
+    "Antibodies that stick to the bacterium"
+   ],
+   "correct_answer": 0,
+   "explanation": "A lysosome holds digestive enzymes. When it joins the phagosome, the enzymes break the bacterium down. The membrane around the bacterium was already made when the cell surrounded it.",
+   "image_url": "/textbook-images/textbook-bank/8/p49-f0.png",
+   "image_alt": "A large cell outline shows phagocytosis. A bacterium (a red rectangle) outside the cell is taken in by pseudopodia, which extend around it. It becomes a phagosome inside the cell. The phagosome then fuses with a lysosome, and the result is a phagolysosome in which small dark dots show degradation. Red arrows mark each step, and the arrow between the lysosome and the phagosome is labelled \"Fuse\". Printed on it: Bacteria | Pseudopodia | Phagosome | Fuse | Lysosome | Phagolysosome | (degradation) | Figure 2.6: Process of phagocytosis showing the ingestion of a bacteria by a cell.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 441,
+   "topic_id": 96,
+   "topic_label": "Movement of substances across plasma membrane",
+   "id": 7,
+   "question": "Which process needs energy from ATP?",
+   "options": [
+    "Simple diffusion",
+    "Facilitated diffusion",
+    "Osmosis",
+    "Exocytosis"
+   ],
+   "correct_answer": 3,
+   "explanation": "In exocytosis the cell moves vesicles to the membrane and releases what they hold, and this uses ATP. The other three are passive: particles move down a gradient without energy from the cell.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 440,
+   "topic_id": 96,
+   "topic_label": "Gradients across the plasma membrane",
+   "id": 8,
+   "question": "The sodium–potassium pump uses one ATP each time it works. What does it move?",
+   "options": [
+    "2 Na⁺ out and 3 K⁺ in",
+    "3 Na⁺ out and 2 K⁺ in",
+    "3 Na⁺ in and 2 K⁺ out",
+    "2 Na⁺ in and 3 K⁺ out"
+   ],
+   "correct_answer": 1,
+   "explanation": "For each ATP, 3 sodium ions go out of the cell and 2 potassium ions come in. Both move against their concentration gradients. More positive charge leaves than enters, so the inside of the cell stays slightly negative.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 443,
+   "topic_id": 96,
+   "topic_label": "Active transport",
+   "id": 9,
+   "question": "Root hair cells take in nitrate ions from soil that has a lower concentration of nitrate than the cells. A poison stops respiration. What happens to the uptake?",
+   "options": [
+    "It stays the same, because diffusion needs no ATP",
+    "It rises, because diffusion becomes faster",
+    "It stays the same, because the soil has not changed",
+    "It falls, because active transport needs ATP"
+   ],
+   "correct_answer": 3,
+   "explanation": "The ions are moving from a low to a high concentration, so this must be active transport. It needs ATP from respiration. Without respiration the ATP runs out and the uptake falls.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 441,
+   "topic_id": 96,
+   "topic_label": "Movement of substances across plasma membrane",
+   "id": 10,
+   "question": "As the glucose concentration outside a cell rises, facilitated diffusion gets faster and then levels off. Why does it level off?",
+   "options": [
+    "All the carrier proteins are in use",
+    "All the ATP has been used up",
+    "The glucose molecules become too large",
+    "The membrane becomes thicker"
+   ],
+   "correct_answer": 0,
+   "explanation": "Each carrier can move only a certain number of molecules each second. When every carrier is busy, more glucose cannot make it faster. ATP is not the reason, because facilitated diffusion does not use it.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

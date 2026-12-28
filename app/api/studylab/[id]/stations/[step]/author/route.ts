@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { assertSubscriptionAccess, subscriptionPaywallBody } from '@/lib/subscription-server'
 import { checkRateLimit, identify } from '@/lib/rate-limit'
+import { loadLessonSource } from '@/lib/studylab/documents/server'
 import type { LessonRun, LessonStep } from '@/lib/studylab/lessonRun'
 import {
   ERROR_MARK, authorState, builtOn, claimPass, failPass, finishPass, nextPass, openPasses, sendBack, stationVersion, sweepStations,
@@ -31,6 +32,8 @@ interface Station {
   step: LessonStep
   position: number
   version: string
+  /** The row, for the pages a lesson from the student's own notes teaches. */
+  space: Record<string, unknown>
 }
 
 /**
@@ -38,7 +41,7 @@ interface Station {
  * answer to send back instead.
  */
 async function loadStation(spaceId: string, stepId: string, caller: string): Promise<Station | NextResponse> {
-  const { rows } = await db.query('SELECT id, user_id, title, subject, lesson_run FROM learnspaces WHERE id = $1 LIMIT 1', [spaceId])
+  const { rows } = await db.query('SELECT * FROM learnspaces WHERE id = $1 LIMIT 1', [spaceId])
   const space = rows[0]
   if (!space || !caller || String(space.user_id ?? '') !== caller) {
     return NextResponse.json({ error: 'Lesson not found' }, { status: 404 })
@@ -58,6 +61,7 @@ async function loadStation(spaceId: string, stepId: string, caller: string): Pro
   return {
     spaceId, userId: String(space.user_id), title, subject, run, step, position,
     version: stationVersion({ title: step.title, goal: step.goal, position, subject: subject ?? undefined }),
+    space,
   }
 }
 
@@ -107,6 +111,7 @@ export async function POST(request: NextRequest, { params }: Params) {
         {
           title: station.title, subject: station.subject, step: station.step, stepNo: station.position + 1,
           plan: station.run.steps, version, partial: state.partial, fix: state.lastFailure?.[pass],
+          source: await loadLessonSource(station.space),
         },
         { signal: AbortSignal.timeout(PASS_DEADLINE_MS), usage: { requestId: randomUUID(), userId: station.userId } },
       )

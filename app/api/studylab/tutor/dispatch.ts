@@ -16,6 +16,7 @@ import { parseBoardSummary, type BoardSummary, type Explored } from '@/lib/study
 import { authorState, stationVersion } from '@/lib/studylab/stationJobs'
 import { verifyBundleCode, type Outcome, type StationBundle } from '@/lib/studylab/stationBundle'
 import { parseHomeworkSheet, stepsFromQuestions } from '@/lib/studylab/homework'
+import { checkSource, clampPages, planSource, teachSource, type LessonSource } from '@/lib/studylab/documents/teach'
 import { isCardKind } from '@/lib/studylab/blocks'
 import { parseImageDataUrl } from '@/lib/studylab/imageMime'
 import { fenceStudentText, MAX_TYPED_CHARS } from '@/lib/studylab/untrusted'
@@ -104,6 +105,8 @@ export interface DispatchInput {
   action: LessonAction
   /** Everything the teaching job needs to write its cards. Absent in tests. */
   context?: Record<string, unknown>
+  /** The student's own pages, when the lesson teaches them. */
+  source?: LessonSource | null
   /** The lesson's id, where its stations written ahead are found. Absent in tests. */
   spaceId?: string
   /** How a turn waits for a station nearly written. Tests pass their own. */
@@ -131,7 +134,7 @@ function signalFor(deadline: number | undefined): AbortSignal | undefined {
 
 /** The plan as the chat renders it: steps, why any is locked, and the questions. */
 export interface PlanCard {
-  steps: { id: string; title: string; goal: string; measured: number | null; locked: boolean }[]
+  steps: { id: string; title: string; goal: string; measured: number | null; locked: boolean; where?: string }[]
   questions: string[]
 }
 
@@ -459,7 +462,7 @@ export async function applyAction(input: DispatchInput): Promise<DispatchResult>
   if (authored.result) return authored.result
   advanced = authored.run
 
-  const prompt = buildTeachPrompt(advanced, step, input.context ?? {}, false, missed)
+  const prompt = buildTeachPrompt(advanced, step, input.context ?? {}, false, missed, input.source)
   const teach = (text: string) =>
     callGemma(text, {
       maxTokens: 2600,
@@ -991,7 +994,7 @@ async function ensureStepCloses(
     try {
       questions = await writeCheck(
         step, checkpointId, input.userId, input.requestId, 'close-step',
-        board.askedByStep[stepNo] ?? [], signalFor(input.deadline),
+        board.askedByStep[stepNo] ?? [], signalFor(input.deadline), input.source,
       )
     } catch {
       return { run, actions }
@@ -1641,7 +1644,7 @@ async function applyTestOut(input: DispatchInput, advanced: LessonRun): Promise<
   let questions: CheckpointQuestion[]
   try {
     questions = await writeCheck(
-      step, check.checkpointId, input.userId, input.requestId, 'test-out', [], signalFor(input.deadline),
+      step, check.checkpointId, input.userId, input.requestId, 'test-out', [], signalFor(input.deadline), input.source,
     )
   } catch {
     return {
@@ -1722,7 +1725,7 @@ async function applyAsk(input: DispatchInput, advanced: LessonRun): Promise<Disp
 
   const finished = advanced.phase === 'done'
   const prompt = [
-    buildTeachPrompt(advanced, step, input.context ?? {}, true),
+    buildTeachPrompt(advanced, step, input.context ?? {}, true, [], input.source),
     '',
     finished
       ? 'The lesson is FINISHED. The student has a follow-up question about it — answer it against the whole lesson, adding a card if that is the clearest way. Do not restart the lesson and do not emit a checkpoint.'
@@ -1864,7 +1867,7 @@ function normaliseQuestion(raw: unknown): unknown {
 }
 
 async function writeCheck(
-  step: { title: string; goal: string },
+  step: Pick<LessonStep, 'title' | 'goal' | 'pages'>,
   checkpointId: string,
   userId: string | null,
   requestId?: string,
@@ -1882,6 +1885,7 @@ async function writeCheck(
   /** Questions already put to this learner on this step. Never ask them again. */
   asked: string[] = [],
   signal?: AbortSignal,
+  source?: LessonSource | null,
 ): Promise<CheckpointQuestion[]> {
   // The field names are spelled out with a worked example of each shape.
   // Naming only the formats got back `type` and `question` every time — a
@@ -1890,6 +1894,7 @@ async function writeCheck(
     `Write a short knowledge check for one step of a lesson.`,
     `STEP: ${step.title}`,
     `GOAL: ${step.goal}`,
+    source ? checkSource(source, step) : '',
     '',
     kind === 'close-step'
       ? 'EXACTLY ONE question. It confirms the idea just taught landed; it is not an exam, the student has only read a few cards, and they have already worked a practice problem.'
@@ -2384,6 +2389,7 @@ function buildTeachPrompt(
   context: Record<string, unknown>,
   aside = false,
   missed: string[] = [],
+  source?: LessonSource | null,
 ): string {
   const board = parseBoardSummary(context.board)
   const stepNo = run.currentStep + 1
@@ -2581,6 +2587,7 @@ function buildTeachPrompt(
     homework,
     struggling,
     given,
+    source ? teachSource(source, step) : '',
     '',
     LEVEL_RULE,
     ORIGIN_RULE,
@@ -2640,6 +2647,8 @@ export interface DraftPlanInput {
   mustCover?: string | null
   /** When the route must answer by, as epoch ms. See DispatchInput. */
   deadline?: number
+  /** The student's own pages: the plan is an outline of them. */
+  source?: LessonSource | null
 }
 
 /**
@@ -2676,7 +2685,8 @@ export async function draftPlan(input: DraftPlanInput): Promise<DraftedPlan> {
         input.subtopics.map((s) => `  ${s.id}: ${s.name}`).join('\n')
       }`
     : ''
-  const idField = input.subtopics.length ? ', "subtopicId": <id or omit>' : ''
+  const { source } = input
+  const idField = `${input.subtopics.length ? ', "subtopicId": <id or omit>' : ''}${source ? ', "from": <number>, "to": <number>' : ''}`
 
   // A re-draft has the learner's answer and must not ask again — asking twice
   // is how a setup exchange turns into an interrogation.
@@ -2687,6 +2697,7 @@ export async function draftPlan(input: DraftPlanInput): Promise<DraftedPlan> {
     input.subject ? `Subject: ${input.subject}` : '',
     `Between ${min} and ${max} steps, ordered so each builds on the last.`,
     catalogue,
+    source ? planSource(source) : '',
     answering ? `\nTHE LEARNER SAID: ${input.answer!.trim()}\nShape the plan around that. Drop steps it makes unnecessary, add ones it calls for.` : '',
     '',
     LEVEL_RULE,
@@ -2719,7 +2730,7 @@ export async function draftPlan(input: DraftPlanInput): Promise<DraftedPlan> {
     .join('\n')
 
   const raw = await callGemma(prompt, {
-    maxTokens: 700,
+    maxTokens: source ? 1100 : 700,
     temperature: 0.4,
     model: modelForJob('plan'),
     fallbackModel: fallbackForJob('plan'),
@@ -2759,10 +2770,11 @@ export async function draftPlan(input: DraftPlanInput): Promise<DraftedPlan> {
   const steps: LessonStep[] = (Array.isArray(parsed?.steps) ? parsed.steps : [])
     .map((raw: unknown, i: number): LessonStep | null => {
       if (!raw || typeof raw !== 'object') return null
-      const r = raw as { title?: unknown; goal?: unknown; subtopicId?: unknown }
+      const r = raw as { title?: unknown; goal?: unknown; subtopicId?: unknown; from?: unknown; to?: unknown }
       const title = typeof r.title === 'string' ? plainTitle(r.title) : ''
       if (!title) return null
       const subtopicId = Number(r.subtopicId)
+      const pages = source ? clampPages(r.from, r.to, source.section) : undefined
       return {
         id: `s${i + 1}`,
         title,
@@ -2770,6 +2782,7 @@ export async function draftPlan(input: DraftPlanInput): Promise<DraftedPlan> {
         status: 'pending',
         cardIds: [],
         ...(Number.isInteger(subtopicId) && offered.has(subtopicId) ? { subtopicId } : {}),
+        ...(pages ? { pages } : {}),
       }
     })
     .filter((s): s is LessonStep => s !== null)

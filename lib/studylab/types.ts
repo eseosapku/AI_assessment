@@ -216,7 +216,9 @@ export type ChatMessageKind =
 
 /** A plan as the chat renders it, with the questions asked beside it. */
 export interface ChatPlan {
-  steps: { id: string; title: string; goal: string; measured: number | null; locked: boolean }[]
+  steps: { id: string; title: string; goal: string; measured: number | null; locked: boolean; where?: string }[]
+  /** A ready-made lesson: there is nothing to change. */
+  fixed?: boolean
   questions: string[]
   /** False once the learner has accepted or re-drafted, so the card stops offering. */
   live?: boolean

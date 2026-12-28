@@ -36,6 +36,8 @@ export interface LessonStep {
   lockedBy?: { subtopicId: number; accuracy: number }
   cardIds: string[]
   checkpointId?: string
+  /** A lesson from the student's own notes: the pages this step is taught from. */
+  pages?: { from: number; to: number }
   /**
    * Homework only: the question this step IS, rather than a topic it covers.
    *
@@ -88,6 +90,8 @@ export interface LessonRun {
    * an old lesson keeps behaving as it did rather than losing its code cards.
    */
   programming?: boolean
+  /** The ready-made lesson this is (`lib/ready`). Its steps are written already, so its plan does not change. */
+  ready?: string
   /**
    * Which kind of lesson this is, fixed when the space is created.
    *

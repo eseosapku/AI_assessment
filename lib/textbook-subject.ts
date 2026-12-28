@@ -12,7 +12,7 @@ export function subjectFromTextbookName(textbookName: string): string {
     [/probability.*statistics|statistics.*probability/i, 'Mathematics — Probability & Statistics'],
     [/pure mathematics/i, 'Mathematics — Pure'],
     [/mechanics.*coursebook|mathematics.*mechanics/i, 'Mathematics — Mechanics'],
-    [/mathematics|maths/i, 'Mathematics'],
+    [/mathematics|mathematcs|maths/i, 'Mathematics'],
     [/computer science/i, 'Computer Science'],
     [/information and communication|(?<![a-z])ict(?![a-z])|it coursebook/i, 'ICT'],
     [/environmental management/i, 'Environmental Management'],

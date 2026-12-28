@@ -1,0 +1,193 @@
+{
+ "id": "maths-s5",
+ "grade": 11,
+ "subject": "Mathematics",
+ "title": "Sequences",
+ "textbook_id": 125,
+ "topic_ids": [
+  1313
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 6801,
+   "topic_id": 1313,
+   "topic_label": "General term of an arithmetic sequence",
+   "id": 1,
+   "question": "The $n$th term of a sequence is $u_n = 5n - 3$. What is the 8th term?",
+   "options": [
+    "$40$",
+    "$10$",
+    "$37$",
+    "$32$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Put $n = 8$ into the formula: $u_8 = 5(8) - 3 = 40 - 3 = 37$. The answer $32$ is the 7th term, $40$ forgets to take away $3$, and $10$ adds $5 + 8 - 3$ instead of multiplying.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6806,
+   "topic_id": 1313,
+   "topic_label": "General term of a geometric sequence",
+   "id": 2,
+   "question": "A sequence is defined by $u_n = 5 - 2n$ for $n \\geq 1$. Calculate its first four terms.",
+   "options": [
+    "$3, 1, -1, -3$",
+    "$7, 9, 11, 13$",
+    "$-3, -1, 1, 3$",
+    "$5, 3, 1, -1$"
+   ],
+   "correct_answer": 0,
+   "explanation": "Substitute the position numbers $n=1,2,3,4$ into the general term. You obtain $u_1=5-2(1)=3$, $u_2=5-2(2)=1$, $u_3=5-2(3)=-1$, and $u_4=5-2(4)=-3$. Therefore, $3,1,-1,-3$ is correct. The list $5,3,1,-1$ results from starting at $n=0$, but the sequence starts at $n=1$. Choosing $7,9,11,13$ replaces subtraction by addition and also makes the terms increase. The list $-3,-1,1,3$ reverses the correct order and changes the common difference from $-2$ to $2$. Remember that the subscript gives the term's position, while the formula gives its value.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6801,
+   "topic_id": 1313,
+   "topic_label": "General term of an arithmetic sequence",
+   "id": 3,
+   "question": "A student saves RWF 500 in the first week, and each week saves RWF 100 more than the week before. How much has the student saved in total after 6 weeks?",
+   "options": [
+    "RWF 3,000",
+    "RWF 5,000",
+    "RWF 1,000",
+    "RWF 4,500"
+   ],
+   "correct_answer": 3,
+   "explanation": "The savings form an arithmetic sequence with $a = 500$, $d = 100$ and $n = 6$. The total is $S_6 = \\frac{6}{2}[2(500) + 5(100)] = 3 \\times 1500 = 4500$. RWF 1,000 is only what is saved in week 6. RWF 3,000 leaves out the weekly increase.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6803,
+   "topic_id": 1313,
+   "topic_label": "Arithmetic series",
+   "id": 4,
+   "question": "Calculate the sum of the arithmetic series $5+9+13+\\cdots+69$.",
+   "options": [
+    "$1258$",
+    "$629$",
+    "$592$",
+    "$560$"
+   ],
+   "correct_answer": 1,
+   "explanation": "The first term is $a=5$, the common difference is $d=4$, and the last term is $69$. Use $69=5+(n-1)4$, so $n-1=16$ and $n=17$. Then $S_{17}=\\frac{17}{2}(5+69)=\\frac{17}{2}(74)=629$. The value $592$ comes from using $n=16$, usually by forgetting to add $1$ after calculating $n-1$. The value $560$ is the sum of only the first $16$ terms, so it omits the final term $69$. The value $1258$ doubles the correct sum because it omits division by $2$ in the arithmetic-series formula. Therefore, $629$ is correct.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6806,
+   "topic_id": 1313,
+   "topic_label": "General term of a geometric sequence",
+   "id": 5,
+   "question": "A geometric sequence has first term $81$ and common ratio $\\frac{2}{3}$. Use its general term to calculate $u_5$.",
+   "options": [
+    "$24$",
+    "$54$",
+    "$\\frac{32}{3}$",
+    "$16$"
+   ],
+   "correct_answer": 3,
+   "explanation": "For a geometric sequence, $u_n=ar^{n-1}$. Substituting $a=81$, $r=\\frac{2}{3}$, and $n=5$ gives $u_5=81(\\frac{2}{3})^4=81\\times\\frac{16}{81}=16$. Thus, $16$ is correct. The value $24$ is $u_4$, obtained by using the exponent $3$ instead of $4$, so it is one multiplication short. The value $\\frac{32}{3}$ is $u_6$, obtained by using the exponent $5$ and multiplying by the ratio once too many. The value $54$ uses only one multiplication by $\\frac{2}{3}$ and therefore gives $u_2$. The exponent must be $n-1$, not $n$ or $1$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6801,
+   "topic_id": 1313,
+   "topic_label": "General term of an arithmetic sequence",
+   "id": 6,
+   "question": "The harmonic sequence $\\frac{1}{4}, \\frac{1}{7}, \\frac{1}{10}, \\ldots$ continues in the same way. Calculate its next term.",
+   "options": [
+    "$\\frac{1}{13}$",
+    "$\\frac{3}{10}$",
+    "$\\frac{1}{11}$",
+    "$\\frac{1}{12}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "In a harmonic sequence, the reciprocals form an arithmetic sequence. Here, the denominators are $4,7,10$, and their common difference is $7-4=3$. The next denominator is therefore $10+3=13$, giving the next term $\\frac{1}{13}$. The answer $\\frac{1}{11}$ adds only $1$ to the last denominator and does not preserve the pattern. Similarly, $\\frac{1}{12}$ uses a difference of $2$, which is inconsistent with both earlier differences. The term $\\frac{3}{10}$ incorrectly adds $3$ to the numerator while leaving the denominator unchanged. Always apply the arithmetic pattern to the denominators, then take the reciprocal.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6798,
+   "topic_id": 1313,
+   "topic_label": "Convergent and divergent sequences",
+   "id": 7,
+   "question": "Which of these sequences converges?",
+   "options": [
+    "$1, 2, 4, 8, \\ldots$",
+    "$1, 0.5, 0.25, 0.125, \\ldots$",
+    "$-1, 1, -1, 1, \\ldots$",
+    "$10, 20, 30, 40, \\ldots$"
+   ],
+   "correct_answer": 1,
+   "explanation": "A sequence converges when its terms get closer and closer to one number. Halving each time takes the terms towards $0$, so $1, 0.5, 0.25, 0.125, \\ldots$ converges. Doubling, or adding $10$ each time, grows without end, and $-1, 1, -1, 1, \\ldots$ never settles on one value.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6806,
+   "topic_id": 1313,
+   "topic_label": "General term of a geometric sequence",
+   "id": 8,
+   "question": "In a geometric sequence, $u_3=45$ and $u_6=1215$. Determine the general term $u_n$.",
+   "options": [
+    "$u_n=5\\cdot3^n$",
+    "$u_n=15\\cdot3^{n-1}$",
+    "$u_n=45\\cdot3^{n-1}$",
+    "$u_n=5\\cdot3^{n-1}$"
+   ],
+   "correct_answer": 3,
+   "explanation": "Since $u_3=ar^2$ and $u_6=ar^5$, divide the equations: $\\frac{1215}{45}=r^3$, so $r^3=27$ and $r=3$. Then $45=a(3^2)=9a$, giving $a=5$. Therefore, $u_n=5\\cdot3^{n-1}$. Using $15\\cdot3^{n-1}$ comes from dividing $45$ by only one factor of $3$, even though $u_3$ contains $r^2$. Using $45\\cdot3^{n-1}$ incorrectly treats the third term as the first term. The expression $5\\cdot3^n$ has the correct first term and ratio but the wrong exponent; at $n=1$, it gives $15$ instead of $5$. The required general term is $5\\cdot3^{n-1}$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6809,
+   "topic_id": 1313,
+   "topic_label": "Infinity geometric series",
+   "id": 9,
+   "question": "Calculate the sum to infinity of the geometric series $24-8+\\frac{8}{3}-\\frac{8}{9}+\\cdots$.",
+   "options": [
+    "$18$",
+    "$36$",
+    "$72$",
+    "$16$"
+   ],
+   "correct_answer": 0,
+   "explanation": "The first term is $a=24$, and the common ratio is $r=\\frac{-8}{24}=-\\frac{1}{3}$. Since $|r|<1$, the infinite sum exists. Using $S_\\infty=\\frac{a}{1-r}$ gives $S_\\infty=\\frac{24}{1-(-\\frac{1}{3})}=\\frac{24}{\\frac{4}{3}}=18$. The value $36$ treats the ratio as positive $\\frac{1}{3}$, producing the denominator $1-\\frac{1}{3}$. The value $16$ multiplies $24$ by $1-\\frac{1}{3}$ instead of dividing by $1-r$. The value $72$ divides $24$ by $\\frac{1}{3}$ without forming the denominator $1-r$. Paying attention to the negative ratio gives $18$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 6808,
+   "topic_id": 1313,
+   "topic_label": "Geometric series",
+   "id": 10,
+   "question": "Express the recurring decimal $0.363636\\ldots$ as a fraction by interpreting it as an infinite geometric series.",
+   "options": [
+    "$\\frac{4}{9}$",
+    "$\\frac{9}{25}$",
+    "$\\frac{4}{11}$",
+    "$\\frac{2}{5}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Write $0.363636\\ldots=\\frac{36}{100}+\\frac{36}{10000}+\\cdots$. This is geometric with $a=\\frac{36}{100}$ and $r=\\frac{1}{100}$. Therefore, $S_\\infty=\\frac{\\frac{36}{100}}{1-\\frac{1}{100}}=\\frac{36}{99}=\\frac{4}{11}$. The fraction $\\frac{9}{25}$ equals $0.36$, so it truncates the decimal instead of continuing the repetitions. The fraction $\\frac{4}{9}$ equals $0.444\\ldots$ and results from using an incorrect denominator after summing. The fraction $\\frac{2}{5}$ equals $0.4$, which does not reproduce either repeating digit block. Hence, $\\frac{4}{11}$ is the only fraction equal to the complete recurring decimal.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

@@ -16,12 +16,33 @@ describe('html in card text', () => {
   })
 })
 
+describe('bold beside a formula', () => {
+  const html = (s: string) => renderToStaticMarkup(createElement(SafeLatex, null, s))
+  it('keeps two bold words apart when there is a formula between them', () => {
+    const out = html('**AND** gives $1$ only when both are $1$. **OR** gives $1$ for one.')
+    expect(out).not.toContain('**')
+    expect(out).toContain('<strong>AND</strong>')
+    expect(out).toContain('<strong>OR</strong>')
+  })
+  it('still bolds a run with a formula in it', () => {
+    const out = html('So **the gradient is $2$ here** and **not** less.')
+    expect(out).not.toContain('**')
+    expect(out).toMatch(/<strong>.*the gradient is/)
+  })
+})
+
 describe('punctuation after a formula', () => {
   it('rides with the formula so it cannot wrap alone', () => {
     const html = renderToStaticMarkup(createElement(SafeLatex, null, 'So $x=2$. Then go on.'))
     expect(html).toMatch(/white-space:\s*nowrap/)
     expect(html).toMatch(/<\/span><\/span><\/span>\.<\/span>|\.<\/span>/)
     expect(html).not.toContain('>. Then')
+  })
+  it('lets a long formula break, with its full stop inside the last piece', () => {
+    const html = renderToStaticMarkup(createElement(SafeLatex, null, 'For $D=2^2-4(1)(5)=4-20=-16<0$, so none.'))
+    expect(html).not.toMatch(/white-space:\s*nowrap/)
+    expect(html).toMatch(/<span class="mord text"><span class="mord">,<\/span><\/span><\/span><\/span><\/span>/)
+    expect(html).not.toContain('>, so none')
   })
 })
 

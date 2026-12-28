@@ -1,4 +1,5 @@
 // lib/studylab/mathText.ts
+import { seatPowers } from '@/lib/math-text'
 
 /**
  * Puts every maths delimiter the model uses into the one the renderer reads.
@@ -14,7 +15,7 @@
  * the rest of the card into maths mode.
  */
 export function toDollarMath(text: string): string {
-  return text
+  return seatPowers(text)
     .replace(/\\\[([\s\S]+?)\\\]/g, (_, inner) => `$$${inner}$$`)
     .replace(/\\\(([\s\S]+?)\\\)/g, (_, inner) => `$${inner}$`)
 }

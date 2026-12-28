@@ -32,6 +32,10 @@ export const RATE_LIMITS: Record<string, RateLimitRule> = {
   // One vision call per sheet, and a sheet is read once. Anyone past this is
   // not doing homework.
   'studylab-homework-read': { limit: 40, windowMs: 60 * 60 * 1000 },
+  // One call outlines a file. A page of a scan is one call each, so a scanned
+  // chapter is a couple of dozen.
+  'studylab-document': { limit: 20, windowMs: 60 * 60 * 1000 },
+  'studylab-document-page': { limit: 150, windowMs: 60 * 60 * 1000 },
   // Four or five short calls write a station ahead, in two lanes that poll
   // every few seconds while the other writes; a lesson of ten steps sits well
   // inside this.
@@ -40,6 +44,9 @@ export const RATE_LIMITS: Record<string, RateLimitRule> = {
   // typed, so the limit is there to stop someone else's inbox being used.
   'forgot-password': { limit: 5, windowMs: 15 * 60 * 1000 },
   'reset-password': { limit: 10, windowMs: 15 * 60 * 1000 },
+  // The code that sends an announcement is eight digits: a few honest tries, never a search.
+  'admin-email-test': { limit: 10, windowMs: 15 * 60 * 1000 },
+  'admin-email-send': { limit: 6, windowMs: 15 * 60 * 1000 },
 }
 
 export interface RateLimitResult {

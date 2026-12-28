@@ -1,0 +1,190 @@
+{
+ "id": "chemistry-s2",
+ "grade": 8,
+ "subject": "Chemistry",
+ "title": "Chemical bonding",
+ "textbook_id": 93,
+ "topic_ids": [
+  960
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "type": "mcq",
+   "subtopic_id": 4569,
+   "topic_id": 960,
+   "topic_label": "Covalent Bonding",
+   "id": 1,
+   "question": "Why do most atoms form bonds with other atoms?",
+   "options": [
+    "To become larger and heavier",
+    "To get a full outer shell of electrons",
+    "To lose all of their electrons",
+    "To get more protons in the nucleus"
+   ],
+   "correct_answer": 1,
+   "explanation": "Atoms are more stable with a full outer shell, like the noble gases. They reach it by giving, taking or sharing electrons. Bonding never changes the number of protons in the nucleus.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 960,
+   "topic_label": "Chemical Bonding",
+   "id": 2,
+   "question": "A sodium atom loses one electron. What does it become?",
+   "options": [
+    "$\\text{Na}^{+}$",
+    "$\\text{Ne}$",
+    "$\\text{Na}^{-}$",
+    "$\\text{Na}^{2+}$"
+   ],
+   "correct_answer": 0,
+   "explanation": "Electrons are negative. After losing one, sodium has 11 protons and 10 electrons, so its charge is 1+. It now has the same number of electrons as neon, but it is still sodium because it still has 11 protons.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 960,
+   "topic_label": "Chemical Bonding",
+   "id": 3,
+   "question": "An oxygen atom has 6 electrons in its outer shell. Which ion does it form?",
+   "options": [
+    "$\\text{O}^{2+}$",
+    "$\\text{O}^{6-}$",
+    "$\\text{O}^{2-}$",
+    "$\\text{O}^{-}$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Oxygen needs 2 more electrons to have 8 in its outer shell. Gaining 2 negative electrons gives it a charge of 2−. It would have to lose electrons to become positive.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4569,
+   "topic_id": 960,
+   "topic_label": "Covalent Bonding",
+   "id": 4,
+   "question": "Which of these compounds has covalent bonds?",
+   "options": [
+    "$\\text{CO}_2$",
+    "$\\text{NaCl}$",
+    "$\\text{MgO}$",
+    "$\\text{CaCl}_2$"
+   ],
+   "correct_answer": 0,
+   "explanation": "Carbon and oxygen are both non-metals, so they share electrons and form covalent bonds. Sodium, magnesium and calcium are metals. They give electrons to the non-metals and form ionic bonds.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4570,
+   "topic_id": 960,
+   "topic_label": "Formation of Covalent Bond",
+   "id": 5,
+   "question": "How is an ionic bond formed?",
+   "options": [
+    "Two atoms share the same nucleus",
+    "Two atoms share a pair of electrons",
+    "Electrons move from one atom to another",
+    "Electrons move freely between metal ions"
+   ],
+   "correct_answer": 2,
+   "explanation": "In an ionic bond a metal gives electrons to a non-metal. This makes positive and negative ions, which attract each other. Sharing a pair of electrons is a covalent bond. Electrons moving freely between metal ions is metallic bonding.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4570,
+   "topic_id": 960,
+   "topic_label": "Formation of Covalent Bond",
+   "id": 6,
+   "question": "Magnesium has 2 electrons in its outer shell and chlorine has 7. What is the formula of magnesium chloride?",
+   "options": [
+    "$\\text{MgCl}$",
+    "$\\text{Mg}_2\\text{Cl}$",
+    "$\\text{MgCl}_2$",
+    "$\\text{Mg}_2\\text{Cl}_7$"
+   ],
+   "correct_answer": 2,
+   "explanation": "Each magnesium atom gives away 2 electrons, but each chlorine atom needs only 1. So one magnesium needs two chlorines: $\\text{MgCl}_2$. The charges balance: 2+ and two times 1−.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "topic_id": 960,
+   "topic_label": "Chemical Bonding",
+   "id": 7,
+   "question": "Why can a copper wire conduct electricity?",
+   "options": [
+    "Its protons move from atom to atom",
+    "Its atoms share pairs of electrons",
+    "It has ions that are free to move",
+    "It has electrons that are free to move"
+   ],
+   "correct_answer": 3,
+   "explanation": "In a metal the outer electrons are not held by one atom. They can move through the whole wire and carry the current. The metal ions stay in fixed places, and protons never leave the nucleus.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4568,
+   "topic_id": 960,
+   "topic_label": "Properties of Ionic Compounds",
+   "id": 8,
+   "question": "Why does sodium chloride have a high melting point?",
+   "options": [
+    "Its atoms share many pairs of electrons",
+    "Strong forces hold its ions together",
+    "Its molecules are very heavy",
+    "It has electrons that are free to move"
+   ],
+   "correct_answer": 1,
+   "explanation": "Sodium chloride is a giant lattice of positive and negative ions that attract each other strongly. It takes a lot of energy to separate them. It has no molecules, no shared pairs and no free electrons.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4571,
+   "topic_id": 960,
+   "topic_label": "Properties of Covalent Compounds",
+   "id": 9,
+   "question": "Solid sodium chloride does not conduct electricity, but melted sodium chloride does. Why?",
+   "options": [
+    "Its ions can move only when it is melted",
+    "It gains extra electrons when it is melted",
+    "It turns into a metal when it is melted",
+    "Its ions disappear when it is melted"
+   ],
+   "correct_answer": 0,
+   "explanation": "An electric current needs charged particles that can move. In the solid the ions are locked in place. Melting frees them to move and carry the current. No electrons are gained, and the ions are still there.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  },
+  {
+   "type": "mcq",
+   "subtopic_id": 4569,
+   "topic_id": 960,
+   "topic_label": "Covalent Bonding",
+   "id": 10,
+   "question": "How many pairs of electrons are shared between the two atoms in a nitrogen molecule, $\\text{N}_2$? Nitrogen has 5 outer electrons.",
+   "options": [
+    "2",
+    "5",
+    "1",
+    "3"
+   ],
+   "correct_answer": 3,
+   "explanation": "Each nitrogen atom needs 3 more electrons to reach 8. The two atoms share 3 pairs, which is a triple bond: N≡N. One shared pair is enough for hydrogen, $\\text{H}_2$, and two for oxygen, $\\text{O}_2$.",
+   "needs_diagram": false,
+   "diagram_hint": ""
+  }
+ ]
+}

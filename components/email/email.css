@@ -1,0 +1,7 @@
+/* The email choices page (/email/<token>): the payment page's card with Settings' switches. */
+.pl .em-list { display: block; width: 100%; padding: 0; margin-top: 22px; text-align: left; }
+.em-list .st-card { margin-top: 0; box-shadow: 0 0 0 1.5px var(--ss-line); }
+.em-foot { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
+.em-all { padding: 10px 16px; border-radius: 99px; font-size: 15px; font-weight: 800; color: var(--ss-ink); }
+.em-all:hover { background: var(--ss-chip); }
+.em-said { min-height: 22px; font-size: 14px; font-weight: 700; color: var(--ss-slate); }

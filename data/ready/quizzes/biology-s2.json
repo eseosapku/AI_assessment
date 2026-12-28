@@ -1,0 +1,205 @@
+{
+ "id": "biology-s2",
+ "grade": "Grade 8",
+ "subject": "Biology",
+ "title": "Diffusion and osmosis",
+ "textbook_id": 5,
+ "topic_ids": [
+  38
+ ],
+ "estimated_time": 15,
+ "questions": [
+  {
+   "id": 1,
+   "type": "mcq",
+   "question": "A drop of food colouring is put gently into a glass of still water. Nobody stirs it, but after some time all the water is coloured. Why?",
+   "options": [
+    "The colouring sinks and then settles evenly over the bottom of the glass",
+    "Its particles keep moving and spread to where there are fewer",
+    "The water particles stop moving and hold the colouring in place",
+    "The glass pulls the colouring particles outwards"
+   ],
+   "correct_answer": 1,
+   "explanation": "Particles in a liquid are always moving. More of them leave the crowded drop than come back to it, so the colour spreads out until it is even. This is diffusion.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 209,
+   "topic_label": "Diffusion of gases and solutes"
+  },
+  {
+   "id": 2,
+   "type": "mcq",
+   "question": "The same colouring is dropped into a glass of warm water and a glass of cold water. The warm water is evenly coloured first. Why?",
+   "options": [
+    "Warm water has fewer particles to get in the way",
+    "The colouring can only dissolve in warm water",
+    "Warm particles move faster, so they spread faster",
+    "Cold water stops diffusion from happening at all"
+   ],
+   "correct_answer": 2,
+   "explanation": "Heating gives particles more energy, so they move faster and diffusion is quicker. It still happens in cold water, only more slowly.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 209,
+   "topic_label": "Diffusion of gases and solutes"
+  },
+  {
+   "id": 3,
+   "type": "mcq",
+   "question": "A dissolved substance diffuses across a membrane until it is equally concentrated on both sides. What do its particles do after that?",
+   "options": [
+    "They stop moving",
+    "They all go back to the side they came from",
+    "They stick to the membrane so nothing can cross",
+    "They cross both ways in equal numbers"
+   ],
+   "correct_answer": 3,
+   "explanation": "The particles never stop. Once both sides are equal, as many cross one way as the other, so there is no overall change.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 209,
+   "topic_label": "Diffusion of gases and solutes"
+  },
+  {
+   "id": 4,
+   "type": "mcq",
+   "question": "Blood arriving at the lungs has less oxygen and more carbon dioxide than the air in the lungs. Which way does each gas diffuse?",
+   "options": [
+    "Oxygen into the blood, carbon dioxide out of it",
+    "Oxygen out of the blood, carbon dioxide into it",
+    "Both gases into the blood",
+    "Both gases out of the blood"
+   ],
+   "correct_answer": 0,
+   "explanation": "Each gas moves from where there is more of it to where there is less. Oxygen is higher in the air, so it goes into the blood. Carbon dioxide is higher in the blood, so it goes out.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 209,
+   "topic_label": "Diffusion of gases and solutes"
+  },
+  {
+   "id": 5,
+   "type": "mcq",
+   "question": "A bag made of dialysis tubing is filled with starch and water, then put in brown iodine solution. The inside of the bag turns blue-black. The liquid outside stays brown. What does this show?",
+   "options": [
+    "Starch passed out of the bag, but iodine did not go in",
+    "Neither starch nor iodine passed through the tubing",
+    "Iodine passed into the bag, but starch did not get out",
+    "Both starch and iodine passed through the tubing"
+   ],
+   "correct_answer": 2,
+   "explanation": "Iodine turns blue-black where it meets starch. That happened only inside, so iodine got in and no starch got out. Iodine particles are small enough for the holes in the tubing; starch is too big.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 209,
+   "topic_label": "Diffusion of gases and solutes"
+  },
+  {
+   "id": 6,
+   "type": "mcq",
+   "question": "Look at the diagram. Blue dots are water and orange dots are sugar. Only water can pass through the gaps. Which way does water move overall?",
+   "options": [
+    "Right to left, towards the weaker sugar solution",
+    "Left to right, towards the stronger sugar solution",
+    "Neither way, because the sugar blocks the gaps",
+    "Neither way, because both sides contain water"
+   ],
+   "correct_answer": 1,
+   "explanation": "The left side has more water and less sugar, so more water crosses from left to right. Water moving like this through a partially permeable membrane is osmosis.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 210,
+   "topic_label": "Osmosis",
+   "image_url": "/textbook-images/rwanda/5/page61-embedded-2.jpeg",
+   "image_alt": "A beaker of liquid is divided into a left and a right side by a vertical brown partition that has small white gaps in it. The left side has fewer orange circles and about 25 small blue circles. The right side has many more orange circles, about 30, and about 14 small blue circles. There are no printed labels.",
+   "source": {
+    "textbook": "Biology S2 SB",
+    "area": "Diffusion of gases and solutes"
+   }
+  },
+  {
+   "id": 7,
+   "type": "mcq",
+   "question": "A plant cell is put in pure water. What happens to it?",
+   "options": [
+    "Water leaves it, so it goes soft",
+    "Water enters it until it bursts",
+    "Nothing, because the cell wall keeps the water out",
+    "Water enters it and it becomes firm (turgid)"
+   ],
+   "correct_answer": 3,
+   "explanation": "The liquid inside the cell is more concentrated than pure water, so water enters by osmosis. The strong cell wall stops it bursting, so it becomes firm.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 210,
+   "topic_label": "Osmosis"
+  },
+  {
+   "id": 8,
+   "type": "mcq",
+   "question": "Look at the drawing of a plant cell. The cytoplasm has pulled away from the cell wall. What caused this?",
+   "options": [
+    "Water left it for the more concentrated solution outside",
+    "Water entered it from the weaker solution outside the cell",
+    "The cell wall grew bigger in pure water",
+    "Oxygen entered the cell and pushed the cytoplasm inwards"
+   ],
+   "correct_answer": 0,
+   "explanation": "In a more concentrated solution, a plant cell loses water by osmosis. Its contents shrink away from the wall. This is called plasmolysis.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 210,
+   "topic_label": "Osmosis",
+   "image_url": "/textbook-images/rwanda/5/page64-embedded-0.jpeg",
+   "image_alt": "A drawing of a single plant cell with a thick olive-green cell wall. The green cytoplasm has shrunk away from the wall and surrounds a large central pale yellow vacuole. A small dark nucleus sits in the cytoplasm at upper left. Pale yellow gaps lie between the cytoplasm and the cell wall at the corners and sides. There are no labels or printed values.",
+   "source": {
+    "textbook": "Biology S2 SB",
+    "area": "Diffusion of gases and solutes"
+   }
+  },
+  {
+   "id": 9,
+   "type": "mcq",
+   "question": "Red blood cells are put into very salty water. What happens to them?",
+   "options": [
+    "They swell and burst",
+    "They become firm but don’t burst",
+    "They shrink",
+    "They stay the same"
+   ],
+   "correct_answer": 2,
+   "explanation": "The salty water is more concentrated than the inside of the cells, so water leaves them by osmosis and they shrink. In pure water the opposite happens: they swell and can burst, because they have no cell wall.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 210,
+   "topic_label": "Osmosis"
+  },
+  {
+   "id": 10,
+   "type": "mcq",
+   "question": "You want to find out how the strength of a sugar solution changes the mass of potato pieces. Which plan is a fair test?",
+   "options": [
+    "Different-sized pieces, the same solution, the same time",
+    "Same-sized pieces, different solutions, the same time",
+    "Same-sized pieces, different solutions, different times",
+    "Different-sized pieces, different solutions, the same time"
+   ],
+   "correct_answer": 1,
+   "explanation": "Change only the thing you’re testing, the strength of the solution. Keep the size of the pieces and the time the same, or you can’t tell what caused the difference.",
+   "needs_diagram": false,
+   "diagram_hint": "",
+   "topic_id": 38,
+   "subtopic_id": 210,
+   "topic_label": "Osmosis"
+  }
+ ]
+}

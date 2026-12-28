@@ -1,16 +1,21 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
-import { ArrowRight, Camera, ClipboardPaste, FileText, Loader2, Upload, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
+import { ArrowRight, ClipboardPaste, FileText, Loader2, X } from 'lucide-react'
 import type { WeakArea } from '@/lib/studylab/persona'
 import { setHomeworkImage, setHomeworkText } from '@/lib/studylab/homeworkHandoff'
 import { downscaleDataUrl } from '@/lib/studylab/imageScale'
 import { pdfFirstPageToDataUrl } from '@/lib/studylab/pdfToImage'
 import { subjectStyle } from '@/lib/studylab/subjectFamily'
 import { unshout } from '@/lib/studylab/hubLessons'
-import { fileKind, gapLessonBody, glyphFor, homeworkTitle, isQuestionPaste } from './hubModel'
+import { cannotRead, notesFileKind } from '@/lib/studylab/documents/read'
+import { useNotesUpload } from '@/components/studylab/notes/useNotesUpload'
+import { gapLessonBody, glyphFor, homeworkTitle, isQuestionPaste } from './hubModel'
+import { HubBring, WhichIsIt, type BringKind } from './HubBring'
 import { GlazedTile } from './HubTile'
 import { createLesson, LessonNeedsPlanError } from '@/lib/studylab/startLesson'
+import { useAuth } from '@/components/AuthProvider'
+import { readyLessonsFor, type ReadyLessonEntry } from '@/lib/ready'
 import { useSubscription } from '@/components/SubscriptionProvider'
 import s from './hub.module.css'
 
@@ -21,6 +26,36 @@ export type HubFill = { topic: string; subject?: string; gap?: WeakArea; at: num
 type Attachment = { kind: 'photo' | 'file' | 'paste'; name: string; image?: string; text?: string }
 
 type Stage = 'idle' | 'attaching' | 'reading' | 'building'
+
+/** Something dropped or pasted that could be either: the student is asked which. */
+type Unsaid = { files: File[] } | { text: string }
+
+/** Pages of a set sheet after the first, which is read as a picture. */
+const SHEET_PAGES = 5
+
+/** The words of a homework file that has any: a Word sheet, a deck, a PDF past its first page. */
+async function homeworkWords(file: File): Promise<string> {
+  const kind = notesFileKind(file)
+  if (kind === 'text') return (await file.text()).trim()
+  if (kind === 'word' || kind === 'slides') {
+    const { readSlides, readWord } = await import('@/lib/studylab/documents/office')
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    return (kind === 'word' ? await readWord(bytes) : await readSlides(bytes)).map((p) => p.text).join('\n\n')
+  }
+  if (kind !== 'pdf') return ''
+  const { openPdf, pdfPageText } = await import('@/lib/studylab/documents/pdf')
+  const pdf = await openPdf(await file.arrayBuffer())
+  try {
+    const rest: string[] = []
+    for (let n = 2; n <= Math.min(pdf.numPages, SHEET_PAGES); n++) {
+      const text = await pdfPageText(pdf, n)
+      if (text) rest.push(`Page ${n} of the sheet:\n${text}`)
+    }
+    return rest.join('\n\n')
+  } finally {
+    void pdf.destroy()
+  }
+}
 
 function readDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -47,7 +82,8 @@ function usePhone(): boolean {
 /**
  * "Teach me about ___": one box that starts every kind of lesson. Typed words
  * build a lesson on that; a gap picked from the list below builds one aimed at
- * it; a photo, a file or a pasted question builds a homework lesson.
+ * it. Under it, the two things a student brings: notes to be taught from, which
+ * go to their own outline page, and homework, which goes in the box.
  */
 export function HubAsk({
   userId,
@@ -73,8 +109,15 @@ export function HubAsk({
   const input = useRef<HTMLInputElement>(null)
   const startBtn = useRef<HTMLButtonElement>(null)
   const phone = usePhone()
+  const [unsaid, setUnsaid] = useState<Unsaid | null>(null)
+  // The last Paste button pressed, so Ctrl+V after it is not asked about again.
+  const pasteAs = useRef<BringKind | null>(null)
   const { snapshot, ready: planReady, openPaywall, refresh: refreshPlan } = useSubscription()
   const unpaid = planReady && !snapshot.isSubscribed
+  const { user } = useAuth()
+  const readyLessons = unpaid && snapshot.readyLevel ? readyLessonsFor(snapshot.readyLevel, user?.subjects ?? []) : []
+  const [opening, setOpening] = useState<string | null>(null)
+  const notes = useNotesUpload(userId, useCallback(() => openPaywall('study'), [openPaywall]))
 
   useEffect(() => {
     if (!seedSubject) return
@@ -98,28 +141,31 @@ export function HubAsk({
     }
   }, [fill])
 
-  const busy = stage !== 'idle'
+  const busy = stage !== 'idle' || !!notes.stage
   const ready = !!attachment || title.trim().length > 0
 
   const attachFile = async (file: File, kind: Attachment['kind']) => {
     setError(null)
     setHint(null)
-    const type = fileKind(file)
-    if (!type) {
-      setError('That kind of file can’t be read. Try a photo, a PDF or a text file.')
+    const type = notesFileKind(file)
+    const why = cannotRead(file)
+    if (!type || why) {
+      setError(why ?? 'That kind of file can’t be read. Try a photo, a PDF or a Word file.')
       return
     }
     setStage('attaching')
     try {
-      if (type === 'text') {
-        const text = (await file.text()).trim()
+      if (type !== 'image' && type !== 'pdf') {
+        const text = await homeworkWords(file)
         if (!text) throw new Error('empty')
         setAttachment({ kind: 'file', name: file.name, text })
       } else {
         const raw = type === 'pdf' ? await pdfFirstPageToDataUrl(file) : await readDataUrl(file)
         const image = await downscaleDataUrl(raw)
         const name = kind === 'photo' ? 'Photo of your page' : kind === 'paste' ? 'Pasted picture' : file.name
-        setAttachment({ kind, name, image })
+        // Only the first page is read as a picture; the words of the rest go with it.
+        const text = type === 'pdf' ? await homeworkWords(file).catch(() => '') : ''
+        setAttachment({ kind, name, image, ...(text ? { text } : {}) })
       }
       setGap(null)
       setTitle((t) => (gap && t === gap.label ? '' : t))
@@ -140,22 +186,45 @@ export function HubAsk({
     input.current?.focus({ preventScroll: true })
   }
 
-  // A picture pasted anywhere on the page, or a whole question pasted into the
-  // box, is homework. Ordinary words pasted into a field stay ordinary.
+  const bring = (what: Unsaid, kind: BringKind) => {
+    setUnsaid(null)
+    pasteAs.current = null
+    setError(null)
+    setHint(null)
+    notes.setError(null)
+    if ('text' in what) {
+      if (kind === 'notes') void notes.addText(what.text)
+      else attachText(what.text)
+    } else if (kind === 'notes') void notes.addFiles(what.files)
+    else void attachFile(what.files[0], what.files[0].name === 'pasted' ? 'paste' : 'file')
+  }
+  /** Asked unless a Paste button already said. */
+  const offer = (what: Unsaid) => {
+    if (pasteAs.current) bring(what, pasteAs.current)
+    else {
+      setError(null)
+      setHint(null)
+      setUnsaid(what)
+    }
+  }
+
+  // A picture pasted anywhere on the page, or a stretch of text pasted into the
+  // box, is notes or homework: asked which. Ordinary words pasted into a field
+  // stay ordinary.
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       if (busy) return
-      const file = Array.from(e.clipboardData?.items ?? []).find((i) => i.kind === 'file' && fileKind({ type: i.type, name: '' }))?.getAsFile()
+      const file = Array.from(e.clipboardData?.items ?? []).find((i) => i.kind === 'file' && notesFileKind({ type: i.type, name: '' }))?.getAsFile()
       if (file) {
         e.preventDefault()
-        void attachFile(file, file.type.startsWith('image/') ? 'paste' : 'file')
+        offer({ files: [file.type.startsWith('image/') ? new File([file], 'pasted', { type: file.type }) : file] })
         return
       }
       if (e.target === input.current) {
         const text = e.clipboardData?.getData('text/plain') ?? ''
         if (isQuestionPaste(text)) {
           e.preventDefault()
-          attachText(text)
+          offer({ text })
         }
       }
     }
@@ -176,10 +245,12 @@ export function HubAsk({
     }
   }, [])
 
-  const pasteButton = async () => {
+  const pasteButton = async (kind: BringKind) => {
     if (busy) return
     setError(null)
     setHint(null)
+    notes.setError(null)
+    pasteAs.current = kind
     const keys = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'Ctrl+V'
     try {
       if (navigator.clipboard?.read) {
@@ -188,22 +259,17 @@ export function HubAsk({
           const type = item.types.find((t) => t.startsWith('image/'))
           if (type) {
             const blob = await item.getType(type)
-            await attachFile(new File([blob], 'pasted', { type }), 'paste')
+            bring({ files: [new File([blob], 'pasted', { type })] }, kind)
             return
           }
         }
         const textItem = items.find((i) => i.types.includes('text/plain'))
         const text = textItem ? await (await textItem.getType('text/plain')).text() : ''
         if (text.trim()) {
-          if (isQuestionPaste(text)) attachText(text)
-          else {
-            setTitle(text.trim())
-            setGap(null)
-            input.current?.focus()
-          }
+          bring({ text }, kind)
           return
         }
-        setHint('Nothing to paste yet. Copy the question first.')
+        setHint(kind === 'notes' ? 'Nothing to paste yet. Copy your notes first.' : 'Nothing to paste yet. Copy the question first.')
         return
       }
       throw new Error('no clipboard')
@@ -216,8 +282,9 @@ export function HubAsk({
   const onDrop = (e: DragEvent<HTMLFormElement>) => {
     e.preventDefault()
     setDropping(false)
-    const file = e.dataTransfer.files?.[0]
-    if (file && !busy) void attachFile(file, 'file')
+    const files = [...e.dataTransfer.files]
+    pasteAs.current = null
+    if (files.length && !busy) offer({ files })
   }
 
   const reset = () => {
@@ -284,6 +351,22 @@ export function HubAsk({
     }
   }
 
+  const startReady = async (lesson: ReadyLessonEntry) => {
+    if (busy || opening) return
+    setError(null)
+    setHint(null)
+    setOpening(lesson.id)
+    try {
+      onCreated(await createLesson({ user_id: userId, ready: lesson.id }))
+    } catch (err) {
+      if (err instanceof LessonNeedsPlanError) openPaywall('study')
+      else setError(err instanceof Error && err.message ? err.message : 'Something went wrong. Try again.')
+    } finally {
+      setOpening(null)
+      void refreshPlan()
+    }
+  }
+
   const chip = attachment ? (
     <span className={s.chip}>
       {attachment.image
@@ -312,6 +395,7 @@ export function HubAsk({
     </span>
   ) : null
 
+  const said = error || notes.error || hint
   const label = stage === 'reading' ? 'Reading' : stage === 'building' ? 'Building' : stage === 'attaching' ? 'Opening' : 'Start'
 
   return (
@@ -349,29 +433,45 @@ export function HubAsk({
             autoComplete="off"
             enterKeyHint="go"
             placeholder={attachment ? 'add a note' : phone ? 'what confused you' : 'something that confused you'}
-            aria-describedby={error || hint ? 'hub-ask-say' : undefined}
+            aria-describedby={said ? 'hub-ask-say' : undefined}
           />
         </span>
         <button
           ref={startBtn}
           type="submit"
           className={s.start}
-          aria-disabled={!busy && !ready}
-          data-busy={busy}
+          aria-disabled={stage === 'idle' && (!ready || !!notes.stage)}
+          data-busy={stage !== 'idle'}
         >
-          {busy && <Loader2 className="animate-spin" aria-hidden />}
+          {stage !== 'idle' && <Loader2 className="animate-spin" aria-hidden />}
           <span>{label}</span>
-          {!busy && <ArrowRight aria-hidden />}
+          {stage === 'idle' && <ArrowRight aria-hidden />}
         </button>
       </form>
 
-      {(error || hint) && (
-        <p id="hub-ask-say" role={error ? 'alert' : 'status'} className={s.say} data-tone={error ? 'bad' : undefined}>
-          {error || hint}
+      {said && (
+        <p id="hub-ask-say" role={error || notes.error ? 'alert' : 'status'} className={s.say} data-tone={error || notes.error ? 'bad' : undefined}>
+          {said}
         </p>
       )}
 
-      {unpaid && !error && !hint && (
+      {readyLessons.length > 0 && (
+        <section className={s.ready} aria-labelledby="hub-ready">
+          <h2 id="hub-ready">Your first lesson is free. Pick one.</h2>
+          <ul>
+            {readyLessons.map((l) => (
+              <li key={l.id}>
+                <button type="button" className="ss-lesson" style={subjectStyle(l.subject)} onClick={() => void startReady(l)} disabled={!!opening} aria-busy={opening === l.id}>
+                  <GlazedTile glyph={glyphFor(l.subject)} size={34} state="solid" />
+                  <span><b>{l.title}</b><small>{l.subject}</small></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {unpaid && !said && !readyLessons.length && (
         <p className={s.free}>
           {snapshot.freeLesson === 'available' ? (
             'Your first full lesson is free.'
@@ -389,46 +489,26 @@ export function HubAsk({
         </p>
       )}
 
-      <div className={s.hwk} role="group" aria-labelledby="hub-hwk" data-tour="learnspace-homework">
-        <span id="hub-hwk" className={s.hq}>Got an assignment?</span>
-        <label className={s.up} aria-disabled={busy}>
-          <Camera aria-hidden />
-          <span className={s.long}>Take a photo</span>
-          <span className={s.short}>Photo</span>
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            disabled={busy}
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              e.target.value = ''
-              if (f) void attachFile(f, 'photo')
-            }}
-          />
-        </label>
-        <label className={s.up} aria-disabled={busy}>
-          <Upload aria-hidden />
-          <span className={s.long}>Upload a file</span>
-          <span className={s.short}>File</span>
-          <input
-            type="file"
-            accept="image/*,application/pdf,.pdf,text/plain,.txt"
-            disabled={busy}
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              e.target.value = ''
-              if (f) void attachFile(f, 'file')
-            }}
-          />
-        </label>
-        <button type="button" className={s.up} onClick={() => void pasteButton()} aria-disabled={busy}>
-          <ClipboardPaste aria-hidden />
-          <span className={s.long}>Paste it</span>
-          <span className={s.short}>Paste</span>
-        </button>
-        <span className={s.or}>or drop it on the box</span>
-      </div>
+      {unsaid ? (
+        <WhichIsIt
+          name={'text' in unsaid ? 'what you pasted' : unsaid.files.length > 1 ? `these ${unsaid.files.length} files` : unsaid.files[0].name === 'pasted' ? 'that picture' : unsaid.files[0].name}
+          onPick={(kind) => bring(unsaid, kind)}
+          onDrop={() => setUnsaid(null)}
+        />
+      ) : (
+        <HubBring
+          busy={busy}
+          notesStage={notes.stage}
+          onNotesFiles={(files) => bring({ files }, 'notes')}
+          onHomeworkFile={(file, photo) => {
+            setUnsaid(null)
+            notes.setError(null)
+            void attachFile(file, photo ? 'photo' : 'file')
+          }}
+          onPaste={(kind) => void pasteButton(kind)}
+          onCancelNotes={notes.cancel}
+        />
+      )}
     </>
   )
 }

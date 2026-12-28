@@ -6,12 +6,16 @@ import type { MaterialSpec } from './types'
 /** A label longer than this cannot be read in a third-width column. */
 export const COMPACT_LABEL_MAX = 16
 
-export type GroupLayout = 'columns' | 'rows'
+/** Three or more boxes sit two across while every item still reads in half the card: about two lines. */
+export const HALF_LABEL_MAX = 48
+
+export type GroupLayout = 'columns' | 'rows' | 'grid'
 
 /**
  * Short items (words, numbers, symbols) keep the compact side-by-side bins.
- * Sentences stack the bins as full-width rows. Chosen from the item length,
- * never from the bin count. Only a plain sort (every bin unordered, one slot
+ * Sentences stack the bins as full-width rows. From three bins up, a stack
+ * pushed the items off the foot of the card, so phrases that read in half its
+ * width get the bins two across. Only a plain sort (every bin unordered, one slot
  * each, no displays or controls) is eligible: ordered tracks and the like
  * keep their own geometry.
  */
@@ -27,7 +31,9 @@ export function isPlainSort(spec: MaterialSpec): boolean {
 
 export function chooseGroupLayout(spec: MaterialSpec): GroupLayout {
   if (!isPlainSort(spec)) return 'columns'
-  return spec.pieces.some((p) => p.label.length > COMPACT_LABEL_MAX) ? 'rows' : 'columns'
+  const longest = Math.max(0, ...spec.pieces.map((p) => p.label.length))
+  if (longest <= COMPACT_LABEL_MAX) return 'columns'
+  return spec.groups.length > 2 && longest <= HALF_LABEL_MAX ? 'grid' : 'rows'
 }
 
 export type TapTarget =
